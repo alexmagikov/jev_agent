@@ -14,6 +14,7 @@
 | Новая смешанная evaluation50 | `cases_evaluation50.jsonl` | `labels_evaluation50.jsonl` | 50 | 0 / 50 |
 | Сложная challenge | `cases_challenge.jsonl` | `labels_challenge.jsonl` | 104 | 34 / 70 |
 | Внешний ru_invoice | `cases_ru_invoice.jsonl` | `labels_ru_invoice.jsonl` | 50 | 40 / 10 |
+| Покрытие coverage | `cases_coverage.jsonl` | `labels_coverage.jsonl` | 169 | 35 / 134 |
 
 Итоговые эксперименты выполнены на evaluation50 и challenge; остальные наборы
 использовались при разработке и остаются регрессионными данными для тестов.
@@ -30,6 +31,13 @@ ru_invoice — внешний набор [ru-invoice-extraction-benchmark](https
 остальные поля — заглушки `missing` для схемы, поэтому встроенные метрики `run_experiment` здесь
 не используются. Оценка — `uv run --locked python -m scripts.score_ru_invoice <папка эксперимента>`,
 отдельно по test и по пяти счетам не в рублях. Сборка: `uv run --locked python -m scripts.build_ru_invoice_dataset`.
+
+Coverage — 169 диалогов K001–K174 (номера кейсов исключённого класса E5 пропущены) по таксономии [coverage-taxonomy.md](coverage-taxonomy.md): шум ввода,
+реквизиты, НДС, основание, суммы, переводы, «не документ», структура диалога. Каждый кейс помечен классами;
+классы из `held_out_classes` манифеста есть только в test, чтобы проверить обобщение на новые типы ошибок.
+В test каждое поле встречается в каждом допустимом статусе не меньше трёх раз. Эталоны составлены
+ассистентом, решения по спорным правилам — в `decisions` манифеста; test не запускается до проверки
+эталонов человеком. Каталог — [coverage.md](coverage.md). Сборка: `uv run --locked python -m scripts.build_coverage_dataset`.
 
 Evaluation50 — 25 обычных и 25 сложных новых диалогов E001–E050, без точных
 дубликатов существующих диалогов. Обе группы имеют одинаковый состав: 12 счетов,

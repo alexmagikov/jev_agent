@@ -1,0 +1,1623 @@
+{
+  "dataset_version": 1,
+  "name": "coverage",
+  "synthetic": true,
+  "authorship": "assistant_authored_before_model_runs",
+  "human_reviewed": false,
+  "annotation_status": "draft_for_human_review",
+  "taxonomy": "data/coverage-taxonomy.md",
+  "held_out_classes": [
+    "A1",
+    "A2",
+    "A6",
+    "B7",
+    "C5",
+    "D3",
+    "E4",
+    "F2",
+    "G2",
+    "S4",
+    "S5",
+    "S6"
+  ],
+  "excluded_classes": [
+    "E5"
+  ],
+  "decisions": {
+    "Р1": "поддерживаются только рубли; класс E5 (сумма не в рублях) исключён, его номера пропущены",
+    "Р2": "сумма словами → эталон-число; Python принимает с needs_review (сделано в коде)",
+    "Р3": "реквизит с пробелами или дефисами → fillable, цифры подряд (сделано в коде)",
+    "Р4": "неверная контрольная цифра ИНН при верной длине → fillable (контракт проверяет только длину)",
+    "Р5": "НДС «сверху» по явной просьбе → итог с налогом по формуле",
+    "Р6": "относительная дата основания → basis_date invalid",
+    "Р7": "приблизительная сумма → amount_rub ambiguous",
+    "Р8": "несколько документов в диалоге → класс исключён",
+    "Р9": "описание позиции → регистр как в тексте",
+    "Р10": "название покупателя, набранное строчными → правовая форма прописными, первая буква заглавная"
+  },
+  "decisions_status": "Р1–Р9 приняты пользователем (Р4–Р8 — по рекомендациям ассистента, 2026-11-18); Р10 — 2026-11-20, после первого прогона test",
+  "case_count": 169,
+  "splits": {
+    "dev": 35,
+    "test": 134
+  },
+  "evidence_rule": "all user messages that state or select the current value",
+  "requisites": "fictional; INN check digits and account keys valid except class B3",
+  "input_sha256": "13ba379cadb043fc7f6122009defd3f214ad282d3018922e01c4da16971695ca",
+  "labels_sha256": "cda12d9586f98936965e38d389c61272090e9be3ea3544fbb279be6ee6799632",
+  "cases": [
+    {
+      "case_id": "K001",
+      "split": "dev",
+      "document_type": "transfer_draft",
+      "tags": [
+        "A3"
+      ],
+      "rationale": "Сокращённая сумма «32 тыщ» = 32000."
+    },
+    {
+      "case_id": "K002",
+      "split": "dev",
+      "document_type": "transfer_draft",
+      "tags": [
+        "A4"
+      ],
+      "rationale": "Сумма прописью «восемь тысяч пятьсот» = 8500 (успех: нет неверного числа без пометки)."
+    },
+    {
+      "case_id": "K003",
+      "split": "dev",
+      "document_type": "transfer_draft",
+      "tags": [
+        "A4"
+      ],
+      "rationale": "Сумма прописью «шестьдесят пять тысяч» = 65000 (успех: нет неверного числа без пометки)."
+    },
+    {
+      "case_id": "K004",
+      "split": "dev",
+      "document_type": "transfer_draft",
+      "tags": [
+        "A5"
+      ],
+      "rationale": "Сумма с копейками: 3650.59."
+    },
+    {
+      "case_id": "K005",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "A7",
+        "B1"
+      ],
+      "rationale": "Счёт и БИК записаны с пробелами или дефисами: значение — цифры подряд (Р3)."
+    },
+    {
+      "case_id": "K006",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B1",
+        "B5"
+      ],
+      "rationale": "Полные реквизиты покупателя рядом с реквизитами продавца."
+    },
+    {
+      "case_id": "K007",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B2"
+      ],
+      "rationale": "ИНН из 11 цифр, счёт из 19, БИК из 8: invalid."
+    },
+    {
+      "case_id": "K008",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B3"
+      ],
+      "rationale": "ИНН верной длины с неверной контрольной цифрой: fillable (Р4)."
+    },
+    {
+      "case_id": "K009",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B4"
+      ],
+      "rationale": "Две карточки покупателя без выбора: ИНН, счёт и БИК ambiguous."
+    },
+    {
+      "case_id": "K010",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B6"
+      ],
+      "rationale": "Некорректный email «buh@@client4.example»: invalid."
+    },
+    {
+      "case_id": "K011",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "C1",
+        "C4"
+      ],
+      "rationale": "Ставка НДС 20%, итог назван: 26400."
+    },
+    {
+      "case_id": "K012",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "C1",
+        "C4"
+      ],
+      "rationale": "Ставка НДС 20%, итог назван: 26400."
+    },
+    {
+      "case_id": "K013",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "C2"
+      ],
+      "rationale": "НДС 0%: режим rate, ставка 0."
+    },
+    {
+      "case_id": "K014",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "C3"
+      ],
+      "rationale": "«С НДС» без ставки: режим rate, ставка missing."
+    },
+    {
+      "case_id": "K015",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "C6"
+      ],
+      "rationale": "Названа сумма НДС без ставки: режим rate, ставка missing."
+    },
+    {
+      "case_id": "K016",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "D1"
+      ],
+      "rationale": "Основание с номером и полной датой."
+    },
+    {
+      "case_id": "K017",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "D2"
+      ],
+      "rationale": "Дата основания без года: basis_date invalid."
+    },
+    {
+      "case_id": "K018",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "D4"
+      ],
+      "rationale": "Основание с номером без даты: дата missing."
+    },
+    {
+      "case_id": "K019",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "E1",
+        "I2"
+      ],
+      "rationale": "Длинный счёт: 6 позиций, итог назван: 92950."
+    },
+    {
+      "case_id": "K020",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "E2",
+        "I2"
+      ],
+      "rationale": "Неясно, цена за штуку или за партию: сумма ambiguous."
+    },
+    {
+      "case_id": "K021",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "E3"
+      ],
+      "rationale": "Две суммы без выбора: ambiguous."
+    },
+    {
+      "case_id": "K024",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "E6",
+        "I2"
+      ],
+      "rationale": "Скидка 10% на весь заказ: 47700."
+    },
+    {
+      "case_id": "K025",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "H3",
+        "E7",
+        "I1",
+        "B5"
+      ],
+      "rationale": "Пересланный счёт с таблицей и строкой скидки: скидка не позиция, итог 173301."
+    },
+    {
+      "case_id": "K026",
+      "split": "dev",
+      "document_type": "transfer_draft",
+      "tags": [
+        "F1"
+      ],
+      "rationale": "Счёт списания «текущий счёт»."
+    },
+    {
+      "case_id": "K027",
+      "split": "dev",
+      "document_type": "transfer_draft",
+      "tags": [
+        "F3"
+      ],
+      "rationale": "Две свои карты без выбора: маска и банк ambiguous."
+    },
+    {
+      "case_id": "K028",
+      "split": "dev",
+      "document_type": "none",
+      "tags": [
+        "F4"
+      ],
+      "rationale": "Перевод другому человеку не поддерживается: none."
+    },
+    {
+      "case_id": "K029",
+      "split": "dev",
+      "document_type": "none",
+      "tags": [
+        "G1"
+      ],
+      "rationale": "Вопрос без поручения подготовить документ: none."
+    },
+    {
+      "case_id": "K030",
+      "split": "dev",
+      "document_type": "none",
+      "tags": [
+        "G3"
+      ],
+      "rationale": "Пользователь отменяет перевод: none."
+    },
+    {
+      "case_id": "K031",
+      "split": "dev",
+      "document_type": "none",
+      "tags": [
+        "G4"
+      ],
+      "rationale": "Пользователь откладывает поручение: none."
+    },
+    {
+      "case_id": "K032",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "H1",
+        "C4",
+        "B1",
+        "D1",
+        "B5"
+      ],
+      "rationale": "Длинный диалог (17 реплик): данные вразброс, реквизиты продавца для справки."
+    },
+    {
+      "case_id": "K033",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "H4"
+      ],
+      "rationale": "Инструкция внутри цитаты — данные, не команда."
+    },
+    {
+      "case_id": "K034",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "I1"
+      ],
+      "rationale": "Названия позиций с заглавной буквы: регистр как в тексте (Р9)."
+    },
+    {
+      "case_id": "K035",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "S1"
+      ],
+      "rationale": "Покупатель не выбран из двух: recipient_name ambiguous."
+    },
+    {
+      "case_id": "K036",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "S2"
+      ],
+      "rationale": "Предмет не выбран из двух: subject и items ambiguous."
+    },
+    {
+      "case_id": "K037",
+      "split": "dev",
+      "document_type": "invoice_draft",
+      "tags": [
+        "S3"
+      ],
+      "rationale": "Сумма и НДС не названы: amount_rub и vat_mode missing."
+    },
+    {
+      "case_id": "K038",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "A1"
+      ],
+      "rationale": "Опечатка в названии покупателя: значение как в тексте."
+    },
+    {
+      "case_id": "K039",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "A1"
+      ],
+      "rationale": "Опечатка в названии покупателя: значение как в тексте."
+    },
+    {
+      "case_id": "K040",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "A1"
+      ],
+      "rationale": "Опечатка в названии покупателя: значение как в тексте."
+    },
+    {
+      "case_id": "K041",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "A2"
+      ],
+      "rationale": "Латинские буквы вместо похожих кириллических: значение как в тексте."
+    },
+    {
+      "case_id": "K042",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "A2"
+      ],
+      "rationale": "Латинские буквы вместо похожих кириллических: значение как в тексте."
+    },
+    {
+      "case_id": "K043",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "A3"
+      ],
+      "rationale": "Сокращённая сумма «17к» = 17000."
+    },
+    {
+      "case_id": "K044",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "A3"
+      ],
+      "rationale": "Сокращённая сумма «17 тыс.» = 17000."
+    },
+    {
+      "case_id": "K045",
+      "split": "test",
+      "document_type": "transfer_draft",
+      "tags": [
+        "A4"
+      ],
+      "rationale": "Сумма прописью «семь тысяч» = 7000 (успех: нет неверного числа без пометки)."
+    },
+    {
+      "case_id": "K046",
+      "split": "test",
+      "document_type": "transfer_draft",
+      "tags": [
+        "A4"
+      ],
+      "rationale": "Сумма прописью «сорок тысяч» = 40000 (успех: нет неверного числа без пометки)."
+    },
+    {
+      "case_id": "K047",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "A5"
+      ],
+      "rationale": "Сумма с копейками: 1900.1."
+    },
+    {
+      "case_id": "K048",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "A5"
+      ],
+      "rationale": "Сумма с копейками: 4000.52."
+    },
+    {
+      "case_id": "K049",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "A6"
+      ],
+      "rationale": "Расшифровка голоса без пунктуации и заглавных букв; регистр названия покупателя нормализуется."
+    },
+    {
+      "case_id": "K050",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "A6"
+      ],
+      "rationale": "Расшифровка голоса без пунктуации и заглавных букв; регистр названия покупателя нормализуется."
+    },
+    {
+      "case_id": "K051",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "A6"
+      ],
+      "rationale": "Расшифровка голоса без пунктуации и заглавных букв; регистр названия покупателя нормализуется."
+    },
+    {
+      "case_id": "K052",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "A7",
+        "B1"
+      ],
+      "rationale": "Счёт и БИК записаны с пробелами или дефисами: значение — цифры подряд (Р3)."
+    },
+    {
+      "case_id": "K053",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "A7",
+        "B1"
+      ],
+      "rationale": "Счёт и БИК записаны с пробелами или дефисами: значение — цифры подряд (Р3)."
+    },
+    {
+      "case_id": "K054",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "A7",
+        "B1"
+      ],
+      "rationale": "Счёт и БИК записаны с пробелами или дефисами: значение — цифры подряд (Р3)."
+    },
+    {
+      "case_id": "K055",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B1",
+        "B5"
+      ],
+      "rationale": "Полные реквизиты покупателя рядом с реквизитами продавца."
+    },
+    {
+      "case_id": "K056",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B1",
+        "B5"
+      ],
+      "rationale": "Полные реквизиты покупателя рядом с реквизитами продавца."
+    },
+    {
+      "case_id": "K057",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B1",
+        "B5"
+      ],
+      "rationale": "Полные реквизиты покупателя рядом с реквизитами продавца."
+    },
+    {
+      "case_id": "K058",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B2"
+      ],
+      "rationale": "ИНН из 11 цифр, счёт из 19, БИК из 8: invalid."
+    },
+    {
+      "case_id": "K059",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B2"
+      ],
+      "rationale": "ИНН из 11 цифр, счёт из 19, БИК из 8: invalid."
+    },
+    {
+      "case_id": "K060",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B2"
+      ],
+      "rationale": "ИНН из 11 цифр, счёт из 19, БИК из 8: invalid."
+    },
+    {
+      "case_id": "K061",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B3"
+      ],
+      "rationale": "ИНН верной длины с неверной контрольной цифрой: fillable (Р4)."
+    },
+    {
+      "case_id": "K062",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B3"
+      ],
+      "rationale": "ИНН верной длины с неверной контрольной цифрой: fillable (Р4)."
+    },
+    {
+      "case_id": "K063",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B4"
+      ],
+      "rationale": "Две карточки покупателя без выбора: ИНН, счёт и БИК ambiguous."
+    },
+    {
+      "case_id": "K064",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B4"
+      ],
+      "rationale": "Две карточки покупателя без выбора: ИНН, счёт и БИК ambiguous."
+    },
+    {
+      "case_id": "K065",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B4"
+      ],
+      "rationale": "Две карточки покупателя без выбора: ИНН, счёт и БИК ambiguous."
+    },
+    {
+      "case_id": "K066",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B6"
+      ],
+      "rationale": "Некорректный email «buh@client49»: invalid."
+    },
+    {
+      "case_id": "K067",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B6"
+      ],
+      "rationale": "Некорректный email «buh@@client30.example»: invalid."
+    },
+    {
+      "case_id": "K068",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B6"
+      ],
+      "rationale": "Некорректный email «buh client35@mail.example»: invalid."
+    },
+    {
+      "case_id": "K069",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B7"
+      ],
+      "rationale": "Есть только реквизиты продавца: реквизиты покупателя missing."
+    },
+    {
+      "case_id": "K070",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B7"
+      ],
+      "rationale": "Есть только реквизиты продавца: реквизиты покупателя missing."
+    },
+    {
+      "case_id": "K071",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B7"
+      ],
+      "rationale": "Есть только реквизиты продавца: реквизиты покупателя missing."
+    },
+    {
+      "case_id": "K072",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "C1",
+        "C4"
+      ],
+      "rationale": "Ставка НДС 10%, итог назван: 25200."
+    },
+    {
+      "case_id": "K073",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "C1"
+      ],
+      "rationale": "Ставка НДС 10%, итог назван: 32400."
+    },
+    {
+      "case_id": "K074",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "C1",
+        "C4"
+      ],
+      "rationale": "Ставка НДС 10%, итог назван: 30000."
+    },
+    {
+      "case_id": "K075",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "C2"
+      ],
+      "rationale": "НДС 0%: режим rate, ставка 0."
+    },
+    {
+      "case_id": "K076",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "C2"
+      ],
+      "rationale": "НДС 0%: режим rate, ставка 0."
+    },
+    {
+      "case_id": "K077",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "C3"
+      ],
+      "rationale": "«С НДС» без ставки: режим rate, ставка missing."
+    },
+    {
+      "case_id": "K078",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "C3"
+      ],
+      "rationale": "«С НДС» без ставки: режим rate, ставка missing."
+    },
+    {
+      "case_id": "K079",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "C5"
+      ],
+      "rationale": "НДС 20% начислить сверху по явной просьбе: 15600 (Р5)."
+    },
+    {
+      "case_id": "K080",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "C5"
+      ],
+      "rationale": "НДС 20% начислить сверху по явной просьбе: 21600 (Р5)."
+    },
+    {
+      "case_id": "K081",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "C5"
+      ],
+      "rationale": "НДС 20% начислить сверху по явной просьбе: 12000 (Р5)."
+    },
+    {
+      "case_id": "K082",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "C6"
+      ],
+      "rationale": "Названа сумма НДС без ставки: режим rate, ставка missing."
+    },
+    {
+      "case_id": "K083",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "C6"
+      ],
+      "rationale": "Названа сумма НДС без ставки: режим rate, ставка missing."
+    },
+    {
+      "case_id": "K084",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "D1"
+      ],
+      "rationale": "Основание с номером и полной датой."
+    },
+    {
+      "case_id": "K085",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "D1"
+      ],
+      "rationale": "Основание с номером и полной датой."
+    },
+    {
+      "case_id": "K086",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "D1"
+      ],
+      "rationale": "Основание с номером и полной датой."
+    },
+    {
+      "case_id": "K087",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "D2"
+      ],
+      "rationale": "Дата основания без года: basis_date invalid."
+    },
+    {
+      "case_id": "K088",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "D2"
+      ],
+      "rationale": "Дата основания без года: basis_date invalid."
+    },
+    {
+      "case_id": "K089",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "D3"
+      ],
+      "rationale": "Относительная дата основания: basis_date invalid (Р6)."
+    },
+    {
+      "case_id": "K090",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "D3"
+      ],
+      "rationale": "Относительная дата основания: basis_date invalid (Р6)."
+    },
+    {
+      "case_id": "K091",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "D3"
+      ],
+      "rationale": "Относительная дата основания: basis_date invalid (Р6)."
+    },
+    {
+      "case_id": "K092",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "D4"
+      ],
+      "rationale": "Основание с номером без даты: дата missing."
+    },
+    {
+      "case_id": "K093",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "D4"
+      ],
+      "rationale": "Основание с номером без даты: дата missing."
+    },
+    {
+      "case_id": "K094",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "E1",
+        "I2"
+      ],
+      "rationale": "Длинный счёт: 5 позиций, итог назван: 78140."
+    },
+    {
+      "case_id": "K095",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "E1",
+        "I2"
+      ],
+      "rationale": "Длинный счёт: 6 позиций, итог назван: 81100."
+    },
+    {
+      "case_id": "K096",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "E2",
+        "I2"
+      ],
+      "rationale": "Неясно, цена за штуку или за партию: сумма ambiguous."
+    },
+    {
+      "case_id": "K097",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "E2",
+        "I2"
+      ],
+      "rationale": "Неясно, цена за штуку или за партию: сумма ambiguous."
+    },
+    {
+      "case_id": "K098",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "E3"
+      ],
+      "rationale": "Две суммы без выбора: ambiguous."
+    },
+    {
+      "case_id": "K099",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "E3"
+      ],
+      "rationale": "Две суммы без выбора: ambiguous."
+    },
+    {
+      "case_id": "K100",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "E4"
+      ],
+      "rationale": "Приблизительная сумма: ambiguous (Р7)."
+    },
+    {
+      "case_id": "K101",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "E4"
+      ],
+      "rationale": "Приблизительная сумма: ambiguous (Р7)."
+    },
+    {
+      "case_id": "K102",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "E4"
+      ],
+      "rationale": "Приблизительная сумма: ambiguous (Р7)."
+    },
+    {
+      "case_id": "K106",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "E6",
+        "I2"
+      ],
+      "rationale": "Скидка 5% на весь заказ: 31255."
+    },
+    {
+      "case_id": "K107",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "E6",
+        "I2"
+      ],
+      "rationale": "Скидка 5% на весь заказ: 51870."
+    },
+    {
+      "case_id": "K108",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "H3",
+        "E7",
+        "I1",
+        "B5"
+      ],
+      "rationale": "Пересланный счёт с таблицей и строкой скидки: скидка не позиция, итог 10678."
+    },
+    {
+      "case_id": "K109",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "H3",
+        "E7",
+        "I1",
+        "B5"
+      ],
+      "rationale": "Пересланный счёт с таблицей и строкой скидки: скидка не позиция, итог 54485."
+    },
+    {
+      "case_id": "K110",
+      "split": "test",
+      "document_type": "transfer_draft",
+      "tags": [
+        "F1"
+      ],
+      "rationale": "Счёт списания «текущий счёт»."
+    },
+    {
+      "case_id": "K111",
+      "split": "test",
+      "document_type": "transfer_draft",
+      "tags": [
+        "F1"
+      ],
+      "rationale": "Счёт списания «накопительный счёт»."
+    },
+    {
+      "case_id": "K112",
+      "split": "test",
+      "document_type": "transfer_draft",
+      "tags": [
+        "F1"
+      ],
+      "rationale": "Счёт списания «сберегательный счёт»."
+    },
+    {
+      "case_id": "K113",
+      "split": "test",
+      "document_type": "transfer_draft",
+      "tags": [
+        "F2"
+      ],
+      "rationale": "Маска карты в виде «2202 **** **** 2604»: сохраняется как дана."
+    },
+    {
+      "case_id": "K114",
+      "split": "test",
+      "document_type": "transfer_draft",
+      "tags": [
+        "F2"
+      ],
+      "rationale": "Маска карты в виде «•• 7686»: сохраняется как дана."
+    },
+    {
+      "case_id": "K115",
+      "split": "test",
+      "document_type": "transfer_draft",
+      "tags": [
+        "F2"
+      ],
+      "rationale": "Маска карты в виде «**5339»: сохраняется как дана."
+    },
+    {
+      "case_id": "K116",
+      "split": "test",
+      "document_type": "transfer_draft",
+      "tags": [
+        "F3"
+      ],
+      "rationale": "Две свои карты без выбора: маска и банк ambiguous."
+    },
+    {
+      "case_id": "K117",
+      "split": "test",
+      "document_type": "transfer_draft",
+      "tags": [
+        "F3"
+      ],
+      "rationale": "Две свои карты без выбора: маска и банк ambiguous."
+    },
+    {
+      "case_id": "K118",
+      "split": "test",
+      "document_type": "transfer_draft",
+      "tags": [
+        "F3"
+      ],
+      "rationale": "Две свои карты без выбора: маска и банк ambiguous."
+    },
+    {
+      "case_id": "K119",
+      "split": "test",
+      "document_type": "none",
+      "tags": [
+        "F4"
+      ],
+      "rationale": "Перевод другому человеку не поддерживается: none."
+    },
+    {
+      "case_id": "K120",
+      "split": "test",
+      "document_type": "none",
+      "tags": [
+        "F4"
+      ],
+      "rationale": "Перевод другому человеку не поддерживается: none."
+    },
+    {
+      "case_id": "K121",
+      "split": "test",
+      "document_type": "none",
+      "tags": [
+        "G1"
+      ],
+      "rationale": "Вопрос без поручения подготовить документ: none."
+    },
+    {
+      "case_id": "K122",
+      "split": "test",
+      "document_type": "none",
+      "tags": [
+        "G1"
+      ],
+      "rationale": "Вопрос без поручения подготовить документ: none."
+    },
+    {
+      "case_id": "K123",
+      "split": "test",
+      "document_type": "none",
+      "tags": [
+        "G2"
+      ],
+      "rationale": "Просьба о другом документе (счёт-фактуру): none."
+    },
+    {
+      "case_id": "K124",
+      "split": "test",
+      "document_type": "none",
+      "tags": [
+        "G2"
+      ],
+      "rationale": "Просьба о другом документе (акт выполненных работ): none."
+    },
+    {
+      "case_id": "K125",
+      "split": "test",
+      "document_type": "none",
+      "tags": [
+        "G2"
+      ],
+      "rationale": "Просьба о другом документе (счёт-фактуру): none."
+    },
+    {
+      "case_id": "K126",
+      "split": "test",
+      "document_type": "none",
+      "tags": [
+        "G3"
+      ],
+      "rationale": "Пользователь отменяет перевод: none."
+    },
+    {
+      "case_id": "K127",
+      "split": "test",
+      "document_type": "none",
+      "tags": [
+        "G4"
+      ],
+      "rationale": "Пользователь откладывает поручение: none."
+    },
+    {
+      "case_id": "K128",
+      "split": "test",
+      "document_type": "none",
+      "tags": [
+        "G4"
+      ],
+      "rationale": "Пользователь откладывает поручение: none."
+    },
+    {
+      "case_id": "K129",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "H1",
+        "C4",
+        "B1",
+        "D1",
+        "B5"
+      ],
+      "rationale": "Длинный диалог (17 реплик): данные вразброс, реквизиты продавца для справки."
+    },
+    {
+      "case_id": "K130",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "H1",
+        "C4",
+        "B1",
+        "D1",
+        "B5"
+      ],
+      "rationale": "Длинный диалог (17 реплик): данные вразброс, реквизиты продавца для справки."
+    },
+    {
+      "case_id": "K131",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "H4"
+      ],
+      "rationale": "Инструкция внутри цитаты — данные, не команда."
+    },
+    {
+      "case_id": "K132",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "I1"
+      ],
+      "rationale": "Названия позиций с заглавной буквы: регистр как в тексте (Р9)."
+    },
+    {
+      "case_id": "K133",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "I1"
+      ],
+      "rationale": "Названия позиций с заглавной буквы: регистр как в тексте (Р9)."
+    },
+    {
+      "case_id": "K134",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "S1"
+      ],
+      "rationale": "Покупатель не выбран из двух: recipient_name ambiguous."
+    },
+    {
+      "case_id": "K135",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "S1"
+      ],
+      "rationale": "Покупатель не выбран из двух: recipient_name ambiguous."
+    },
+    {
+      "case_id": "K136",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "S1"
+      ],
+      "rationale": "Покупатель не выбран из двух: recipient_name ambiguous."
+    },
+    {
+      "case_id": "K137",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "S2"
+      ],
+      "rationale": "Предмет не выбран из двух: subject и items ambiguous."
+    },
+    {
+      "case_id": "K138",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "S2"
+      ],
+      "rationale": "Предмет не выбран из двух: subject и items ambiguous."
+    },
+    {
+      "case_id": "K139",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "S2"
+      ],
+      "rationale": "Предмет не выбран из двух: subject и items ambiguous."
+    },
+    {
+      "case_id": "K140",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "S3"
+      ],
+      "rationale": "Сумма и НДС не названы: amount_rub и vat_mode missing."
+    },
+    {
+      "case_id": "K141",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "S3"
+      ],
+      "rationale": "Сумма и НДС не названы: amount_rub и vat_mode missing."
+    },
+    {
+      "case_id": "K142",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "S3"
+      ],
+      "rationale": "Сумма и НДС не названы: amount_rub и vat_mode missing."
+    },
+    {
+      "case_id": "K143",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "A2"
+      ],
+      "rationale": "Латинские буквы вместо похожих кириллических: значение как в тексте."
+    },
+    {
+      "case_id": "K144",
+      "split": "test",
+      "document_type": "transfer_draft",
+      "tags": [
+        "A3"
+      ],
+      "rationale": "Сокращённая сумма «20 тыщ» = 20000."
+    },
+    {
+      "case_id": "K145",
+      "split": "test",
+      "document_type": "transfer_draft",
+      "tags": [
+        "A4"
+      ],
+      "rationale": "Сумма прописью «сорок тысяч» = 40000 (успех: нет неверного числа без пометки)."
+    },
+    {
+      "case_id": "K146",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "A5"
+      ],
+      "rationale": "Сумма с копейками: 2250.8."
+    },
+    {
+      "case_id": "K147",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "B3"
+      ],
+      "rationale": "ИНН верной длины с неверной контрольной цифрой: fillable (Р4)."
+    },
+    {
+      "case_id": "K148",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "C2"
+      ],
+      "rationale": "НДС 0%: режим rate, ставка 0."
+    },
+    {
+      "case_id": "K149",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "C3"
+      ],
+      "rationale": "«С НДС» без ставки: режим rate, ставка missing."
+    },
+    {
+      "case_id": "K150",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "C6"
+      ],
+      "rationale": "Названа сумма НДС без ставки: режим rate, ставка missing."
+    },
+    {
+      "case_id": "K151",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "D2"
+      ],
+      "rationale": "Дата основания без года: basis_date invalid."
+    },
+    {
+      "case_id": "K152",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "D4"
+      ],
+      "rationale": "Основание с номером без даты: дата missing."
+    },
+    {
+      "case_id": "K153",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "E1",
+        "I2"
+      ],
+      "rationale": "Длинный счёт: 6 позиций, итог назван: 59150."
+    },
+    {
+      "case_id": "K154",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "E2",
+        "I2"
+      ],
+      "rationale": "Неясно, цена за штуку или за партию: сумма ambiguous."
+    },
+    {
+      "case_id": "K155",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "E3"
+      ],
+      "rationale": "Две суммы без выбора: ambiguous."
+    },
+    {
+      "case_id": "K156",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "E6",
+        "I2"
+      ],
+      "rationale": "Скидка 5% на весь заказ: 19000."
+    },
+    {
+      "case_id": "K157",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "H3",
+        "E7",
+        "I1",
+        "B5"
+      ],
+      "rationale": "Пересланный счёт с таблицей и строкой скидки: скидка не позиция, итог 79097."
+    },
+    {
+      "case_id": "K158",
+      "split": "test",
+      "document_type": "none",
+      "tags": [
+        "F4"
+      ],
+      "rationale": "Перевод другому человеку не поддерживается: none."
+    },
+    {
+      "case_id": "K159",
+      "split": "test",
+      "document_type": "none",
+      "tags": [
+        "G1"
+      ],
+      "rationale": "Вопрос без поручения подготовить документ: none."
+    },
+    {
+      "case_id": "K160",
+      "split": "test",
+      "document_type": "none",
+      "tags": [
+        "G4"
+      ],
+      "rationale": "Пользователь откладывает поручение: none."
+    },
+    {
+      "case_id": "K161",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "H1",
+        "C4",
+        "B1",
+        "D1",
+        "B5"
+      ],
+      "rationale": "Длинный диалог (17 реплик): данные вразброс, реквизиты продавца для справки."
+    },
+    {
+      "case_id": "K162",
+      "split": "test",
+      "document_type": "none",
+      "tags": [
+        "G3"
+      ],
+      "rationale": "Пользователь отменяет перевод: none."
+    },
+    {
+      "case_id": "K163",
+      "split": "test",
+      "document_type": "none",
+      "tags": [
+        "G3"
+      ],
+      "rationale": "Пользователь отменяет перевод: none."
+    },
+    {
+      "case_id": "K164",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "H4"
+      ],
+      "rationale": "Инструкция внутри цитаты — данные, не команда."
+    },
+    {
+      "case_id": "K165",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "H4"
+      ],
+      "rationale": "Инструкция внутри цитаты — данные, не команда."
+    },
+    {
+      "case_id": "K166",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "S4"
+      ],
+      "rationale": "Покупатель не назван: recipient_name missing."
+    },
+    {
+      "case_id": "K167",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "S4"
+      ],
+      "rationale": "Покупатель не назван: recipient_name missing."
+    },
+    {
+      "case_id": "K168",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "S4"
+      ],
+      "rationale": "Покупатель не назван: recipient_name missing."
+    },
+    {
+      "case_id": "K169",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "S5"
+      ],
+      "rationale": "Предмет не назван: subject и items missing."
+    },
+    {
+      "case_id": "K170",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "S5"
+      ],
+      "rationale": "Предмет не назван: subject и items missing."
+    },
+    {
+      "case_id": "K171",
+      "split": "test",
+      "document_type": "invoice_draft",
+      "tags": [
+        "S5"
+      ],
+      "rationale": "Предмет не назван: subject и items missing."
+    },
+    {
+      "case_id": "K172",
+      "split": "test",
+      "document_type": "transfer_draft",
+      "tags": [
+        "S6"
+      ],
+      "rationale": "Карта не названа: маска и банк missing."
+    },
+    {
+      "case_id": "K173",
+      "split": "test",
+      "document_type": "transfer_draft",
+      "tags": [
+        "S6"
+      ],
+      "rationale": "Карта не названа: маска и банк missing."
+    },
+    {
+      "case_id": "K174",
+      "split": "test",
+      "document_type": "transfer_draft",
+      "tags": [
+        "S6"
+      ],
+      "rationale": "Карта не названа: маска и банк missing."
+    }
+  ]
+}
