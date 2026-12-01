@@ -41,7 +41,7 @@ class FieldResult[ValueT](DocumentSchema):
     validation_status: Literal["needs_review"] | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @model_validator(mode="after")
-    def validate_value_status(self) -> FieldResult[ValueT]:
+    def validate_value_status(self) -> "FieldResult[ValueT]":
         if self.validation_status == "needs_review":
             return self
         if self.status == "fillable" and self.value is None:
