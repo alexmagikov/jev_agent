@@ -8,36 +8,39 @@
 
 | Набор | Диалоги | Эталоны | Всего | dev / test |
 | --- | --- | --- | ---: | ---: |
-| Исходный | `cases.jsonl` | `labels.jsonl` | 41 | 28 / 13 |
-| Расширенный v2 | `cases_v2.jsonl` | `labels_v2.jsonl` | 81 | 48 / 33 |
-| Новые длинные tricky35 | `cases_tricky35.jsonl` | `labels_tricky35.jsonl` | 35 | 18 / 17 |
-| Новая смешанная evaluation50 | `cases_evaluation50.jsonl` | `labels_evaluation50.jsonl` | 50 | 0 / 50 |
-| Сложная challenge | `cases_challenge.jsonl` | `labels_challenge.jsonl` | 104 | 34 / 70 |
-| Внешний ru_invoice | `cases_ru_invoice.jsonl` | `labels_ru_invoice.jsonl` | 50 | 40 / 10 |
-| Покрытие coverage | `cases_coverage.jsonl` | `labels_coverage.jsonl` | 169 | 35 / 134 |
+| Исходный (`original/`) | [Диалоги](original/cases.jsonl) | [Эталоны](original/labels.jsonl) | 41 | 28 / 13 |
+| Расширенный (`v2/`) | [Диалоги](v2/cases_v2.jsonl) | [Эталоны](v2/labels_v2.jsonl) | 81 | 48 / 33 |
+| [v3 — оценка Jev](v3/v3-plan.md) | [Диалоги](v3/cases_v3.jsonl) | [Эталоны](v3/labels_v3.jsonl) | 50 из 200 | 50 / 0 (план 50 / 150) |
+| [Длинные диалоги (`tricky35/`)](tricky35/tricky35.md) | [Диалоги](tricky35/cases_tricky35.jsonl) | [Эталоны](tricky35/labels_tricky35.jsonl) | 35 | 18 / 17 |
+| [Обычные и сложные (`evaluation50/`)](evaluation50/evaluation50.md) | [Диалоги](evaluation50/cases_evaluation50.jsonl) | [Эталоны](evaluation50/labels_evaluation50.jsonl) | 50 | 0 / 50 |
+| [Сложные диалоги (`challenge/`)](challenge/challenge.md) | [Диалоги](challenge/cases_challenge.jsonl) | [Эталоны](challenge/labels_challenge.jsonl) | 104 | 34 / 70 |
+| Внешние счета (`ru_invoice/`) | [Тексты](ru_invoice/cases_ru_invoice.jsonl) | [Эталоны](ru_invoice/labels_ru_invoice.jsonl) | 50 | 40 / 10 |
+| [Покрытие классов (`coverage/`)](coverage/coverage.md) | [Диалоги](coverage/cases_coverage.jsonl) | [Эталоны](coverage/labels_coverage.jsonl) | 169 | 35 / 134 |
+
+В каждой папке лежат вход и эталоны, а где есть — каталог и манифест. Шаблоны документов общие для всех наборов и лежат в [form_templates.json](form_templates.json). `external/` содержит исходную копию внешнего бенчмарка, `ru_invoice/` — его адаптацию для пайплайна.
 
 Итоговые эксперименты выполнены на evaluation50 и challenge; остальные наборы
 использовались при разработке и остаются регрессионными данными для тестов.
 Challenge — 104 диалога H001–H104 с поправками, отменами, частичными скидками,
 реквизитами продавца рядом с реквизитами покупателя и длинными разговорами.
-Описание семейств: [challenge.md](challenge.md); манифест — `challenge.manifest.json`.
+Описание семейств в [каталоге challenge](challenge/challenge.md), метаданные в [манифесте challenge](challenge/challenge.manifest.json).
 Сборка: `uv run --locked python -m scripts.build_challenge_dataset`.
 
 ru_invoice — внешний набор [ru-invoice-extraction-benchmark](https://huggingface.co/datasets/necrasov-ilya/ru-invoice-extraction-benchmark)
 (Apache-2.0; копия ревизии `097b4b17` с лицензией — в `external/ru-invoice-extraction-benchmark`).
 Это 50 текстов готовых счетов другого автора, а не диалоги: каждый подан одной репликой
 «Подготовь черновик счёта по этому документу:» и получателем считается покупатель.
-Эталон есть только для полей бенчмарка (`external_fields` манифеста `ru_invoice.manifest.json`);
+Эталон есть только для полей бенчмарка (`external_fields` [манифеста ru_invoice](ru_invoice/ru_invoice.manifest.json));
 остальные поля — заглушки `missing` для схемы, поэтому встроенные метрики `run_experiment` здесь
 не используются. Оценка — `uv run --locked python -m scripts.score_ru_invoice <папка эксперимента>`,
 отдельно по test и по пяти счетам не в рублях. Сборка: `uv run --locked python -m scripts.build_ru_invoice_dataset`.
 
-Coverage — 169 диалогов K001–K174 (номера кейсов исключённого класса E5 пропущены) по таксономии [coverage-taxonomy.md](coverage-taxonomy.md): шум ввода,
+Coverage — 169 диалогов K001–K174 (номера кейсов исключённого класса E5 пропущены) по [таксономии coverage](coverage/coverage-taxonomy.md): шум ввода,
 реквизиты, НДС, основание, суммы, переводы, «не документ», структура диалога. Каждый кейс помечен классами;
 классы из `held_out_classes` манифеста есть только в test, чтобы проверить обобщение на новые типы ошибок.
 В test каждое поле встречается в каждом допустимом статусе не меньше трёх раз. Эталоны составлены
 ассистентом, решения по спорным правилам — в `decisions` манифеста; test не запускается до проверки
-эталонов человеком. Каталог — [coverage.md](coverage.md). Сборка: `uv run --locked python -m scripts.build_coverage_dataset`.
+эталонов человеком. Каталог — [coverage.md](coverage/coverage.md). Сборка: `uv run --locked python -m scripts.build_coverage_dataset`.
 
 Evaluation50 — 25 обычных и 25 сложных новых диалогов E001–E050, без точных
 дубликатов существующих диалогов. Обе группы имеют одинаковый состав: 12 счетов,
@@ -45,8 +48,8 @@ Evaluation50 — 25 обычных и 25 сложных новых диалог�
 добавлены до прогонов. `evidence` перечисляет все реплики пользователя, где
 актуальное значение названо или выбрано. Группы чередуются, поэтому первые пять кейсов
 тоже включают оба уровня сложности. Все кейсы имеют `split=test`.
-Описание решений и ловушек: [evaluation50.md](evaluation50.md); машиночитаемое
-разбиение по группам и SHA-256 — `evaluation50.manifest.json`.
+Решения и ловушки описаны в [каталоге evaluation50](evaluation50/evaluation50.md).
+Разбиение по группам и SHA-256 сохранены в [манифесте evaluation50](evaluation50/evaluation50.manifest.json).
 
 Кейсы и разметка evaluation50 составлены ассистентом; независимая человеческая
 проверка не выполнена (`human_reviewed=false`). Структура, источники, форматы,
@@ -144,11 +147,11 @@ Evaluation50 — 25 обычных и 25 сложных новых диалог�
 Для сравнения нужны одинаковые параметры моделей и разные выходные файлы.
 
 ```bash
-uv run --locked python -m src.main --mode llm-only --input data/cases_v2.jsonl --labels data/labels_v2.jsonl --split all --output outputs/v2-llm-only.jsonl
-uv run --locked python -m src.main --mode full --input data/cases_v2.jsonl --labels data/labels_v2.jsonl --split all --output outputs/v2-full.jsonl
+uv run --locked python -m src.main --mode llm-only --input data/v2/cases_v2.jsonl --labels data/v2/labels_v2.jsonl --split all --output outputs/v2-llm-only.jsonl
+uv run --locked python -m src.main --mode full --input data/v2/cases_v2.jsonl --labels data/v2/labels_v2.jsonl --split all --output outputs/v2-full.jsonl
 ```
 
-Без новых параметров программа по-прежнему использует первый датасет.
+Без `--input` и `--labels` программа использует challenge.
 Для настройки сначала используйте `--split dev`. Для парного аудита можно передать
 те же `--input` и `--labels` в `scripts.audit_jev`; число и бюджет вызовов задаются
 отдельно. Старые seed-trace из 41 кейса не содержат новых 40 исходных кандидатов.
@@ -177,7 +180,7 @@ uv run --locked python -m pytest -q tests/test_dataset_v2.py
 35 новых диалогов `T001–T035`, без копирования кейсов v2: 20 счетов, 10 переводов
 себе и 5 случаев `none`. В каждом 7 реплик, 1464–1737 символов текста; в среднем
 около 1653 символов. Разбиение `dev=18/test=17` задано до прогонов.
-Каталог ловушек для каждого кейса — [tricky35.md](tricky35.md).
+Каталог ловушек для каждого кейса — [tricky35.md](tricky35/tricky35.md).
 
 Сценарии соединяют несколько трудностей: чужие и исторические реквизиты,
 исправления отдельных атрибутов, отмены и новые поручения, невыбранные альтернативы,
@@ -199,12 +202,12 @@ uv run --locked python -m pytest -q tests/test_dataset_v2.py
 ```bash
 uv run --locked python -m src.main \
   --mode full --verifier decision \
-  --input data/cases_tricky35.jsonl --labels data/labels_tricky35.jsonl \
+  --input data/tricky35/cases_tricky35.jsonl --labels data/tricky35/labels_tricky35.jsonl \
   --split all --output outputs/tricky35-full.jsonl
 
 uv run --locked python -m src.main \
   --mode llm-only \
-  --input data/cases_tricky35.jsonl --labels data/labels_tricky35.jsonl \
+  --input data/tricky35/cases_tricky35.jsonl --labels data/tricky35/labels_tricky35.jsonl \
   --split all --output outputs/tricky35-llm-only.jsonl
 ```
 

@@ -80,6 +80,6 @@ E001–E030 — первая версия набора, E031–E050 добавл
 Сборка: `uv run --locked python -m scripts.build_evaluation50_dataset`.
 Проверка: `uv run --locked python -m scripts.build_evaluation50_dataset --check`.
 
-Просмотр плана без API: `uv run --locked python -m scripts.run_experiment --input data/cases_evaluation50.jsonl --labels data/labels_evaluation50.jsonl --split test --limit 50 --rounds 1 --max-llm-calls 600 --max-verifier-calls 300`.
+Просмотр плана без API: `uv run --locked python -m scripts.run_experiment --input data/evaluation50/cases_evaluation50.jsonl --labels data/evaluation50/labels_evaluation50.jsonl --split test --limit 50 --rounds 1 --max-llm-calls 600 --max-verifier-calls 300`.
 Это верхние лимиты вызовов для всей выборки и обоих экспериментов, не оценка расходов и не денежный потолок.
 Без --live запросов нет. Перед реальным запуском нужны проверка разметки человеком и согласованный бюджет.

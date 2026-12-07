@@ -5,7 +5,7 @@
   "authorship": "assistant_authored_before_model_runs",
   "human_reviewed": false,
   "annotation_status": "draft_for_human_review",
-  "taxonomy": "data/coverage-taxonomy.md",
+  "taxonomy": "data/coverage/coverage-taxonomy.md",
   "held_out_classes": [
     "A1",
     "A2",
