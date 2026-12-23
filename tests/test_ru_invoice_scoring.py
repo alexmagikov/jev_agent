@@ -5,8 +5,8 @@ import json
 
 import pytest
 
-from scripts import build_ru_invoice_dataset as builder
-from scripts import score_ru_invoice as scoring
+from scripts.dataset import build_ru_invoice_dataset as builder
+from scripts.dataset import score_ru_invoice as scoring
 
 
 RUB, USD = "invoice-001", "invoice-042"
@@ -94,7 +94,8 @@ def test_scoring_uses_the_current_dataset_labels_not_the_copy_saved_with_the_run
     assert scoring.score(experiment)["modes"]["llm-only"]["rub"]["all_scored_correct"] == 1
 
 
-def test_reviewed_singular_description_counts_but_letter_case_does_not():
+def test_reviewed_singular_description_counts_and_only_inner_letter_case_is_an_error():
+    # Р9, пересмотр 2026-11-24: первая буква описания смысла не несёт; регистр внутри названия — ошибка.
     labels, manifest = dataset()
     meta = {row["case_id"]: row for row in manifest["cases"]}
     label = labels["invoice-050"]
@@ -107,9 +108,10 @@ def test_reviewed_singular_description_counts_but_letter_case_does_not():
         return result
 
     rows = [("invoice-050", with_description("Услуга питания команды")),
-            ("invoice-050", with_description("услуги питания команды"))]
+            ("invoice-050", with_description("услуги питания команды")),
+            ("invoice-050", with_description("Услуги Питания команды"))]
     result = scoring.score_mode(rows, labels, meta)
-    assert (result["planned"], result["all_scored_correct"], result["accepted_incorrect"]) == (2, 1, 1)
+    assert (result["planned"], result["all_scored_correct"], result["accepted_incorrect"]) == (3, 2, 1)
 
 
 def test_experiment_on_another_dataset_is_rejected(experiment):

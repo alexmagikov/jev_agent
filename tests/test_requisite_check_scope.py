@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.measure_request_sizes import jev_body
+from scripts.shared.measure_request_sizes import jev_body
 from src.cases.document_type import DocumentMessage
 from src.extraction import ExtractionProposal, prepare_fields
 from src.pipeline import DocumentTypeDecision, PipelineRejectionError, process_selected_document
@@ -15,7 +15,7 @@ from src.verification import VerificationResponse, VerificationState, _RULES, bu
 
 
 def t003(*, cite_seller=False):
-    data = Path(__file__).resolve().parents[1] / "data/cases_tricky35.jsonl"
+    data = Path(__file__).resolve().parents[1] / "data/tricky35/cases_tricky35.jsonl"
     case = next(row for line in data.read_text().splitlines()
                 if (row := json.loads(line))["case_id"] == "T003")
     messages = [DocumentMessage.model_validate(message) for message in case["messages"]]

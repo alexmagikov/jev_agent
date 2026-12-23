@@ -260,7 +260,7 @@ def test_lost_decision_connection_is_still_an_unanswered_request():
 
 
 def test_unknown_total_is_not_printed_as_a_lower_bound(capsys):
-    from scripts import audit_jev
+    from scripts.shared import audit_jev
 
     audit_jev.print_cost_comparison({
         "llm_only_usd": None, "full_usd": None, "extra_full_usd": None, "audit_total_usd": None,

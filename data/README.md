@@ -24,7 +24,7 @@
 Challenge — 104 диалога H001–H104 с поправками, отменами, частичными скидками,
 реквизитами продавца рядом с реквизитами покупателя и длинными разговорами.
 Описание семейств в [каталоге challenge](challenge/challenge.md), метаданные в [манифесте challenge](challenge/challenge.manifest.json).
-Сборка: `uv run --locked python -m scripts.build_challenge_dataset`.
+Сборка: `uv run --locked python -m scripts.dataset.build_challenge_dataset`.
 
 ru_invoice — внешний набор [ru-invoice-extraction-benchmark](https://huggingface.co/datasets/necrasov-ilya/ru-invoice-extraction-benchmark)
 (Apache-2.0; копия ревизии `097b4b17` с лицензией — в `external/ru-invoice-extraction-benchmark`).
@@ -32,15 +32,15 @@ ru_invoice — внешний набор [ru-invoice-extraction-benchmark](https
 «Подготовь черновик счёта по этому документу:» и получателем считается покупатель.
 Эталон есть только для полей бенчмарка (`external_fields` [манифеста ru_invoice](ru_invoice/ru_invoice.manifest.json));
 остальные поля — заглушки `missing` для схемы, поэтому встроенные метрики `run_experiment` здесь
-не используются. Оценка — `uv run --locked python -m scripts.score_ru_invoice <папка эксперимента>`,
-отдельно по test и по пяти счетам не в рублях. Сборка: `uv run --locked python -m scripts.build_ru_invoice_dataset`.
+не используются. Оценка — `uv run --locked python -m scripts.dataset.score_ru_invoice <папка эксперимента>`,
+отдельно по test и по пяти счетам не в рублях. Сборка: `uv run --locked python -m scripts.dataset.build_ru_invoice_dataset`.
 
 Coverage — 169 диалогов K001–K174 (номера кейсов исключённого класса E5 пропущены) по [таксономии coverage](coverage/coverage-taxonomy.md): шум ввода,
 реквизиты, НДС, основание, суммы, переводы, «не документ», структура диалога. Каждый кейс помечен классами;
 классы из `held_out_classes` манифеста есть только в test, чтобы проверить обобщение на новые типы ошибок.
 В test каждое поле встречается в каждом допустимом статусе не меньше трёх раз. Эталоны составлены
 ассистентом, решения по спорным правилам — в `decisions` манифеста; test не запускается до проверки
-эталонов человеком. Каталог — [coverage.md](coverage/coverage.md). Сборка: `uv run --locked python -m scripts.build_coverage_dataset`.
+эталонов человеком. Каталог — [coverage.md](coverage/coverage.md). Сборка: `uv run --locked python -m scripts.dataset.build_coverage_dataset`.
 
 Evaluation50 — 25 обычных и 25 сложных новых диалогов E001–E050, без точных
 дубликатов существующих диалогов. Обе группы имеют одинаковый состав: 12 счетов,
@@ -60,8 +60,8 @@ Evaluation50 — 25 обычных и 25 сложных новых диалог�
 Обычные примеры помогают измерять ложные замечания, сложные — смысловые ошибки;
 наличие сложного примера не гарантирует ошибку LLM или пользу Jev.
 
-Сборка: `uv run --locked python -m scripts.build_evaluation50_dataset`.
-Проверка без перезаписи: `uv run --locked python -m scripts.build_evaluation50_dataset --check`.
+Сборка: `uv run --locked python -m scripts.dataset.build_evaluation50_dataset`.
+Проверка без перезаписи: `uv run --locked python -m scripts.dataset.build_evaluation50_dataset --check`.
 
 Первые 41 строки каждого файла v2 полностью сохраняют соответствующий исходный
 файл, включая ID, порядок, разбиение и согласованную разметку. При сборке исходные файлы не
@@ -153,12 +153,12 @@ uv run --locked python -m src.main --mode full --input data/v2/cases_v2.jsonl --
 
 Без `--input` и `--labels` программа использует challenge.
 Для настройки сначала используйте `--split dev`. Для парного аудита можно передать
-те же `--input` и `--labels` в `scripts.audit_jev`; число и бюджет вызовов задаются
+те же `--input` и `--labels` в `scripts.shared.audit_jev`; число и бюджет вызовов задаются
 отдельно. Старые seed-trace из 41 кейса не содержат новых 40 исходных кандидатов.
 
 ## Воспроизводимость и проверка
 
-Источник новых диалогов и ручных решений — `scripts/build_dataset_v2.py`.
+Источник новых диалогов и ручных решений — `scripts/dataset/build_dataset_v2.py`.
 Отсутствующие поля шаблона при сборке заполняются как missing; ответ модели здесь
 не генерируется. JSONL-файлы v2 собираются скриптом, не редактируются вручную.
 Изменения сценариев вносятся в источник; изменение первого набора также требует
@@ -166,10 +166,10 @@ uv run --locked python -m src.main --mode full --input data/v2/cases_v2.jsonl --
 
 ```bash
 # Пересобрать только файлы v2; оригиналы не перезаписываются, API не вызываются
-uv run --locked python -m scripts.build_dataset_v2
+uv run --locked python -m scripts.dataset.build_dataset_v2
 
 # Только проверить соответствие файлов источнику
-uv run --locked python -m scripts.build_dataset_v2 --check
+uv run --locked python -m scripts.dataset.build_dataset_v2 --check
 
 # Проверить включение исходного набора, схемы, источники и ключевые решения
 uv run --locked python -m pytest -q tests/test_dataset_v2.py
@@ -189,7 +189,7 @@ uv run --locked python -m pytest -q tests/test_dataset_v2.py
 отзыв карты без отмены запроса, неоднозначные пары банк–карта, смена типа документа,
 маска с ведущими нулями и вычисление суммы по последнему балансу и резерву.
 
-Разметка задана в `scripts/build_tricky35_dataset.py`, отдельно от сообщений модели.
+Разметка задана в `scripts/dataset/build_tricky35_dataset.py`, отдельно от сообщений модели.
 Все сведения синтетические. Проверены схемы, форматы, пользовательские источники
 и возможность получить эталонные документы через текущую Python-валидацию с
 явными планами расчётов. Качество LLM/Jev на этих кейсах при создании набора не измерялось.
@@ -218,7 +218,7 @@ uv run --locked python -m src.main \
 Воспроизводимая сборка и проверка без обращений к моделям:
 
 ```bash
-uv run --locked python -m scripts.build_tricky35_dataset
-uv run --locked python -m scripts.build_tricky35_dataset --check
+uv run --locked python -m scripts.dataset.build_tricky35_dataset
+uv run --locked python -m scripts.dataset.build_tricky35_dataset --check
 uv run --locked python -m pytest -q tests/test_tricky35_dataset.py
 ```

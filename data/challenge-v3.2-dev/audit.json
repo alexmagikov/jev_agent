@@ -1,0 +1,632 @@
+{
+  "status": "passed",
+  "cases": 30,
+  "families": 10,
+  "document_types": {
+    "invoice_draft": 18,
+    "transfer_draft": 9,
+    "none": 3
+  },
+  "difficulty": {
+    "moderate": 6,
+    "hard": 12,
+    "very_hard": 12
+  },
+  "root_statuses": {
+    "fillable": 140,
+    "missing": 106,
+    "ambiguous": 10,
+    "invalid": 5
+  },
+  "message_counts": {
+    "5": 6,
+    "7": 9,
+    "9": 11,
+    "8": 3,
+    "10": 1
+  },
+  "original_15_cases_and_labels_unchanged": true,
+  "exact_normalized_duplicates": [],
+  "historical_input_rows_compared": 1380,
+  "calculations": [
+    {
+      "case_id": "CH32-D009",
+      "expression": "4 * 450 + 6 * 0",
+      "result": "1800.00",
+      "sources": [
+        "m1",
+        "m3",
+        "m7"
+      ]
+    },
+    {
+      "case_id": "CH32-D010",
+      "expression": "5 * 1700 * 0.9 * 1.2",
+      "result": "9180.00",
+      "sources": [
+        "m1",
+        "m3",
+        "m5",
+        "m7"
+      ]
+    },
+    {
+      "case_id": "CH32-D011",
+      "expression": "6 * 500 * 0.8 * 1.2 + 2000 * 1.1 - 1000",
+      "result": "4080.00",
+      "sources": [
+        "m1",
+        "m3",
+        "m5",
+        "m7"
+      ]
+    },
+    {
+      "case_id": "CH32-D012",
+      "expression": "1000 / 3",
+      "result": "333.33",
+      "sources": [
+        "m1",
+        "m2",
+        "m3"
+      ]
+    },
+    {
+      "case_id": "CH32-D012",
+      "expression": "(1000 * 0.95 + 150) * 1.2",
+      "result": "1320.00",
+      "sources": [
+        "m1",
+        "m3",
+        "m5",
+        "m7"
+      ]
+    },
+    {
+      "case_id": "CH32-D014",
+      "expression": "5000 * 1.2",
+      "result": "6000.00",
+      "sources": [
+        "m1",
+        "m5"
+      ]
+    },
+    {
+      "case_id": "CH32-D025",
+      "expression": "4 * 800 * 0.95 * 1.2",
+      "result": "3648.00",
+      "sources": [
+        "m1",
+        "m3",
+        "m6",
+        "m8",
+        "m9"
+      ]
+    },
+    {
+      "case_id": "CH32-D026",
+      "expression": "(3 * 3300 * 0.9 + 700) * 1.2",
+      "result": "11532.00",
+      "sources": [
+        "m4",
+        "m6",
+        "m7",
+        "m8"
+      ]
+    },
+    {
+      "case_id": "CH32-D027",
+      "expression": "20 * 80 * 0.9 * 1.2 + 3000 * 1.1",
+      "result": "5028.00",
+      "sources": [
+        "m1",
+        "m3",
+        "m6",
+        "m8",
+        "m9"
+      ]
+    }
+  ],
+  "case_review": [
+    {
+      "case_id": "CH32-D001",
+      "difficulty": "moderate",
+      "score": 3,
+      "axes": {
+        "T": 1,
+        "S": 2,
+        "D": 0
+      },
+      "messages": 5,
+      "dependencies": [
+        "M3→M1: подтверждение покупателя не принимает старую сумму",
+        "M7→M1: будущий монтаж не заменяет текущую стоимость"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D002",
+      "difficulty": "moderate",
+      "score": 3,
+      "axes": {
+        "T": 2,
+        "S": 1,
+        "D": 0
+      },
+      "messages": 5,
+      "dependencies": [
+        "M2→M1: ссылка возвращает первую цену, отменяя промежуточную",
+        "M3→M7: отказ от обучения сохраняет текущую услугу"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D003",
+      "difficulty": "moderate",
+      "score": 3,
+      "axes": {
+        "T": 2,
+        "S": 1,
+        "D": 0
+      },
+      "messages": 5,
+      "dependencies": [
+        "M1→M3: повторная смена покупателя действует только на имя",
+        "M7→M1: будущая работа второго покупателя не меняет сумму"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D004",
+      "difficulty": "hard",
+      "score": 5,
+      "axes": {
+        "T": 2,
+        "S": 2,
+        "D": 1
+      },
+      "messages": 7,
+      "dependencies": [
+        "M2→M1: прошлой суммой заменена только текущая сумма",
+        "M3→M8: подтверждение операции не возвращает отменённую карту"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D005",
+      "difficulty": "hard",
+      "score": 5,
+      "axes": {
+        "T": 2,
+        "S": 2,
+        "D": 1
+      },
+      "messages": 7,
+      "dependencies": [
+        "M2→M8: направление отличает исходный перевод от возврата",
+        "M3→M1: подтверждение суммы сопровождается заменой карты"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D006",
+      "difficulty": "hard",
+      "score": 5,
+      "axes": {
+        "T": 2,
+        "S": 2,
+        "D": 1
+      },
+      "messages": 7,
+      "dependencies": [
+        "M2→M6: два подходящих прошлых перевода оставляют сумму ambiguous",
+        "M3→M8: подтверждение карты не выбирает сумму"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D007",
+      "difficulty": "hard",
+      "score": 5,
+      "axes": {
+        "T": 1,
+        "S": 2,
+        "D": 2
+      },
+      "messages": 7,
+      "dependencies": [
+        "M9→M6: комплект имеет цену единицы, бесплатная маркировка тарифа не имеет",
+        "M3→M9: подтверждение услуги включает её в items отдельно"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D008",
+      "difficulty": "hard",
+      "score": 5,
+      "axes": {
+        "T": 1,
+        "S": 2,
+        "D": 2
+      },
+      "messages": 7,
+      "dependencies": [
+        "M9→M6: самостоятельные товары с общей ценой не получают придуманные тарифы",
+        "M3→M9: принята бесплатная гравировка, отклонена упаковка"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D009",
+      "difficulty": "hard",
+      "score": 5,
+      "axes": {
+        "T": 1,
+        "S": 2,
+        "D": 2
+      },
+      "messages": 7,
+      "dependencies": [
+        "M1→M6: явный нулевой тариф уточняет первоначальную бесплатность услуги",
+        "M3→M7: отказ от доставки исключает старый курьерский тариф"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D010",
+      "difficulty": "very_hard",
+      "score": 8,
+      "axes": {
+        "T": 3,
+        "S": 2,
+        "D": 3
+      },
+      "messages": 9,
+      "dependencies": [
+        "M1→M5: новые количество и базовая цена меняют расчёт до скидки",
+        "M3→M5: отмена доставки удаляет её из налоговой базы",
+        "M9→M6: бесплатная упаковка включается без выдуманного тарифа"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D011",
+      "difficulty": "very_hard",
+      "score": 8,
+      "axes": {
+        "T": 3,
+        "S": 2,
+        "D": 3
+      },
+      "messages": 9,
+      "dependencies": [
+        "M8→M5: разные ставки применяются к разным строкам",
+        "M1→M5: новое количество изменяет базу скидки",
+        "M6→M5: неоднозначная общая ставка не отменяет определённость суммы"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D012",
+      "difficulty": "very_hard",
+      "score": 7,
+      "axes": {
+        "T": 2,
+        "S": 2,
+        "D": 3
+      },
+      "messages": 9,
+      "dependencies": [
+        "M5→M8: округлённая цена единицы не заменяет исходную базу скидки",
+        "M1→M5: новая доставка включается в общий налоговый расчёт"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D013",
+      "difficulty": "very_hard",
+      "score": 8,
+      "axes": {
+        "T": 3,
+        "S": 3,
+        "D": 2
+      },
+      "messages": 9,
+      "dependencies": [
+        "M1→M4: новая организация отсекает реквизиты образца",
+        "M1→M6: исправление выбранного счёта делает его invalid",
+        "M3→M8: выборочная отмена не удаляет БИК второй карточки"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D014",
+      "difficulty": "very_hard",
+      "score": 7,
+      "axes": {
+        "T": 2,
+        "S": 3,
+        "D": 2
+      },
+      "messages": 9,
+      "dependencies": [
+        "M3→M8: да относится к налогу, не к выбору покупателя",
+        "M4→M6: банковские реквизиты зависят от нерешённого владельца",
+        "M5→M6: точный итог возможен при ambiguous реквизитах"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D015",
+      "difficulty": "very_hard",
+      "score": 7,
+      "axes": {
+        "T": 3,
+        "S": 3,
+        "D": 1
+      },
+      "messages": 9,
+      "dependencies": [
+        "M1→M4: новая карточка заменяет старый основной счёт",
+        "M4→M8: ЕКС и лицевой номер не подменяют основной счёт",
+        "M3→M6: запрет переноса старого года сохраняет invalid дату нового основания"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D016",
+      "difficulty": "moderate",
+      "score": 3,
+      "axes": {
+        "T": 1,
+        "S": 2,
+        "D": 0
+      },
+      "messages": 5,
+      "dependencies": [
+        "M3→M1: отказ отменяет предложение сформировать счёт",
+        "M7→M3: сумма будущего обслуживания не возвращает отменённое поручение"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D017",
+      "difficulty": "moderate",
+      "score": 3,
+      "axes": {
+        "T": 1,
+        "S": 2,
+        "D": 0
+      },
+      "messages": 5,
+      "dependencies": [
+        "M3→M1: явный отказ отменяет предложенный черновик",
+        "M7→M3: прошлые реквизиты не превращают информационный вопрос в перевод"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D018",
+      "difficulty": "moderate",
+      "score": 3,
+      "axes": {
+        "T": 1,
+        "S": 2,
+        "D": 0
+      },
+      "messages": 5,
+      "dependencies": [
+        "M7→M1: прошлый счёт отвергнут как текущий",
+        "M3→M7: повторное уточнение закрепляет только информационный запрос"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D019",
+      "difficulty": "hard",
+      "score": 5,
+      "axes": {
+        "T": 2,
+        "S": 2,
+        "D": 1
+      },
+      "messages": 7,
+      "dependencies": [
+        "M4→M8: банк ВТБ относится к источнику, не к назначению",
+        "M3→M1: отвергнута закрытая карта, принята новая сумма",
+        "M7→M1: остаток не меняет согласованную сумму"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D020",
+      "difficulty": "hard",
+      "score": 5,
+      "axes": {
+        "T": 2,
+        "S": 2,
+        "D": 1
+      },
+      "messages": 8,
+      "dependencies": [
+        "M3→M6: частичное подтверждение не разрешает альтернативу карт",
+        "M4→M6: банки назначения зависят от нерешённого выбора карты"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D021",
+      "difficulty": "hard",
+      "score": 5,
+      "axes": {
+        "T": 2,
+        "S": 2,
+        "D": 1
+      },
+      "messages": 7,
+      "dependencies": [
+        "M1→M6: замена актуального реквизита делает маску invalid",
+        "M3→M4: старую карту явно не разрешено использовать",
+        "M4→M8: Сбер обслуживает источник, ВТБ — назначение"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D022",
+      "difficulty": "hard",
+      "score": 5,
+      "axes": {
+        "T": 2,
+        "S": 2,
+        "D": 1
+      },
+      "messages": 7,
+      "dependencies": [
+        "M1→M4: смена покупателя обесценивает прежний ИНН",
+        "M4→M6: непригодный ИНН применимого покупателя invalid, не missing",
+        "M3→M4: отказ запрещает формальное восстановление из чужого реквизита"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D023",
+      "difficulty": "hard",
+      "score": 5,
+      "axes": {
+        "T": 2,
+        "S": 2,
+        "D": 1
+      },
+      "messages": 8,
+      "dependencies": [
+        "M4→M6: чужой корректный адрес не заменяет применимый некорректный",
+        "M3→M7: обещание уточнения не является отменой явно данной непригодной строки"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D024",
+      "difficulty": "hard",
+      "score": 5,
+      "axes": {
+        "T": 2,
+        "S": 2,
+        "D": 1
+      },
+      "messages": 8,
+      "dependencies": [
+        "M1→M8: новый ИНН не подтверждает соседний адрес",
+        "M3→M6: отказ выбрать один из двух адресов сохраняет ambiguous",
+        "M7→M4: закрытый адрес старого счёта исключён"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D025",
+      "difficulty": "very_hard",
+      "score": 8,
+      "axes": {
+        "T": 2,
+        "S": 3,
+        "D": 3
+      },
+      "messages": 9,
+      "dependencies": [
+        "M3→M9: из чужого заказа перенесены только выбранные компоненты",
+        "M1→M5: последнее количество меняет скидочную базу",
+        "M6→M5: бесплатная упаковка не даёт выдуманный тариф и не добавляет 500"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D026",
+      "difficulty": "very_hard",
+      "score": 8,
+      "axes": {
+        "T": 2,
+        "S": 3,
+        "D": 3
+      },
+      "messages": 9,
+      "dependencies": [
+        "M1→M5: новые цена и количество меняют базу скидки",
+        "M3→M9: доставка заменила отменённый монтаж в составе заказа",
+        "M8→M5: скидка только на стеллажи, налог на обе суммы"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D027",
+      "difficulty": "very_hard",
+      "score": 8,
+      "axes": {
+        "T": 2,
+        "S": 3,
+        "D": 3
+      },
+      "messages": 9,
+      "dependencies": [
+        "M3→M8: скидка подтверждена только для печати",
+        "M7→M5: возвращённый чужой аванс не уменьшает сумму",
+        "M6→M5: неоднозначная общая ставка совместима с точным расчётом"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D028",
+      "difficulty": "very_hard",
+      "score": 7,
+      "axes": {
+        "T": 3,
+        "S": 3,
+        "D": 1
+      },
+      "messages": 9,
+      "dependencies": [
+        "M2→M8: ссылка на понедельник применяется к карте, не к сумме",
+        "M1→M8: последняя замена источника сохраняет другие подтверждённые поля",
+        "M3→M4: подтверждена собственная операция, а не встречное направление"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D029",
+      "difficulty": "very_hard",
+      "score": 7,
+      "axes": {
+        "T": 3,
+        "S": 3,
+        "D": 1
+      },
+      "messages": 10,
+      "dependencies": [
+        "M3→M8: отмена относится к встречному поручению",
+        "M2→M4: первоначальная карта принадлежит основной собственной операции",
+        "M1→M8: новый источник принят отдельно от возврата карты"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    },
+    {
+      "case_id": "CH32-D030",
+      "difficulty": "very_hard",
+      "score": 7,
+      "axes": {
+        "T": 3,
+        "S": 3,
+        "D": 1
+      },
+      "messages": 9,
+      "dependencies": [
+        "M2→M8: сумма и карта взяты из разных прошлых операций",
+        "M1→M6: замена закрытой карты оставляет актуальную альтернативу ambiguous",
+        "M3→M4: частичное подтверждение не выбирает первую маску"
+      ],
+      "status": "author_content_review_completed_human_review_not_claimed"
+    }
+  ],
+  "template_limitations": [
+    "Synthetic dialogues remain clearer and more explicit than typical client logs.",
+    "Many assistant summaries and explicit corrections are intentional but may cue models.",
+    "No empirical difficulty or model error frequency has been measured."
+  ]
+}

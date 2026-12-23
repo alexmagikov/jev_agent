@@ -1,6 +1,7 @@
 
 import logging
 from collections.abc import Callable
+from datetime import date
 from dataclasses import dataclass, field
 
 from pydantic import BaseModel
@@ -10,7 +11,7 @@ from src.cases.document_type import (
     DocumentTypeCase,
     DocumentTypeState,
     NONE_REASON_TEXT,
-    reason_text,
+    resolve_request,
 )
 from src.client import DecisionModelClient, DecisionModelError, DecisionModelRateLimitError
 from src.schemas.schemas import DocumentType, Probability
@@ -24,10 +25,10 @@ from src.schemas.document_schemas import (
 )
 from src.extraction import (
     ExtractionError, ExtractionProposal, PreparedFields, amount_depends_on_unverified_items, dependent_amount_issue,
-    prepare_fields, prepare_partial_fields, validate_messages,
+    apply_python_review, prepare_fields, prepare_partial_fields, validate_messages,
 )
 from src.llm import AsyncLLMExtractor, LLMError, LLMRateLimitError, LLMResponseError
-from src.verification import Remark, VerificationError, verify_fields
+from src.verification import Remark, VERIFIER_VARIANT, VerificationError, VerifierArchitecture, verify_fields
 from src.repairs import merge_repair, plan_repair, repair_roots
 
 
@@ -46,11 +47,7 @@ async def classify_document(
     messages: list[DocumentMessage],
     client: DecisionModelClient,
 ) -> DocumentTypeDecision:
-    """Определяет актуальный тип черновика и объясняет результат `none`.
-
-    Оба вопроса (`document_type` и `none_reason`) отправляются модели одним
-    запросом. Причина используется только тогда, когда JEV выбрал `none`.
-    """
+    """Преобразует ответ Jev о намерении в тип черновика и причину для `none`."""
 
     case = DocumentTypeCase(state=DocumentTypeState(messages=messages))
     try:
@@ -60,13 +57,13 @@ async def classify_document(
     except DecisionModelError as error:
         raise PipelineError(str(error)) from error
 
-    document_type = response.answers.document_type
-    none_reason = response.answers.none_reason
+    answer = response.answers.request_type
+    document_type, none_reason = resolve_request(answer.choice)
 
     return DocumentTypeDecision(
-        document_type=document_type.choice,
-        confidence=document_type.confidence,
-        reason=reason_text(document_type, none_reason),
+        document_type=document_type,
+        confidence=answer.confidence,
+        reason=NONE_REASON_TEXT[none_reason] if none_reason is not None else None,
     )
 
 
@@ -87,6 +84,38 @@ class PipelineRejectionError(PipelineError):
         self.validation_failures = validation_failures
 
 
+async def classify_document_with_llm(
+    case_id: str,
+    messages: list[DocumentMessage],
+    extractor: AsyncLLMExtractor,
+    *,
+    max_attempts: int = 2,
+) -> DocumentTypeDecision:
+    """Использует тот же запрос и повторы, что этап классификации в llm-only."""
+    feedback: list[str] = []
+    for attempt in range(1, max_attempts + 1):
+        logger.debug("[%s] Классификация LLM: попытка %d/%d…", case_id, attempt, max_attempts)
+        try:
+            classification = await extractor.classify(messages, feedback=feedback)
+        except LLMResponseError as error:
+            feedback = [str(error)]
+            logger.debug("[%s] Замечания к классификации: %s", case_id, error)
+            continue
+        except LLMRateLimitError as error:
+            raise PipelineRateLimitError(f"{case_id}: {error}") from error
+        except LLMError as error:
+            raise PipelineError(f"{case_id}: {error}") from error
+
+        return DocumentTypeDecision(
+            document_type=classification.document_type,
+            confidence=classification.confidence,
+            reason=NONE_REASON_TEXT[classification.none_reason] if classification.none_reason else None,
+        )
+    raise PipelineError(
+        f"{case_id}: классификация не прошла за {max_attempts} попытки: " + "; ".join(feedback)
+    )
+
+
 async def process_document(
     case_id: str,
     messages: list[DocumentMessage],
@@ -97,10 +126,15 @@ async def process_document(
     wrong_threshold: float = 0.8,
     use_verifier: bool = True,
     allow_partial: bool = True, # обработать ситуацию, когда попытки закончились
+    on_decision: Callable[[DocumentTypeDecision], None] | None = None,
+    on_candidate: Callable[[ExtractionProposal, PreparedFields], None] | None = None,
+    reference_date: date | None = None,
+    verifier_architecture: VerifierArchitecture = VERIFIER_VARIANT,
 ) -> DocumentResult:
     """Внешняя модель: классификация -> LLM -> Python -> проверка; без: LLM -> LLM -> Python.
 
     use_verifier включает внешнюю классификацию и смысловую проверку полей.
+    on_decision и on_candidate получают решение о типе и каждого кандидата, прошедшего Python.
     """
     _check_inputs(case_id, messages, client, max_attempts=max_attempts,
                   wrong_threshold=wrong_threshold, use_verifier=use_verifier)
@@ -109,36 +143,15 @@ async def process_document(
         logger.debug("[%s] Классификация: запрос к %s…", case_id, getattr(client, "name", "Decision model"))
         decision = await classify_document(messages, client)
     else:
-        classification_feedback: list[str] = []
-        for attempt in range(1, max_attempts + 1):
-            logger.debug("[%s] Классификация LLM: попытка %d/%d…", case_id, attempt, max_attempts)
-            try:
-                classification = await extractor.classify(messages, feedback=classification_feedback)
-            except LLMResponseError as error:
-                classification_feedback = [str(error)]
-                logger.debug("[%s] Замечания к классификации: %s", case_id, error)
-                continue
-            except LLMRateLimitError as error:
-                raise PipelineRateLimitError(f"{case_id}: {error}") from error
-            except LLMError as error:
-                raise PipelineError(f"{case_id}: {error}") from error
+        decision = await classify_document_with_llm(case_id, messages, extractor, max_attempts=max_attempts)
 
-            decision = DocumentTypeDecision(
-                document_type=classification.document_type,
-                confidence=classification.confidence,
-                reason=NONE_REASON_TEXT[classification.none_reason] if classification.none_reason else None,
-            )
-            break
-        else:
-            raise PipelineError(
-                f"{case_id}: классификация не прошла за {max_attempts} попытки: "
-                + "; ".join(classification_feedback)
-            )
-
+    if on_decision is not None:
+        on_decision(decision)
     return await _extract_and_verify(
         case_id, messages, decision, client, extractor,
         max_attempts=max_attempts, wrong_threshold=wrong_threshold, use_verifier=use_verifier,
-        allow_partial=allow_partial,
+        allow_partial=allow_partial, on_candidate=on_candidate, reference_date=reference_date,
+        verifier_architecture=verifier_architecture,
     )
 
 
@@ -170,6 +183,8 @@ async def process_selected_document(
     allow_partial: bool = True,
     initial_proposal: ExtractionProposal | None = None,
     on_candidate: Callable[[ExtractionProposal, PreparedFields], None] | None = None,
+    reference_date: date | None = None,
+    verifier_architecture: VerifierArchitecture = VERIFIER_VARIANT,
 ) -> DocumentResult:
     """Извлекает и ремонтирует документ уже выбранного типа; после исчерпания попыток сохраняет замечания.
 
@@ -184,6 +199,7 @@ async def process_selected_document(
         case_id, messages, decision, client, extractor,
         max_attempts=max_attempts, wrong_threshold=wrong_threshold, use_verifier=use_verifier,
         allow_partial=allow_partial, initial_proposal=initial_proposal, on_candidate=on_candidate,
+        reference_date=reference_date, verifier_architecture=verifier_architecture,
     )
 
 
@@ -227,6 +243,8 @@ async def _extract_and_verify(
     allow_partial: bool,
     initial_proposal: ExtractionProposal | None = None,
     on_candidate: Callable[[ExtractionProposal, PreparedFields], None] | None = None,
+    reference_date: date | None = None,
+    verifier_architecture: VerifierArchitecture = VERIFIER_VARIANT,
 ) -> DocumentResult:
     """Попытки извлечения и ремонта; вход уже проверен _check_inputs."""
     logger.debug("[%s] Тип: %s, confidence=%.3f", case_id, decision.document_type, decision.confidence)
@@ -286,11 +304,12 @@ async def _extract_and_verify(
         remarks: list[Remark] = []
         if use_verifier:
             assert client is not None
-            remarks = await _verify(case_id, messages, decision.document_type, proposal, fields, client, wrong_threshold)
+            remarks = await _verify(case_id, messages, decision.document_type, proposal, fields, client, wrong_threshold, verifier_architecture)
         feedback = [str(remark) for remark in remarks]
         if not remarks:
-            return _document_result(case_id, decision, fields, DocumentValidation(
-                semantic_status="passed" if use_verifier else "not_run"))
+            validation = DocumentValidation(semantic_status="passed" if use_verifier else "not_run")
+            _mark_python_review(proposal, fields, validation, reference_date)
+            return _document_result(case_id, decision, fields, validation)
 
         candidates.append((proposal.model_copy(deep=True), fields.model_copy(deep=True), list(remarks)))
         try:
@@ -299,7 +318,7 @@ async def _extract_and_verify(
             raise PipelineError(f"{case_id}: проверка вернула неизвестное поле для исправления") from error
 
     if allow_partial:
-        best = _best_candidate(candidates, messages, decision.document_type)
+        best = _best_candidate(candidates, messages, decision.document_type, reference_date)
         if best is not None:
             fields, validation = best
             validation.issues.extend(response_issues)
@@ -333,12 +352,13 @@ async def _next_candidate(
 async def _verify(
     case_id: str, messages: list[DocumentMessage], document_type: str, proposal: ExtractionProposal,
     fields: PreparedFields, client: DecisionModelClient, wrong_threshold: float,
+    architecture: VerifierArchitecture = VERIFIER_VARIANT,
 ) -> list[Remark]:
     """Смысловая проверка Jev; ошибки сервиса превращаются в ошибки пайплайна."""
     verifier = getattr(client, "name", "Decision model")
     try:
         logger.debug("[%s] %s: проверка полей…", case_id, verifier)
-        remarks = await verify_fields(messages, document_type, proposal, fields, client, wrong_threshold)
+        remarks = await verify_fields(messages, document_type, proposal, fields, client, wrong_threshold, architecture=architecture)
     except DecisionModelRateLimitError as error:
         raise PipelineRateLimitError(f"{case_id}: {error}") from error
     except (VerificationError, DecisionModelError) as error:
@@ -350,13 +370,13 @@ async def _verify(
 
 def _best_candidate(
     candidates: list[tuple[ExtractionProposal, PreparedFields | None, list[Remark]]],
-    messages: list[DocumentMessage], document_type: str,
+    messages: list[DocumentMessage], document_type: str, reference_date: date | None = None,
 ) -> tuple[PreparedFields, DocumentValidation] | None:
     """Лучший кандидат для needs_review: прошедший Python, с меньшим числом
     непроверенных полей, при равенстве — более поздний."""
     best = None
     for index, (proposal, checked_fields, remarks) in enumerate(candidates):
-        reviewed = _review_candidate(proposal, checked_fields, remarks, messages, document_type)
+        reviewed = _review_candidate(proposal, checked_fields, remarks, messages, document_type, reference_date)
         if reviewed is not None:
             rank = (checked_fields is not None, -len(reviewed[1].unverified_fields), index)
             if best is None or rank > best[0]:
@@ -379,14 +399,17 @@ def _review_candidate(
     remarks: list[Remark],
     messages: list[DocumentMessage],
     document_type: str,
+    reference_date: date | None = None,
 ) -> tuple[PreparedFields, DocumentValidation] | None:
     """Поля и замечания сохраняемого кандидата; None — несовместимая структура шаблона."""
     if checked_fields is None:
         try:
-            return prepare_partial_fields(proposal, messages, document_type)
+            fields, validation = prepare_partial_fields(proposal, messages, document_type)
         except ExtractionError:
             # Несовместимая структура шаблона не является локальной ошибкой поля.
             return None
+        _mark_python_review(proposal, fields, validation, reference_date)
+        return fields, validation
     fields = checked_fields.model_copy(deep=True)
     validation = DocumentValidation(semantic_status="needs_review" if remarks else "not_run")
     for remark in remarks:
@@ -400,4 +423,19 @@ def _review_candidate(
         validation.issues.append(dependent_amount_issue("semantic"))
         fields.amount_rub.validation_status = "needs_review"
         validation.unverified_fields["amount_rub"] = proposal.fields["amount_rub"].model_dump(mode="json")
+    _mark_python_review(proposal, fields, validation, reference_date)
     return fields, validation
+
+
+def _mark_python_review(
+    proposal: ExtractionProposal, fields: PreparedFields, validation: DocumentValidation,
+    reference_date: date | None = None,
+) -> None:
+    """Помечает сумму словами, покупателя без правовой формы и почту словами.
+
+    Контракт 3.1: дата не изменяется после Jev; reference_date оставлен для совместимости.
+    """
+    for issue in apply_python_review(proposal, fields, None):
+        validation.issues.append(issue)
+        validation.unverified_fields[issue.path] = proposal.fields[issue.path].model_dump(mode="json")
+        validation.status = validation.python_status = "needs_review"

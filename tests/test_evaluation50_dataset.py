@@ -7,7 +7,7 @@ import json
 
 import pytest
 
-from scripts import build_evaluation50_dataset as builder
+from scripts.dataset import build_evaluation50_dataset as builder
 from src.extraction import ExtractionProposal, invalid_format, prepare_fields
 from src.main import load_cases, load_labels
 
@@ -36,8 +36,8 @@ def test_new_mixed_scenarios_are_balanced_interleaved_and_not_old_dialogues(data
             "invoice_draft": 12, "transfer_draft": 8, "none": 5,
         }
     dialogues = {tuple((m.role, " ".join(m.text.casefold().split())) for m in case.messages) for case in cases}
-    for name in ("cases.jsonl", "cases_v2.jsonl", "cases_tricky35.jsonl"):
-        old = load_cases(builder.DATA / name, "all")
+    for name in ("original/cases.jsonl", "v2/cases_v2.jsonl", "tricky35/cases_tricky35.jsonl"):
+        old = load_cases(builder.DATA.parent / name, "all")
         assert not {case.case_id for case in old} & set(labels)
         assert not dialogues & {tuple((m.role, " ".join(m.text.casefold().split())) for m in case.messages) for case in old}
 

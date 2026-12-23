@@ -1,0 +1,14 @@
+{
+  "status": "dev_complete_proposed_annotation",
+  "contract": "3.2",
+  "design_approved_by_user": true,
+  "model_outputs_used_for_gold": false,
+  "test_dialogues_written": 0,
+  "original_15_unchanged": true,
+  "source_sha256": {
+    "data/challenge-v3.2-proposal/manifest.sha256": "16de7e67478fa2bc972caa4b4a4f6797961dc89376926c2e686db65b1eb836aa",
+    "data/challenge-v3.2-proposal/plan.md": "3fddf085e8049d69239f52da324870cb5ef9a1a3565bd830aa631dd642223e97",
+    "data/challenge-v3.2-proposal/challenge-dev-demo-cases.jsonl": "2f34dc1f4fe88c5f02dace57f59f7b107ebca3a5ccf777ee1bc0e110888446d5",
+    "data/challenge-v3.2-proposal/challenge-dev-demo-labels.jsonl": "51fda2a23e1f756610a38d87ddefb5601a02e6152e3b292085c5ac05e8ca8a13"
+  }
+}

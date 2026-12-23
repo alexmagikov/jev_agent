@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from scripts.audit_jev import APICallBudget, AuditBudgetError, AuditDecisionModel, BudgetedExtractor, audit_cases, build_report, build_parser
+from scripts.shared.audit_jev import APICallBudget, AuditBudgetError, AuditDecisionModel, BudgetedExtractor, audit_cases, build_report, build_parser
 from src.extraction import ExtractionProposal
 from src.main import InputCase
 from src.schemas.document_schemas import TransferFields
@@ -48,7 +48,8 @@ class Jev:
         self.states.append(state)
         assert "GOLD_ONLY_MARKER" not in repr((state, questions))
         return response_model.model_validate({"answers": {
-            key: {"noul": 0.99 if key == "amount_rub::superseded" and questions.root[key].instructions["field"]["value"] == 100 else 0.01}
+            key: {"noul": 0.01 if key == "amount_rub::value_wrong"
+                  and questions.root[key].instructions["field"]["value"] == 100 else 0.99}
             for key in questions.root
         }})
 
@@ -163,7 +164,7 @@ def test_budget_and_cli_require_explicit_paid_opt_in():
 
 @pytest.mark.parametrize(("configured", "expected"), [(None, 2), (0, 0), (2, 2)])
 def test_audit_uses_counted_transport_and_explicit_429_retries(configured, expected):
-    from scripts.audit_jev import audit_llm_settings
+    from scripts.shared.audit_jev import audit_llm_settings
     from src.settings import LLMSettings
 
     settings = LLMSettings(_env_file=None, LLM_API_KEY="fake", LLM_MODEL="small",
@@ -176,7 +177,7 @@ def test_audit_uses_counted_transport_and_explicit_429_retries(configured, expec
 @pytest.mark.parametrize("maximum", [1, 2])
 def test_429_recovery_cannot_exceed_audit_http_budget(monkeypatch, maximum):
     import httpx2
-    from scripts.audit_jev import audit_llm_settings
+    from scripts.shared.audit_jev import audit_llm_settings
     from src.settings import LLMSettings
 
     calls = []
@@ -268,7 +269,7 @@ def test_unknown_diagnostic_codes_cannot_contain_arbitrary_error_text(kind):
 
 
 def test_unknown_target_case_is_rejected_before_any_api_setup(tmp_path, monkeypatch):
-    import scripts.audit_jev as module
+    import scripts.shared.audit_jev as module
 
     path = tmp_path / "cases.jsonl"
     path.write_text(case().model_dump_json())
@@ -285,7 +286,7 @@ def test_cli_explains_input_errors_instead_of_hiding_them(tmp_path):
     path = tmp_path / "cases.jsonl"
     path.write_text(case().model_dump_json())
     completed = subprocess.run([
-        sys.executable, "-B", "-m", "scripts.audit_jev", "--live", "--input", str(path), "--case-id", "UNKNOWN",
+        sys.executable, "-B", "-m", "scripts.shared.audit_jev", "--live", "--input", str(path), "--case-id", "UNKNOWN",
     ], capture_output=True, text=True)
     assert completed.returncode == 1
     assert "UNKNOWN" in completed.stderr
@@ -416,7 +417,7 @@ def test_saved_seed_recheck_skips_classification_and_baseline_generation():
 
 
 def test_saved_trace_loader_takes_last_checkpoint_and_checks_dialogue_before_paid_calls(tmp_path):
-    from scripts.audit_jev import load_initial_seeds
+    from scripts.shared.audit_jev import load_initial_seeds
 
     records = asyncio.run(audit_cases([case()], Extractor(), Jev()))
     path = tmp_path / "trace.jsonl"
@@ -434,7 +435,7 @@ def test_saved_trace_loader_takes_last_checkpoint_and_checks_dialogue_before_pai
 
 
 def test_saved_trace_loader_rejects_missing_seed_or_inconsistent_checked_fields(tmp_path):
-    from scripts.audit_jev import load_initial_seeds
+    from scripts.shared.audit_jev import load_initial_seeds
 
     records = asyncio.run(audit_cases([case()], Extractor(), Jev()))
     path = tmp_path / "trace.jsonl"
@@ -450,7 +451,7 @@ def test_saved_trace_loader_rejects_missing_seed_or_inconsistent_checked_fields(
 
 
 def test_partial_seed_trace_requires_opt_in_and_keeps_the_original_candidate(tmp_path):
-    from scripts.audit_jev import load_initial_seeds
+    from scripts.shared.audit_jev import load_initial_seeds
 
     record = asyncio.run(audit_cases([case()], Extractor(), Jev()))[0]
     path = tmp_path / "trace.jsonl"
@@ -483,7 +484,7 @@ def test_mixed_saved_and_fresh_seeds_reverify_every_candidate_without_old_verdic
 
 
 def test_partial_seed_trace_skips_failed_baseline_but_never_ignores_changed_dialogue(tmp_path):
-    from scripts.audit_jev import load_initial_seeds
+    from scripts.shared.audit_jev import load_initial_seeds
 
     complete = asyncio.run(audit_cases([case()], Extractor(), Jev()))[0]
     failed = {**complete, "case_id": "C2", "before": None, "status": "api_error"}
@@ -504,7 +505,7 @@ def test_saved_seed_cli_wires_recheck_and_writes_a_separate_report(tmp_path, mon
     from types import SimpleNamespace
     from src.llm import LLMUsage
     from src.settings import LLMSettings
-    import scripts.audit_jev as module
+    import scripts.shared.audit_jev as module
 
     source = asyncio.run(audit_cases([case()], Extractor(), Jev()))[0]
     trace = tmp_path / "source.jsonl"

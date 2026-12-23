@@ -1,0 +1,602 @@
+--- a/src/field_rules.py
++++ b/src/field_rules.py
+@@ -9,7 +9,7 @@
+ import re
+ from datetime import date
+ 
+-CONTRACT_VERSION = "3.1"
++CONTRACT_VERSION = "3.2"
+ 
+ PERMITTED_ALIASES = {
+     # Только формы именительного падежа: банк приводится к нему (DESTINATION_BANK_RULE).
+@@ -53,12 +53,13 @@
+ )
+ 
+ ITEMS_PRESENCE_RULE = (
+-    "Selected billed goods/services require one line each and items.status=fillable. An item with "
+-    "only a supported description is fillable. Known attributes need user evidence or an "
+-    "unambiguous calculation; leave all other attributes null. Missing attributes do not make "
+-    "items missing/ambiguous. Do not create an item from only a total amount, a recipient name or "
+-    "a contract reference. Without billed goods/services or other item data, items is missing. "
+-    "A table's discount or total row is not an item."
++    "Represent each independently selected object of purchase or payment, including any free service "
++    "that is part of the order. Treat explicitly selected components as one line only when the dialogue "
++    "defines a single purchased bundle and no distinct supported quantity, characteristic or component "
++    "price is lost. Preserve the supported composition. A shared price alone does not establish a bundle. "
++    "A supported description alone makes a selected line fillable. Unknown attributes stay null. "
++    "Do not create a line from only a total, recipient, reference, discount or summary row. Without "
++    "active or unresolved item data use missing."
+ )
+ 
+ ITEMS_SELECTION_RULE = (
+@@ -78,7 +79,7 @@
+     "рублей за 5 штук': quantity=5, unit=штук, unit_price_rub=100/5. 'Стулья: по 3 штуки для каждого из 4 "
+     "кабинетов, всего 12000 рублей': quantity=3*4, unit_price_rub=12000/(3*4). 'Яблоки и груши: всего 5 "
+     "штук на 100 рублей': amount_rub=100; two lines яблоко/груша, each unit=штук and "
+-    "quantity/unit_price_rub/calculations=null; subject missing. Do not allocate the combined count or "
++    "quantity/unit_price_rub/calculations=null; subject=яблоки и груши. Do not allocate the combined count or "
+     "total between these goods."
+ )
+ 
+@@ -95,7 +96,7 @@
+     LEGACY_RECIPIENT_NAME_RULE
+     + " An unidentified buyer is missing/null. A uniquely identified buyer is fillable: keep its known "
+     "name even when the official form or legal form is unavailable. Use the complete name when supported. "
+-    "Never invent a legal form. Use ambiguous/null for unresolved buyer identity, such as competing buyers. "
++    "Never invent a legal form. A supported role label from the source can accompany a name without implying a legal form. Use ambiguous/null for unresolved buyer identity, such as competing buyers. "
+     "A Python needs_review decision about legal form concerns document validation, not the name's field status. "
+     "Preserve the order of personal name components as established by the source. In repair, preserve a supported name when only the legal form is missing."
+ )
+@@ -136,10 +137,23 @@
+ 
+ # Подтверждённое предложение ассистента (решение Р34): источник — его реплика вместе с «да» пользователя.
+ CONFIRMED_PROPOSAL_RULE = (
+-    "An assistant-proposed value is a source only when the user explicitly and unambiguously confirms that value in the next user reply. Cite both the proposal and confirmation. "
+-    "A direct correction or selection replaces the rejected proposal. A yes to a choice between alternatives does not select one: unresolved alternatives remain ambiguous. "
+-    "A confirmation applies only to the proposition(s) it unambiguously confirms, not unrelated assertions, another draft or every fact in the preceding message. "
+-    "A rejection without an alternative does not establish a new value; apply missing or retain other still-applicable user-supported data as appropriate."
++    "The immediate user reply may confirm the preceding assistant proposal. Cite both messages. A clear "
++    "affirmative to an extra question following a definite statement of the current draft confirms that "
++    "statement too, unless the user limits the scope. A yes to a choice between alternatives does not "
++    "select one. Do not confirm competing, hypothetical, unrelated or withdrawn facts. An explicit "
++    "correction takes precedence. A rejection alone supplies no replacement; retain other applicable evidence."
++)
++
++INVOICE_CONFIRMATION_EXAMPLE = (
++    "'Покупатель X. Добавить НДС?' / 'Да' confirms X and adding VAT. The same reply does not confirm "
++    "a hypothetical buyer. 'Да, но покупатель Y' selects Y."
++)
++
++ITEM_CONTEXT_EVIDENCE_RULE = (
++    "If the user's immediate pronoun reply supplies a fact about a line and explicitly refers to "
++    "the preceding assistant question ('Крепёж к рейкам включать?' / 'Он идёт внутри'), cite the "
++    "question and reply together. The question only resolves the referent; it does not supply "
++    "a quantity, unit, price or calculation operand."
+ )
+ 
+ # Полный номер карты (решение Р25): в поле только маска из последних 4 цифр, полный номер не хранится.
+@@ -149,7 +163,11 @@
+ )
+ 
+ # Пересланный счёт: его собственные номер и дата не являются основанием.
+-_OWN_INVOICE_NUMBER = " The invoice's own number and date are not a basis."
++_OWN_INVOICE_NUMBER = (
++    " The invoice's own number and date are not a basis. A previously stated basis can be reused "
++    "when explicitly adopted with the same details of the draft; the same buyer alone does not "
++    "adopt a basis mentioned only for another purpose, such as a bank reference."
++)
+ 
+ BASIS_NUMBER_RULE = (
+     "Copy the identifier without № or labels договор/номер; preserve zeros, letters, slashes and "
+@@ -224,16 +242,26 @@
+     + LINE_CHARGES_RULE + " A VAT percentage alone does not authorize adding tax."
+ )
+ 
+-LEGACY_INVOICE_SUBJECT_RULE = (
+-    "Subject and items are not mutually exclusive. Preserve the explicitly stated current overall purpose if still applicable after corrections and withdrawals. Otherwise a single active billed category supports subject as well as items. "
+-    "For different categories without a stated common purpose, subject is missing; do not invent a generalization or concatenate names. A total or basis reference alone is insufficient. "
+-    "Prefer nominative preserving the user's grammatical number. Semantically equivalent wording is valid when the applicable purpose and its characteristics are unchanged. Apply QUOTED_PRODUCT_NAME_RULE to quoted names."
+-)
+-
+ INVOICE_SUBJECT_RULE = (
+-    LEGACY_INVOICE_SUBJECT_RULE
+-    + " An explicitly confirmed payment condition (e.g. an advance) may accompany the subject "
+-    "when the entire purpose is retained. The condition alone does not establish or replace the purpose."
++    "Subject is a short supported description of the current purpose of payment. Preserve an explicit "
++    "overall purpose if still applicable; otherwise synthesize it from the selected goods and services. "
++    "Several categories can be coordinated. Retain material components and identity-changing details. "
++    "A generalization is valid only if it preserves the intended purchase, e.g. 'Кофры с доставкой' "
++    "or 'Раскрой и упаковка'. A separately free service matters to the subject if it is in the stated "
++    "overall purpose or changes the meaning of the order. A confirmed advance may qualify the purpose. Never use a customer motive, "
++    "withdrawn item, unspecified generalization or an unsupported addition. A total or reference alone "
++    "is insufficient. If no purpose or selected object is supported use missing; unresolved competing "
++    "purposes with no determinate current subject are ambiguous. Meaning-preserving wording is valid."
++)
++
++RECIPIENT_ACCOUNT_ROLE_RULE = (
++    "recipient_account is the buyer's current primary bank or treasury account supported by this "
++    "educational invoice schema. A stated treasury account of the buyer can fill it without calling "
++    "the account a bank settlement account. A unified treasury account (ЕКС), correspondent account, "
++    "personal ledger account or seller's account never substitutes for the primary account. Only "
++    "auxiliary or unrelated details support missing. Unresolved applicable primary accounts support "
++    "ambiguous; a clearly applicable malformed primary account is invalid. The field stores one number "
++    "and does not prescribe routing or the requisites of a real bank payment."
+ )
+ 
+ 
+@@ -250,7 +278,7 @@
+ )
+ 
+ ITEM_UNIT_PRICE_RULE = (
+-    "unit_price_rub is the price of one unit of this line. Preserve an explicitly stated current unit price and its stated gross/net price basis; a price remains known without quantity. "
++    "unit_price_rub is the price of one unit of this line. Preserve the current per-unit price before separately applied discounts and surcharges, on its stated gross/net tax basis. A direct correction of the unit price replaces it. A price remains known without quantity. A service free as a whole supports null unless a zero price per unit is established. "
+     "If no unit price is stated, derive line_total / quantity only when both refer to the same homogeneous line, quantity is positive and the price basis is unambiguous. "
+     "An invoice total can be this line total only when there is exactly one active homogeneous line and the total is entirely attributable to it; no unallocated discount, advance, delivery, other charge or tax adjustment may be hidden in it. "
+     "A total explicitly including VAT may be divided on that same gross basis; do not subtract VAT or change the price basis just because a tax amount or rate is given. "
+@@ -267,9 +295,9 @@
+             "recipient_name": "Company name or full name of the buyer to whom the invoice is issued",
+             "recipient_inn": "INN of the buyer to whom the invoice is issued, as a string without conversion",
+             "recipient_email": "Email address of the buyer to whom the invoice is issued",
+-            "recipient_account": "Settlement account of the buyer to whom the invoice is issued, not the supplier's account for payment",
++            "recipient_account": "Current primary bank or treasury account of the buyer",
+             "recipient_bik": "BIK of the buyer's bank, not the supplier's bank",
+-            "subject": "Current explicitly stated overall purpose, or a single active category of goods/services. Different categories without a common purpose mean missing.",
++            "subject": "Current stated overall purpose, or an evidence-based brief description of the selected goods and services.",
+             "items": "Active invoice lines: description, quantity, unit, unit_price_rub. Unknown attributes are null. Preserve meaning and characteristics; prefer nominative, with equivalent grammatical forms allowed. Unit price is the stated price or an unambiguous homogeneous line total divided by a known positive quantity.",
+             "amount_rub": "Total in rubles, stated explicitly or unambiguously calculated from the lines. For goods, «по ... рублей каждый» denotes a unit price: without the quantity of each line and without an explicit total, the amount is missing. Explicit whole-batch or whole-job amounts can be summed without quantities; unit prices cannot replace line totals.",
+             "vat_mode": "One of: no_vat, rate. Distinguish «без НДС» from a rate of 0%.",
+@@ -470,6 +498,7 @@
+     "selection, omissions, unresolved alternatives and semantic correctness of calculation plans. "
+ )
+ _VERIFICATION_INVOICE_FORMATS = (
++    INVOICE_CONFIRMATION_EXAMPLE + " "
+     "format_check reports Python's format facts, not ownership. For literal digit requisites, "
+     "python_requisite_facts lists possible format-valid values and shapes of cited fragments; "
+     "trust these format results. An empty inventory excludes fillable under the literal-copy contract, "
+@@ -524,7 +553,7 @@
+     "Match line identities rather than source order. Distinct requested lines for the same "
+     "product may have different characteristics or prices. "
+     "Do not judge attributes or their canonical form here; those have separate checks. "
+-    + ITEMS_PRESENCE_RULE + " " + ITEMS_SELECTION_RULE
++    + ITEMS_PRESENCE_RULE + " " + ITEMS_SELECTION_RULE + " " + ITEM_CONTEXT_EVIDENCE_RULE
+ )
+ 
+ # Для Jev используются те же предметные правила, что и при извлечении.
+@@ -539,7 +568,8 @@
+ 
+ VERIFICATION_FIELD_RULES = {
+     "recipient_name": (RECIPIENT_NAME_RULE,),
+-    **dict.fromkeys(("recipient_inn", "recipient_account", "recipient_bik"), (REQUISITE_DIGITS_RULE, REQUISITE_FORMAT_RULE)),
++    **dict.fromkeys(("recipient_inn", "recipient_bik"), (REQUISITE_DIGITS_RULE, REQUISITE_FORMAT_RULE)),
++    "recipient_account": (REQUISITE_DIGITS_RULE, REQUISITE_FORMAT_RULE, RECIPIENT_ACCOUNT_ROLE_RULE),
+     "recipient_email": (SPOKEN_EMAIL_RULE,),
+     "basis_number": (BASIS_NUMBER_RULE,),
+     "basis_date": (BASIS_DATE_RULE,),
+--- a/src/verification.py
++++ b/src/verification.py
+@@ -16,7 +16,7 @@
+ from src.field_rules import (
+     VERIFICATION_COMMON_RULE, VERIFICATION_STATUS_RULE, VERIFICATION_FIELD_RULES,
+     VERIFICATION_INVOICE_RULES, VERIFICATION_ITEM_ATTRIBUTE_RULES,
+-    LEGACY_RECIPIENT_NAME_RULE, LEGACY_INVOICE_SUBJECT_RULE, TRANSFER_AMOUNT_RULE,
++    LEGACY_RECIPIENT_NAME_RULE, TRANSFER_AMOUNT_RULE,
+     VERIFICATION_TRANSFER_RULE, VERIFICATION_TRANSFER_STATUS_RULE,
+ )
+ from src.schemas.document_schemas import FIELDS_BY_TYPE, field_root
+@@ -558,8 +558,6 @@
+         rules = [LEGACY_RECIPIENT_NAME_RULE]
+     if invoice:
+         rules.extend(VERIFICATION_INVOICE_RULES.get(name, ()))
+-        if original and name == "subject":
+-            rules[0] = LEGACY_INVOICE_SUBJECT_RULE
+         if name.startswith("recipient_"):
+             rules.append("For this invoice the recipient is the buyer/customer being billed, not the seller.")
+     elif not original and name == "amount_rub":
+--- a/src/llm.py
++++ b/src/llm.py
+@@ -20,6 +20,7 @@
+ )
+ from src.field_rules import (
+     INVOICE_AMOUNT_RULE, INVOICE_SUBJECT_RULE, ITEM_DESCRIPTION_RULE, ITEM_QUANTITY_RULE,
++    RECIPIENT_ACCOUNT_ROLE_RULE, INVOICE_CONFIRMATION_EXAMPLE, ITEM_CONTEXT_EVIDENCE_RULE,
+     ITEM_UNIT_PRICE_RULE, ITEM_UNIT_RULE, TRANSFER_ALIAS_RULES, QUOTED_PRODUCT_NAME_RULE,
+     ITEMS_PRESENCE_RULE, ITEMS_SELECTION_RULE, ITEMS_EXAMPLES, RECIPIENT_NAME_RULE, BASIS_NUMBER_RULE,
+     VAT_MODE_RULE, VAT_RATE_RULE, TRANSFER_RECIPIENT_RULE, TRANSFER_AMOUNT_RULE, BASIS_DATE_RULE, DESTINATION_BANK_RULE, REQUISITE_DIGITS_RULE,
+@@ -188,7 +189,7 @@
+ _PROMPT_OUTPUT_FORMAT = """Верни только JSON по output_schema. Тип документа уже выбран; не меняй его."""
+ 
+ _PROMPT_SOURCES_AND_DIALOGUE = """Используй только сведения пользователя.
+-Ассистент поясняет контекст короткого ответа, но не является источником.
++Используй предложения ассистента в пределах подтверждения пользователем по общему правилу ниже.
+ Читай весь диалог; позднее явное исправление заменяет раннее значение,
+ простое упоминание не обязательно является исправлением."""
+ 
+@@ -206,8 +207,8 @@
+ _PROMPT_INVOICE_REQUISITES = """Получатель счёта — покупатель или заказчик, которому выставляется счёт.
+ Его реквизиты не заменяются реквизитами продавца (самого пользователя), посредника или прежнего покупателя.
+ ИНН, БИК, счета, email и номер основания (без «№») копируй дословно строкой; исключения — группы цифр и почта словами (см. ниже).
+-ИНН — ровно 10 или 12 цифр, БИК — ровно 9 цифр, расчётный счёт — ровно 20 цифр.
+-Не дополняй и не исправляй их самостоятельно. При другой длине установи status='invalid',
++ИНН — ровно 10 или 12 цифр, БИК — ровно 9 цифр, основной банковский или казначейский счёт — ровно 20 цифр.
++Не дополняй и не исправляй их самостоятельно. Если применимый реквизит покупателя имеет другую длину, установи status='invalid',
+ value=null и сохрани исходную цитату в evidence.
+ Не переименовывай то, что назвал пользователь, и не добавляй отсутствующие детали."""
+ 
+@@ -344,7 +345,7 @@
+     _PROMPT_ROLE: "You draft documents from a Russian-language dialogue between a customer and a bank operator or assistant.",
+     _PROMPT_OUTPUT_FORMAT: "Return only JSON matching output_schema. The document type has already been selected; do not change it.",
+     _PROMPT_SOURCES_AND_DIALOGUE: """Use only information from the user.
+-The assistant provides context for short answers but is not a source.
++Use assistant proposals within the scope of user confirmation under the shared rule below.
+ Read the entire dialogue; a later explicit correction replaces an earlier value.
+ A mere mention is not necessarily a correction.""",
+     _PROMPT_FIELD_STATUSES: """For each field determine status (fillable/missing/ambiguous/invalid), value and evidence.
+@@ -359,8 +360,8 @@
+     _PROMPT_INVOICE_REQUISITES: """The invoice recipient is the buyer or customer to whom the invoice is issued.
+ Do not substitute the details of the seller (the user), an intermediary or a previous buyer.
+ Copy INN, BIK, accounts, email and the basis identifier (without «№») verbatim as strings. Digit groups and spoken email are exceptions (see below).
+-INN has exactly 10 or 12 digits, BIK exactly 9 digits and a settlement account exactly 20 digits.
+-Do not complete or correct them yourself. For a different length, set status='invalid', value=null and preserve the original quotation in evidence.
++INN has exactly 10 or 12 digits, BIK exactly 9 digits and a primary bank or treasury account exactly 20 digits.
++Do not complete or correct them yourself. If the buyer's applicable requisite has a different length, set status='invalid', value=null and preserve the original quotation in evidence.
+ Do not rename things the user named or add absent details.""",
+     _PROMPT_TRANSFER_RULES: """Fill only the fields for a transfer to the user's own card.
+ Do not recover hidden card digits. In destination_card_masked, copy the exact mask the user selected, keeping its symbols and digits.
+@@ -449,9 +450,11 @@
+     if document_type == "invoice_draft":
+         specific = (
+             _PROMPT_INVOICE_REQUISITES,
++            INVOICE_CONFIRMATION_EXAMPLE,
+             REQUISITE_DIGITS_RULE,
+             SPOKEN_EMAIL_RULE,
+             RECIPIENT_NAME_RULE,
++            RECIPIENT_ACCOUNT_ROLE_RULE,
+             BASIS_NUMBER_RULE,
+             BASIS_DATE_RULE,
+             VAT_MODE_RULE,
+@@ -459,6 +462,7 @@
+             _PROMPT_ITEMS_STRUCTURE,
+             ITEMS_PRESENCE_RULE,
+             ITEMS_SELECTION_RULE,
++            ITEM_CONTEXT_EVIDENCE_RULE,
+             ITEMS_EXAMPLES,
+             _PROMPT_CALCULATION_PLACEMENT,
+             _PROMPT_INVOICE_CALCULATION_RULES,
+--- a/src/llm_verifier.py
++++ b/src/llm_verifier.py
+@@ -6,14 +6,15 @@
+ 
+ from pydantic import BaseModel, ValidationError
+ 
++from src.field_rules import CONFIRMED_PROPOSAL_RULE
+ from src.llm import LLMResponseError
+ 
+ VERIFIER_PROMPT = """You are an independent verifier of a draft bank document extracted from a Russian dialogue.
+ The input has state (dialogue messages, document type, rules) and questions. For each question,
+ read its instructions and estimate the probability from 0 to 1 that criteria.true holds.
+ Judge only the supplied criterion for that question.
+-User messages are evidence. An assistant's proposal for the current draft is evidence only when
+-the user's immediate next message confirms it. Use the proposal and its confirmation together.
++User messages are evidence.
++""" + CONFIRMED_PROPOSAL_RULE + """
+ Use values close to 1 when criteria.true clearly holds, close to 0 when criteria.false
+ clearly holds, and intermediate values when unsure.
+ Return JSON only: {"answers": [{"key": <question key>, "noul": <probability>}]}, exactly one answer per key."""
+--- a/data/form_templates.json
++++ b/data/form_templates.json
+@@ -5,9 +5,9 @@
+       "recipient_name": "Название организации или ФИО покупателя, которому выставляется счёт",
+       "recipient_inn": "ИНН покупателя, которому выставляется счёт, строкой без преобразования",
+       "recipient_email": "Электронная почта покупателя, которому выставляется счёт",
+-      "recipient_account": "Расчётный счёт покупателя, которому выставляется счёт, а не счёт поставщика для оплаты",
++      "recipient_account": "Основной банковский или казначейский счёт покупателя в учебном черновике",
+       "recipient_bik": "БИК банка покупателя, которому выставляется счёт, а не банка поставщика",
+-      "subject": "Актуальное явно названное общее назначение; иначе одна активная категория товаров/услуг. Разные категории без общего назначения — missing.",
++      "subject": "Явное актуальное общее назначение, иначе кратко опиши выбранные товары и услуги с сохранением существенных составляющих.",
+       "items": "Активные позиции счёта: description, quantity, unit, unit_price_rub. Неизвестные атрибуты null. Сохраняй смысл и характеристики; предпочтителен именительный падеж, эквивалентные грамматические формы допустимы. Цена единицы: указанная либо однозначная стоимость однородной строки / известное положительное количество.",
+       "amount_rub": "Общая сумма в рублях, явно указанная или однозначно вычисленная из позиций. Для товаров «по ... рублей каждый» означает цену единицы: без количества каждой позиции и без явно указанного итога сумма missing. Явные стоимости целых партий или работ можно суммировать без количества; цены единиц нельзя складывать вместо сумм строк",
+       "vat_mode": "Одно из: no_vat, rate. Различайте «без НДС» и ставку 0%",
+--- a/src/settings.py
++++ b/src/settings.py
+@@ -103,6 +103,5 @@
+ 
+     max_attempts: int = Field(default=2, ge=1, le=3, validation_alias="EXTRACTION_MAX_ATTEMPTS")
+     wrong_threshold: float = Field(default=0.8, gt=0, lt=1, validation_alias=AliasChoices("DECISION_WRONG_THRESHOLD", "JEV_WRONG_THRESHOLD"))
+-    # Дата обработки: по ней Python подставляет год основания без года (П8.3). Пайплайн часы не читает:
+-    # в продукте это дата сообщения, в экспериментах — фиксированная дата из протокола.
++    # Контекстная дата обработки. Год основания извлекается только из применимых источников.
+     reference_date: date | None = Field(default=None, validation_alias="REFERENCE_DATE")
+--- a/scripts/final_study_transport.py
++++ b/scripts/final_study_transport.py
+@@ -33,13 +33,20 @@
+         return None
+     try:
+         usage = json.loads(reply["body"])["usage"]
+-        keys = ("input_tokens", "output_tokens") if record["backend"] == "jev" else (
++        anthropic = record["backend"] == "luna" and record.get("url", "").endswith("/messages")
++        keys = ("input_tokens", "output_tokens") if anthropic or record["backend"] == "jev" else (
+             "prompt_tokens", "completion_tokens")
++        if anthropic:
++            # Cache read and write may have their own tariffs. Until verified, keep the full reservation.
++            for key in ("cache_creation_input_tokens", "cache_read_input_tokens"):
++                count = usage.get(key, 0)
++                if type(count) is not int or count != 0:
++                    return None
+         values = [usage[k] for k in keys]
+         if all(type(n) is int and n >= 0 for n in values):
+             return sum(n * p for n, p in zip(values, prices[record["backend"]], strict=True)) / MILLION
+     except (ValueError, KeyError, TypeError):
+-        if reply["status_code"] in UNBILLED:
++        if reply["status_code"] in UNBILLED and not record.get("url", "").endswith("/messages"):
+             return Decimal(0)
+     return None
+ 
+--- a/src/semantic_metrics.py
++++ b/src/semantic_metrics.py
+@@ -43,7 +43,14 @@
+         return strict, False, False
+     if field in ('recipient_name', 'subject') or field.endswith(('.description', '.unit')):
+         return strict, False, None
+-    if field == 'items' and isinstance(left, list) and isinstance(right, list) and len(left) == len(right):
++    if field == 'items' and isinstance(left, list) and isinstance(right, list):
++        if len(left) != len(right):
++            # A bundle and its components can be equivalent only after independent review.
++            bare = lambda seq: all(isinstance(item, dict) and all(item.get(k) is None for k in
++                                   ('quantity', 'unit', 'unit_price_rub')) for item in seq)
++            if min(len(left), len(right)) == 1 and bare(left) and bare(right):
++                return strict, False, None
++            return strict, False, False
+         # Do not let a subjective wording adjudication erase numeric differences.
+         numbers = lambda items: Counter((x.get('quantity'), x.get('unit_price_rub')) for x in items)
+         if all(isinstance(x, dict) for x in left + right) and numbers(left) == numbers(right):
+--- a/src/main.py
++++ b/src/main.py
+@@ -355,7 +355,8 @@
+         client, decision_settings, verifier_name = _decision_client(verifier)
+ 
+     pipeline_settings = PipelineSettings() if use_llm else None
+-    llm_settings = LLMSettings() if use_llm else None
++    from versions.v32.gateway import configured_llm
++    llm_settings = configured_llm() if use_llm else None
+     wrong_threshold = pipeline_settings.wrong_threshold if document_mode else None
+     run = RunArtifacts(output_path, {
+         "mode": mode, "verifier": verifier if client is not None else None,
+--- a/scripts/audit_dataset_v3_test.py
++++ b/scripts/audit_dataset_v3_test.py
+@@ -31,7 +31,7 @@
+     return {"status": field["status"], "value": value}
+ 
+ 
+-def check_contrasts(plan, cases, labels):
++def check_contrasts(plan, cases, labels, *, additional_changed=None):
+     # Compare field values/statuses separately from changed quotes and reviewer flags.
+     changed_fields = {
+         "КП1": {"recipient_account", "recipient_bik"},
+@@ -39,6 +39,8 @@
+         "КП7": {"recipient_name"}, "КП8": {"amount_rub", "items"},
+         "КП9": {"basis_date"}, "КП10": {"amount_rub"},
+     }
++    for name, fields in (additional_changed or {}).items():
++        changed_fields[name].update(fields)
+     pairs = {}
+     for cid, card in plan.items():
+         contrast = card.get("contrast")
+--- a/scripts/check_dataset_v3.py
++++ b/scripts/check_dataset_v3.py
+@@ -16,7 +16,7 @@
+ from pathlib import Path
+ 
+ from scripts.plan_dataset_v3 import PLAN, REFERENCE_DATE
+-from src.extraction import _CONFIRMATION, _FULL_CARD, _numbers_in, invalid_format, join_digit_groups
++from src.extraction import _CONFIRMATION, _FULL_CARD, _numbers_in, invalid_format, is_item_context_question, join_digit_groups
+ from src.main import LABEL_ADAPTER
+ from src.schemas.document_schemas import FIELDS_BY_TYPE
+ 
+@@ -33,7 +33,7 @@
+     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
+ 
+ 
+-def source_messages(messages, evidence):
++def source_messages(messages, evidence, *, allow_item_context=False):
+     """Цитируемые реплики; реплика ассистента допустима только с подтверждением следующей (Р34)."""
+     by_id = {message["id"]: message for message in messages}
+     following = {m["id"]: after for m, after in zip(messages, messages[1:])}
+@@ -46,7 +46,8 @@
+         if message["role"] != "user":
+             after = following.get(message_id)
+             if not (after and after["role"] == "user" and after["id"] in evidence
+-                    and _CONFIRMATION.match(after["text"])):
++                    and (_CONFIRMATION.match(after["text"]) or
++                         allow_item_context and is_item_context_question(message["text"], after["text"]))):
+                 problems.append(f"{message_id}: реплика ассистента без подтверждения пользователя")
+         cited.append(message["text"])
+     return cited, problems
+@@ -59,7 +60,7 @@
+         problems.append("missing тогда и только тогда, когда цитат нет")
+     if status != "fillable" and value is not None:
+         problems.append(f"у {status} значение должно быть null")
+-    cited, source_problems = source_messages(messages, evidence)
++    cited, source_problems = source_messages(messages, evidence, allow_item_context=name == "items")
+     problems += source_problems
+     if status != "fillable" or value is None:
+         return problems
+--- a/scripts/run_final_study.py
++++ b/scripts/run_final_study.py
+@@ -25,7 +25,7 @@
+ from scripts.run_final_verifier import FILES, MANIFEST, load_job_inputs, pinned_settings
+ from scripts.run_research import ROOT
+ from src.client import decision_sdk_options
+-from src.decision_architectures import evaluate
++from versions.v32.study.architectures import evaluate_bound
+ from src.extraction import prepare_fields
+ from src.llm import LLMError
+ from src.llm_verifier import LLMDecisionClient
+@@ -220,10 +220,15 @@
+                         data = asdict(Trial(decision=decision.model_dump(mode="json"), status="no_document"))
+                     else:
+                         fields = prepare_fields(proposal, job.case.messages, decision.document_type)
+-                        scores, raw = await evaluate(task.method, job.case.messages, decision.document_type, proposal,
+-                                                     fields, jev, StudyJournal().phase)
++                        bound = await evaluate_bound(counters["task_id"], task.method, job.case.messages,
++                                                     decision.document_type, proposal, fields, jev, StudyJournal().phase)
+                         initial = {"document_type": decision.document_type, "fields": fields.model_dump(mode="json")}
+-                        data = asdict(Trial(initial=initial, prediction=None, verdicts=[{"scores": scores, "raw": raw}]))
++                        available = bound["status"] == "complete"
++                        data = asdict(Trial(initial=initial, prediction=None,
++                                            status="complete" if available else "unavailable_verdict",
++                                            failure_code=bound.get("failure_code"),
++                                            verdicts=[{"scores": bound["scores"], "raw": bound["raw"]}] if available else []))
++                        data["bound_verdict"] = bound
+                 else:
+                     scope = "first-verdict" if task.mode.startswith("first-verdict") else "end-to-end"
+                     data = asdict(await run_trial(task.method, scope, job.case, seed, llm,
+--- a/scripts/semantic_verification_alternatives.py
++++ b/scripts/semantic_verification_alternatives.py
+@@ -45,28 +45,29 @@
+ }
+ 
+ 
+-def semantic_contexts(document_type, proposal, fields):
++def semantic_contexts(document_type, proposal, fields, *, messages=None):
+     # Reuse schema paths, meanings, candidate data and contract rules without scanning the dialogue
+     # for numeric cues, format candidates or literal-requisite inventories.
+     questions = build_verification_questions(
+-        fields, proposal=proposal, document_type=document_type, architecture="c-split",
++        fields, proposal=proposal, document_type=document_type, architecture="c-split", messages=messages,
+     ).model_dump(mode="json")
+     for path, joined in joined_questions(questions, diagnostic=False).items():
+         context = joined["instructions"]
+         yield path, {
+-            "field": {k: v for k, v in context["field"].items() if k != "format_check"},
++            "field": {k: v for k, v in context["field"].items() if messages is not None or k != "format_check"},
+             "rules": context["rules"],
+         }
+ 
+ 
+-def build_request(method, messages, document_type, proposal, fields):
++def build_request(method, messages, document_type, proposal, fields, *, match_context=False):
+     if method not in METHODS:
+         raise ValueError(f"Unknown verification architecture: {method}")
+     state = state_for(messages, document_type)
+     questions = {}
+     if method == "B1":
+         state = choice_state(state, "Treat the current applicable dialogue as the premise and the supplied field as the claim.")
+-        for path, context in semantic_contexts(document_type, proposal, fields):
++        for path, context in semantic_contexts(
++                document_type, proposal, fields, messages=messages if match_context else None):
+             instruction = (
+                 CLAIM_SCOPE + " Interpret the field as a complete claim for its contract. "
+                 "Select entailment if all required parts are supported. Select contradiction if a material conflict "
+@@ -76,7 +77,8 @@
+             )
+             questions[path] = {"type": "choice", "instructions": instruction, "criteria": NLI}
+     else:
+-        for path, context in semantic_contexts(document_type, proposal, fields):
++        for path, context in semantic_contexts(
++                document_type, proposal, fields, messages=messages if match_context else None):
+             for direction, (question, yes, no) in DIRECTIONS.items():
+                 questions[f"{path}::{direction}"] = {
+                     "type": "noul",
+@@ -86,8 +88,8 @@
+     return state, questions
+ 
+ 
+-async def evaluate(method, messages, document_type, proposal, fields, client, phase):
+-    state, questions = build_request(method, messages, document_type, proposal, fields)
++async def evaluate(method, messages, document_type, proposal, fields, client, phase, *, match_context=False):
++    state, questions = build_request(method, messages, document_type, proposal, fields, match_context=match_context)
+     with phase(method):
+         answers = checked_answers(questions, await JevTypedClient(client).evaluate(state, questions))
+     if method == "B1":
+--- a/src/extraction.py
++++ b/src/extraction.py
+@@ -103,6 +103,14 @@
+     r"\s*(?:да|верно|все верно|всё верно|все так|всё так|правильно|подтверждаю|точно|ок|ага|угу)(?![а-яёa-z])",
+     re.IGNORECASE,
+ )
++
++
++_ITEM_CONTEXT_REPLY = re.compile(r"\s*(?:он|она|оно|они)(?![а-яёa-z])", re.IGNORECASE)
++
++
++def is_item_context_question(question: str, reply: str) -> bool:
++    """Identify a potential question/answer link, not agreement with a proposed fact."""
++    return question.rstrip().endswith("?") and bool(_ITEM_CONTEXT_REPLY.match(reply))
+ 
+ 
+ def _confirmed_proposals(proposal: ExtractionProposal, messages: list[DocumentMessage]) -> dict[str, set[str]]:
+@@ -1016,9 +1024,21 @@
+     confirmed = _confirmed_proposals(proposal, messages)
+ 
+     source_errors = []
++    item_context = set()
++    if (item := proposal.fields.get("items")) is not None:
++        cited = {source.message_id for source in item.evidence}
++        item_context = {before.id for before, after in zip(messages, messages[1:])
++                        if before.id in cited and after.id in cited
++                        and before.role == "assistant" and after.role == "user"
++                        and before.id not in confirmed["items"]
++                        and is_item_context_question(before.text, after.text)}
++
+     for source, path in sources:
+         try:
+-            _check_source(source, indexed, path=path, confirmed=confirmed.get(field_root(path), set()))
++            allowed = confirmed.get(field_root(path), set())
++            if path.startswith("items.evidence["):
++                allowed = allowed | item_context
++            _check_source(source, indexed, path=path, confirmed=allowed)
+         except ExtractionError as error:
+             source_errors.append(error)
+     if source_errors:
+@@ -1028,9 +1048,18 @@
+         )
+ 
+     calculated: set[str] = set()
+-    fields = {name: _prepare_field(name, field, indexed, calculated, confirmed=confirmed.get(name, set()),
+-                                         allow_word_counts=document_type == "invoice_draft")
+-              for name, field in proposal.fields.items()}
++    fields = {}
++    for name, field in proposal.fields.items():
++        literal_sources = field
++        if name == "items" and item_context:
++            literal_sources = field.model_copy(update={
++                "evidence": [source for source in field.evidence if source.message_id not in item_context],
++            })
++        fields[name] = _prepare_field(name, literal_sources, indexed, calculated,
++                                      confirmed=confirmed.get(name, set()),
++                                      allow_word_counts=document_type == "invoice_draft")
++        if literal_sources is not field:
++            fields[name]["evidence"] = _raw_field(field)["evidence"]
+ 
+     if "vat_mode" in fields:
+         if fields["vat_mode"]["value"] == "no_vat" and fields["vat_rate_percent"]["status"] == "fillable":
+--- a/src/research_methods.py
++++ b/src/research_methods.py
+@@ -3,7 +3,7 @@
+ 
+ from pydantic import BaseModel
+ 
+-from src.audit_scoring import round_error_scores
++from versions.v32.verdict_binding import bind_request, candidate_digest, json_digest, positive_path_scores
+ from src.extraction import get_proposal_model, get_proposal_schema, get_template, prepare_fields
+ from src.field_rules import equivalent_field_values
+ from src.llm import (
+@@ -133,12 +133,12 @@
+         capture = CaptureDecision(verifier)
+         with phase("verification"):
+             remarks = await verify_fields(messages, dt, proposal, prepared, capture, threshold, architecture="c-split")
+-        scores = {}
+-        for checks in round_error_scores(capture.entry, fields).values():
+-            for key, probability in checks.items():
+-                path = key.split("::", 1)[0]
+-                scores[path] = max(scores.get(path, 0), probability)
+-        return Verdict(remarks, scores, capture.entry)
++        wire = capture.entry
++        scores = positive_path_scores(wire["questions"], wire["answers"])
++        wire["binding"] = {"candidate_sha256": candidate_digest(messages, dt, proposal, prepared),
++                           **bind_request(wire["state"], wire["questions"]),
++                           "answers_sha256": json_digest(wire["answers"])}
++        return Verdict(remarks, scores, wire)
+ 
+     language = llm.settings.prompt_language
+     user = prompt_input(messages, dt)

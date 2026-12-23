@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="420" viewBox="0 0 760 420" role="img" aria-labelledby="title">
+<rect width="100%" height="100%" fill="white"/>
+<title id="title">natural roots · c-split-value-refined · 59dd8a04e0 · PR</title>
+<g font-family="sans-serif" fill="#192c40">
+<text x="64" y="30" font-size="19">natural roots · c-split-value-refined · 59dd8a04e0 · PR</text>
+<path d="M 65 65 V 330 M 65 330 H 665" stroke="#e0e5ea"/>
+<text x="65" y="350" text-anchor="middle" font-size="12">0</text>
+<text x="53" y="334" text-anchor="end" font-size="12">0</text>
+<path d="M 185 65 V 330 M 65 277 H 665" stroke="#e0e5ea"/>
+<text x="185" y="350" text-anchor="middle" font-size="12">0.2</text>
+<text x="53" y="281" text-anchor="end" font-size="12">0.2</text>
+<path d="M 305 65 V 330 M 65 224 H 665" stroke="#e0e5ea"/>
+<text x="305" y="350" text-anchor="middle" font-size="12">0.4</text>
+<text x="53" y="228" text-anchor="end" font-size="12">0.4</text>
+<path d="M 425 65 V 330 M 65 171 H 665" stroke="#e0e5ea"/>
+<text x="425" y="350" text-anchor="middle" font-size="12">0.6</text>
+<text x="53" y="175" text-anchor="end" font-size="12">0.6</text>
+<path d="M 545 65 V 330 M 65 118 H 665" stroke="#e0e5ea"/>
+<text x="545" y="350" text-anchor="middle" font-size="12">0.8</text>
+<text x="53" y="122" text-anchor="end" font-size="12">0.8</text>
+<path d="M 665 65 V 330 M 65 65 H 665" stroke="#e0e5ea"/>
+<text x="665" y="350" text-anchor="middle" font-size="12">1</text>
+<text x="53" y="69" text-anchor="end" font-size="12">1</text>
+<text x="365" y="374" text-anchor="middle">Recall</text>
+<text transform="translate(18 200) rotate(-90)" text-anchor="middle">Precision</text>
+<polyline points="65.00,65.00 215.00,65.00 215.00,65.00 215.00,65.00 365.00,65.00 365.00,65.00 365.00,65.00 365.00,65.00 365.00,65.00 365.00,65.00 365.00,65.00 365.00,65.00 365.00,65.00 365.00,65.00 365.00,153.33 365.00,153.33 365.00,153.33 515.00,171.00 515.00,171.00 515.00,171.00 515.00,171.00 515.00,197.50 515.00,230.62 515.00,230.62 665.00,212.22 665.00,212.22 665.00,224.00 665.00,233.64 665.00,233.64 665.00,233.64 665.00,248.46 665.00,254.29 665.00,254.29 665.00,254.29 665.00,254.29 665.00,259.33 665.00,263.75 665.00,263.75 665.00,263.75 665.00,263.75 665.00,263.75 665.00,267.65 665.00,267.65 665.00,267.65 665.00,267.65 665.00,271.11 665.00,271.11 665.00,271.11 665.00,271.11 665.00,271.11 665.00,274.21 665.00,277.00 665.00,279.52 665.00,281.82 665.00,281.82 665.00,281.82 665.00,281.82 665.00,283.91 665.00,283.91 665.00,283.91 665.00,283.91 665.00,283.91 665.00,283.91 665.00,285.83 665.00,292.14 665.00,292.14 665.00,294.67 665.00,295.81 665.00,297.88 665.00,299.71 665.00,301.35 665.00,302.11 665.00,304.15 665.00,304.76 665.00,306.44 665.00,307.45 665.00,309.62 665.00,311.72 665.00,315.48 665.00,316.75 665.00,318.48 665.00,320.54 665.00,322.43 665.00,324.36 665.00,325.94 665.00,327.18 665.00,327.66 665.00,327.67 665.00,327.67" fill="none" stroke="#2363a5" stroke-width="2.5"/>
+<text x="65" y="402" fill="#2363a5">Jev 1.14</text>
+</g></svg>

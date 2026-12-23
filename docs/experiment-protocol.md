@@ -1,8 +1,11 @@
-# Протокол сравнения, версия 1
+# Исторический протокол сравнения, версия 1
+
+Правила и команды ниже документируют прежние эксперименты. Для test v3 применяется [контракт 3.1](document-output-contract.md). В нём дата без года получает `invalid/null` независимо от даты обработки.
 
 Запуск: `python -m scripts.run_experiment`. По умолчанию показывается план,
 без сетевых запросов и без создания каталога результата. `--live` выполняет план.
-Используются `LLM_*`, `DECISION_*`/`JEV_*` и `EXTRACTION_MAX_ATTEMPTS` из настроек проекта.
+Используются `LLM_*`, `DECISION_*`/`JEV_*`, `EXTRACTION_MAX_ATTEMPTS` и `REFERENCE_DATE` из настроек
+проекта. `REFERENCE_DATE` — дата обработки для подстановки года основания; записывается в `config.json`.
 
 ## Два отдельных эксперимента
 
@@ -94,7 +97,7 @@ evaluation50. После первого запуска на evaluation50 нич�
 
 ### Данные
 
-- Диалоги `data/cases_evaluation50.jsonl`, эталоны `data/labels_evaluation50.jsonl`:
+- Диалоги `data/evaluation50/cases_evaluation50.jsonl`, эталоны `data/evaluation50/labels_evaluation50.jsonl`:
   все 50 кейсов (25 обычных, 25 сложных), `--split test --limit 50`.
 - До запуска разметку проверяет человек; в манифесте `human_reviewed: true`,
   `input_sha256` и `labels_sha256` записаны. После просмотра ответов моделей
@@ -125,7 +128,7 @@ evaluation50. После первого запуска на evaluation50 нич�
 
 ```bash
 uv run --locked python -m scripts.run_experiment --live \
-  --input data/cases_evaluation50.jsonl --labels data/labels_evaluation50.jsonl \
+  --input data/evaluation50/cases_evaluation50.jsonl --labels data/evaluation50/labels_evaluation50.jsonl \
   --split test --limit 50 --rounds 3 --api-retries 2 \
   --max-llm-calls 1800 --max-verifier-calls 900
 ```
@@ -195,12 +198,12 @@ uv run --locked python -m scripts.run_experiment --live \
 
 ### Данные
 
-- Диалоги `data/cases_challenge.jsonl`, эталоны `data/labels_challenge.jsonl`:
+- Диалоги `data/challenge/cases_challenge.jsonl`, эталоны `data/challenge/labels_challenge.jsonl`:
   только `split=test`: H031–H090 и H095–H104, 70 кейсов (51 счёт, 15 переводов, 4 без
   документа; из них 10 длинных диалогов на 9–13 реплик), `--split test --limit 70`.
 - H001–H030 и H091–H094 (`split=dev`) используются для пилотов и правки промпта
   извлечения; в сравнение не входят. Test-часть до этого раздела не запускалась.
-- До запуска разметку проверяет человек; в `data/challenge.manifest.json`
+- До запуска разметку проверяет человек; в `data/challenge/challenge.manifest.json`
   `human_reviewed: true`, `input_sha256` и `labels_sha256` пересчитаны генератором.
   После просмотра ответов моделей эталоны не правятся. Найденная позже ошибка эталона
   описывается как отклонение; основной результат остаётся по исходной разметке,
@@ -227,7 +230,7 @@ uv run --locked python -m scripts.run_experiment --live \
 
 ```bash
 uv run --locked python -m scripts.run_experiment --live \
-  --input data/cases_challenge.jsonl --labels data/labels_challenge.jsonl \
+  --input data/challenge/cases_challenge.jsonl --labels data/challenge/labels_challenge.jsonl \
   --split test --limit 70 --rounds 3 --api-retries 2 \
   --max-llm-calls 2520 --max-verifier-calls 1260
 ```
@@ -270,7 +273,7 @@ H011–H090 пересобраны, прежние версии dev сохран
   прерванного прогона сравнение не предъявляется как итоговое; прогон перезапускается
   целиком.
 - Расчёт: `uv run --locked python -m scripts.analyze_experiment experiments/<id>
-  --manifest data/challenge.manifest.json`.
+  --manifest data/challenge/challenge.manifest.json`.
 
 ### Запрещено после первого запуска на test
 
@@ -301,8 +304,8 @@ H011–H090 пересобраны, прежние версии dev сохран
 
 ### Данные
 
-- `data/cases_ru_invoice.jsonl`, `data/labels_ru_invoice.jsonl`, манифест
-  `data/ru_invoice.manifest.json`: 50 счетов из `necrasov-ilya/ru-invoice-extraction-benchmark`,
+- `data/ru_invoice/cases_ru_invoice.jsonl`, `data/ru_invoice/labels_ru_invoice.jsonl`, манифест
+  `data/ru_invoice/ru_invoice.manifest.json`: 50 счетов из `necrasov-ilya/ru-invoice-extraction-benchmark`,
   ревизия `097b4b1789ff6b90d1077cc5f67bff28e79b5fad` (Apache-2.0), сборка
   `scripts/build_ru_invoice_dataset.py`. Под набор ничего не настраивалось, поэтому
   используются все 50 (`--split all`). Раздел test бенчмарка (10 счетов) отчитывается
@@ -338,7 +341,7 @@ H011–H090 пересобраны, прежние версии dev сохран
 
 ```bash
 uv run --locked python -m scripts.run_experiment --live \
-  --input data/cases_ru_invoice.jsonl --labels data/labels_ru_invoice.jsonl \
+  --input data/ru_invoice/cases_ru_invoice.jsonl --labels data/ru_invoice/labels_ru_invoice.jsonl \
   --split all --limit 50 --rounds 1 --api-retries 2 \
   --max-llm-calls 600 --max-verifier-calls 300
 ```
@@ -390,7 +393,7 @@ uv run --locked python -m scripts.run_experiment --live \
   По контракту и в пайплайне скидка не позиция и учитывается только в итоге (Python отклоняет
   отрицательную цену). Теперь такие строки (12 в 12 счетах) в `items` эталона не входят; ответ,
   где скидка записана позицией, — ошибка.
-- `scripts/score_ru_invoice.py` берёт эталон из текущего `data/labels_ru_invoice.jsonl`, а не из
+- `scripts/score_ru_invoice.py` берёт эталон из текущего `data/ru_invoice/labels_ru_invoice.jsonl`, а не из
   копии в папке эксперимента (прогон эталоном не пользуется).
 - Регистр описания позиции сравнивается строго: правила о регистре в промпте нет, отличие
   засчитывается как ошибка.
@@ -405,7 +408,7 @@ uv run --locked python -m scripts.run_experiment --live \
 ## Предрегистрация прогона на test набора покрытия
 
 Зафиксировано 2026-11-19, до любых запусков на test-части набора покрытия. Набор
-собран по таксономии классов ошибок ([`data/coverage-taxonomy.md`](../data/coverage-taxonomy.md)),
+собран по таксономии классов ошибок ([`data/coverage/coverage-taxonomy.md`](../data/coverage/coverage-taxonomy.md)),
 потому что challenge покрывал не все классы (НДС, основание, статусы `ambiguous` и `invalid`,
 шум ввода). После первого запуска на test ничего из этого раздела не меняется; если
 изменение нужно, это новый протокол и новый прогон, а прежний остаётся в отчёте.
@@ -420,7 +423,7 @@ uv run --locked python -m scripts.run_experiment --live \
 
 ### Данные
 
-- Диалоги `data/cases_coverage.jsonl`, эталоны `data/labels_coverage.jsonl`, только
+- Диалоги `data/coverage/cases_coverage.jsonl`, эталоны `data/coverage/labels_coverage.jsonl`, только
   `split=test`: 134 кейса K038–K174 (103 счёта, 16 переводов, 15 без документа),
   `--split test --limit 134`. Номера класса E5 пропущены (решение Р1).
 - K001–K035 (`split=dev`) использованы для исправлений пайплайна 2026-11-18
@@ -456,7 +459,7 @@ uv run --locked python -m scripts.run_experiment --live \
 
 ```bash
 uv run --locked python -m scripts.run_experiment --live \
-  --input data/cases_coverage.jsonl --labels data/labels_coverage.jsonl \
+  --input data/coverage/cases_coverage.jsonl --labels data/coverage/labels_coverage.jsonl \
   --split test --limit 134 --rounds 1 --api-retries 2 \
   --max-llm-calls 1608 --max-verifier-calls 804
 ```
@@ -481,7 +484,7 @@ uv run --locked python -m scripts.run_experiment --live \
   больше 10% кейсов или остановленном прогоне сравнение не предъявляется как итоговое,
   прогон перезапускается целиком.
 - Расчёт: `uv run --locked python -m scripts.analyze_experiment experiments/<id>
-  --manifest data/coverage.manifest.json`.
+  --manifest data/coverage/coverage.manifest.json`.
 
 ### Запрещено после первого запуска на test
 
@@ -527,6 +530,49 @@ uv run --locked python -m scripts.run_experiment --live \
 - Исправления эталонов test: K063 — у двух карточек был один БИК (ошибка генератора),
   диалог пересобран с разными БИК; K049–K051 — название покупателя из голосового ввода
   с нормализованным регистром.
+- Правило названия покупателя (2026-11-23, решение Р29 в `data/v3/taxonomy-v2.md`): название
+  организации без правовой формы в косвенном падеже модель приводит к именительному, если это
+  однозначно («выставь Ромашке» → «Ромашка»); правовая форма не дописывается. Такой счёт Python
+  отдаёт человеку с замечанием `recipient_legal_form_missing`: значение верное, меняется только доля
+  `needs_review`, одинаково в обоих режимах; пометку так же учитывает продолжение парного аудита.
+  Эталоны не меняются: таких названий в наборах нет.
+- Правило суммы (2026-11-23, решение Р30): явный итог, который не равен сумме позиций с известными
+  количеством и ценой и разницу которого ничто в тексте не объясняет, — `ambiguous`. Эталоны не
+  меняются: в 59 из 160 размеченных счетов итог отличается от суммы позиций, и везде разницу
+  объясняют названные скидка, НДС сверху или доставка. Риск — лишние `ambiguous` на таких законных
+  расхождениях; до финального прогона его нужно проверить на кейсах со скидками и НДС сверху.
+- Регистр (2026-11-24, пересмотр Р9; метрики версии 7): регистр первой буквы описания позиции и
+  назначения при сравнении не учитывается, остальное — строго. Правило «заглавная в начале
+  предложения строчная, в списке остаётся» убрано из промптов и вопроса Jev о форме описания;
+  вместо него — «регистр внутри названия сохраняется». Все 113 расхождений только в регистре
+  в сохранённых прогонах — в первой букве. Это заменяет и строгое сравнение регистра для
+  ru_invoice (раздел «Отклонение: правила сравнения с разметкой набора»). Пересчёт сохранённых
+  прогонов (`.scratch/letter-case/`, без API): точное совпадение на coverage +1 кейс в каждом
+  режиме, прогон test от 18.11 не меняется; ru_invoice, прогон 11.11 19:16 МСК, верно из 45:
+  llm-only 29 → 34, full 33 → 34 — прежнее преимущество full на этом наборе целиком давало
+  исправление первой буквы.
+- Почта словами (2026-11-24, решение Р24): адрес, продиктованный словами («ivan собака mail
+  точка ru»), модель пишет адресом, цитата — сами слова. Python не сверяет такой адрес с цитатой,
+  проверяет только формат и отдаёт его человеку с замечанием `spoken_email`; набранная текстом
+  почта проверяется дословно, как раньше. Эталоны не меняются: такой почты в наборах нет.
+- Метрики обнаружения Jev (2026-11-24): кейсы, где пайплайн после проверки ставит Python-пометку для
+  человека (сумма прописью, покупатель без правовой формы, почта словами), больше не отбрасываются
+  как `candidate_mismatch` — те же пометки повторяются по исходному предложению модели из трассы.
+  На трассе test от 18.11 оценено 119 кейсов вместо 116 (добавились K045, K046, K145); TP/FP/FN
+  не изменились (1/2/5), TN — 1308 вместо 1293.
+- «17к» (2026-11-24): число вплотную к «к»/«k» Python теперь находит, итог считается формулой
+  «17 * 1000», как для «17 тыс.». Раньше такой итог отклонялся и становился `invalid` (K043 в test
+  от 18.11).
+- Полный номер карты (2026-11-24, решение Р25): в `destination_card_masked` записывается только маска
+  `****NNNN`, Python сверяет 4 цифры с концом номера в цитате; полный номер как значение отклоняется.
+- Дата основания без года (2026-11-24, П8.3): при заданной `REFERENCE_DATE` Python после проверки
+  подставляет ближайшую дату не позже неё, поле — `fillable` с `needs_review` (`basis_date_year_assumed`).
+  В финальном прогоне `REFERENCE_DATE` задаётся явно и совпадает с датой обработки, по которой
+  размечен набор. Прежние эталоны (класс D2 набора coverage) размечены как `invalid`: прогоны без
+  `REFERENCE_DATE` их не меняют, для регрессионной части эталоны D2 пересчитываются генератором.
+- Подтверждённое предложение ассистента (2026-11-24, решение Р34): реплика ассистента — источник
+  поля, если следующая реплика пользователя её подтверждает («да», «верно») и обе процитированы.
+  Правило добавлено в промпт извлечения и общие правила Jev. В прежних эталонах таких значений нет.
 - Классы A6, D3, E4 и кейсы K061, K063, K068, K109 повлияли на правки, поэтому в следующем
   прогоне они не проверяют обобщение; их результаты описываются отдельно. Независимую
   проверку дают только новые кейсы, которых пайплайн ещё не видел.

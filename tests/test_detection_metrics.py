@@ -6,7 +6,8 @@ import json
 
 import pytest
 
-from scripts.audit_jev import audit_cases, build_report, recover_report
+from scripts.shared.audit_jev import audit_cases, build_report, recover_report
+from src.detection_metrics import calculate_detection_metrics
 from tests.test_metrics import field
 from tests.test_paired_audit import case, Extractor, Jev, label
 
@@ -36,6 +37,52 @@ def test_four_detection_outcomes_use_root_fields_and_threshold_boundary():
     assert score["field_coverage"] == 1
     assert score["unassessed_fields"] == 0
     assert report["after"]["strict_metrics"]["prediction_coverage"] == 0
+
+
+@pytest.mark.parametrize(("noul", "outcome"), [(0.2, "tp"), (0.21, "fn")])
+def test_positive_noul_is_converted_to_error_probability(noul, outcome):
+    target, record = observed()
+    entry = record["jev_rounds"][0]
+    entry["noul_semantics"] = "correctness"
+    entry["answers"]["amount_rub::superseded"]["noul"] = noul
+    result = build_report([record], [target])["error_detection"]
+    assert result[outcome] == 1
+
+
+def test_python_review_mark_on_the_baseline_does_not_drop_the_case():
+    # K002, K003, K045, K046, K145 coverage: сумма прописью получает needs_review после Jev, и кейс
+    # выпадал как candidate_mismatch. Пометку повторяем по исходному предложению модели.
+    from src.schemas.document_schemas import TransferFields
+
+    target, record = observed(wrong=False, flagged=False)
+    proposal = {"fields": {name: {"status": "missing", "value": None, "evidence": []}
+                           for name in TransferFields.model_fields}}
+    proposal["fields"]["amount_rub"] = {"status": "fillable", "value": 200,
+                                        "evidence": [{"message_id": "m1", "quote": "двести рублей"}]}
+    record["candidates"][0]["proposal"] = proposal
+    record["before"]["fields"]["amount_rub"]["validation_status"] = "needs_review"
+    score = build_report([record], [target])["error_detection"]
+    assert score["skipped_cases"] == [] and score["tn"] == 1
+    # Без исходного предложения (старые трассы) пометку не угадываем: кейс по-прежнему пропущен.
+    del record["candidates"][0]["proposal"]
+    assert build_report([record], [target])["error_detection"]["skipped_cases"] == [
+        {"case_id": "C1", "reason": "candidate_mismatch"}]
+
+
+def test_assumed_basis_year_on_the_baseline_does_not_drop_the_case():
+    # Год основания Python подставляет после Jev по дате обработки; кандидат Jev остаётся invalid.
+    target, record = observed(wrong=False, flagged=False)
+    target["document_type"] = record["before"]["document_type"] = "invoice_draft"
+    record["candidates"][0]["checked_fields"]["basis_date"] = {"status": "invalid", "value": None,
+                                                               "evidence": ["m1"], "derivation": None}
+    record["before"]["fields"]["basis_date"] = {"status": "fillable", "value": "2026-05-12", "evidence": ["m1"],
+                                                "derivation": None, "validation_status": "needs_review"}
+    record["before"]["validation"] = {"issues": [
+        {"path": "basis_date", "stage": "python", "code": "basis_date_year_assumed", "message": ""}]}
+    assert build_report([record], [target])["error_detection"]["skipped_cases"] == []
+    record["before"]["validation"]["issues"] = []
+    assert build_report([record], [target])["error_detection"]["skipped_cases"] == [
+        {"case_id": "C1", "reason": "candidate_mismatch"}]
 
 
 def test_later_repairs_and_failures_do_not_change_initial_detection():
@@ -70,6 +117,39 @@ def test_attribute_and_root_flags_count_as_one_items_detection():
     assert result["tp"] == result["evaluated_fields"] == 1
     assert len(result["details"]) == 1
     assert result["details"][0]["flagged_checks"] == keys
+
+
+def test_targeted_detection_does_not_credit_a_different_item_or_attribute():
+    target, record = observed()
+    quantity_path = "items[0].quantity"
+    target["document_type"] = record["before"]["document_type"] = "invoice_draft"
+    target["fields"] = {"items": field("fillable", [
+        {"description": "ручка", "quantity": 2, "unit": "шт.", "unit_price_rub": 100},
+        {"description": "карандаш", "quantity": 5, "unit": "шт.", "unit_price_rub": 50},
+    ])}
+    record["before"]["fields"] = deepcopy(target["fields"])
+    record["before"]["fields"]["items"]["value"][0]["quantity"] = 3
+    record["candidates"][0]["checked_fields"] = deepcopy(record["before"]["fields"])
+    first = record["jev_rounds"][0]
+    scores = {f"{quantity_path}::value_wrong": .05, "items[1].description::value_wrong": .95,
+              "items::superseded": .9}
+    first.update(questions=dict.fromkeys(scores, {}), answers={key: {"noul": val} for key, val in scores.items()})
+
+    root = calculate_detection_metrics([record], [target])
+    exact = calculate_detection_metrics([record], [target], target_paths={"C1": quantity_path})
+
+    assert root["tp"] == 1
+    assert exact["unit"] == "target_path"
+    assert exact["fn"] == 1 and exact["tp"] == 0
+    assert exact["details"][0]["flagged_checks"] == []
+    assert exact["details"][0]["field"] == quantity_path
+
+    first["questions"].pop(f"{quantity_path}::value_wrong")
+    first["answers"].pop(f"{quantity_path}::value_wrong")
+    exact = calculate_detection_metrics([record], [target], target_paths={"C1": quantity_path})
+    assert exact["evaluated_fields"] == 0
+    assert exact["baseline"] == {"prepared": 1, "target_errors": 1, "target_errors_without_python_review": 1}
+    assert exact["skipped_cases"] == [{"case_id": "C1", "reason": "no_target_question"}]
 
 
 @pytest.mark.parametrize("name,expected,actual", [

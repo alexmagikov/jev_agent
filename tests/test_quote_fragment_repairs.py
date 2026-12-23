@@ -18,9 +18,9 @@ from tests.test_source_feedback import inputs
 
 
 @pytest.mark.parametrize("protocol", ["openai", "anthropic"])
-@pytest.mark.parametrize("use_verifier", [False, True])
+@pytest.mark.parametrize(("use_verifier", "language"), [(False, "ru"), (False, "en"), (True, "ru")])
 @pytest.mark.parametrize("field", ["subject", "items"])
-def test_quote_repair_selects_id_and_python_copies_original_text(protocol, use_verifier, field):
+def test_quote_repair_selects_id_and_python_copies_original_text(protocol, use_verifier, language, field):
     messages, correct = inputs()
     bad = correct.model_copy(deep=True)
     bad.fields[field].evidence[0].quote = 'Подарок «Май»'
@@ -34,6 +34,10 @@ def test_quote_repair_selects_id_and_python_copies_original_text(protocol, use_v
             reply = bad.model_dump(mode="json")
         else:
             options = user["quote_fragments"]
+            if language == "en":
+                system = body["system"] if protocol == "anthropic" else body["messages"][0]["content"]
+                assert system.startswith("Repair source references")
+                assert user["source_quote_errors"]["instruction"].startswith("For each path in repair_paths")
             assert len(options) == 1
             assert options[0]["path"] == f"{field}.evidence[0].quote"
             assert options[0]["message_id"] == "m1"
@@ -58,7 +62,7 @@ def test_quote_repair_selects_id_and_python_copies_original_text(protocol, use_v
 
     async def run():
         config = LLMSettings(_env_file=None, LLM_API_KEY="fixture", LLM_MODEL="fixture",
-                             LLM_API_PROTOCOL=protocol, LLM_RESPONSE_FORMAT="text")
+                             LLM_API_PROTOCOL=protocol, LLM_RESPONSE_FORMAT="text", LLM_PROMPT_LANGUAGE=language)
         async with httpx2.AsyncClient(transport=httpx2.MockTransport(respond)) as client:
             async with AsyncLLMExtractor(config, client=client) as extractor:
                 return await process_selected_document(
@@ -189,7 +193,7 @@ def test_operand_repair_without_source_numbers_does_not_request_an_invented_frag
 
 
 def test_t005_repairs_m7_quotes_by_id_without_rewriting_item_or_amount():
-    data = Path(__file__).resolve().parents[1] / "data"
+    data = Path(__file__).resolve().parents[1] / "data/tricky35"
     case = next(r for line in (data / "cases_tricky35.jsonl").read_text().splitlines() if (r := json.loads(line))["case_id"] == "T005")
     label = next(r for line in (data / "labels_tricky35.jsonl").read_text().splitlines() if (r := json.loads(line))["case_id"] == "T005")
     messages = [DocumentMessage.model_validate(m) for m in case["messages"]]

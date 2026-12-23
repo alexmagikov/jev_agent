@@ -4,11 +4,10 @@ from typing import Any
 
 from src.cases.document_type import (
     DocumentMessage,
-    DocumentTypeAnswer,
     DocumentTypeRequest,
     DocumentTypeResponse,
     DocumentTypeState,
-    NoneReasonAnswer,
+    RequestTypeAnswer,
 )
 from src.pipeline import classify_document
 
@@ -21,25 +20,14 @@ class FakeJev:
 
     async def ainvoke(self, state: Any, questions: Any, response_model: Any) -> Any:
         self.call = (state, questions, response_model)
+        choice = self.none_reason if self.document_type == "none" else self.document_type
         return SimpleNamespace(
             answers=SimpleNamespace(
-                document_type=DocumentTypeAnswer(
-                    choice=self.document_type,
+                request_type=RequestTypeAnswer(
+                    choice=choice,
                     confidence=0.73,
-                    probabilities={
-                        "invoice_draft": float(self.document_type == "invoice_draft"),
-                        "transfer_draft": float(self.document_type == "transfer_draft"),
-                        "none": float(self.document_type == "none"),
-                    },
-                ),
-                none_reason=NoneReasonAnswer(
-                    choice=self.none_reason,
-                    confidence=1.0,
-                    probabilities={
-                        "no_request": float(self.none_reason == "no_request"),
-                        "other_document": float(self.none_reason == "other_document"),
-                        "cancelled": float(self.none_reason == "cancelled"),
-                    },
+                    probabilities={category: float(choice == category) for category in
+                                   ("invoice_draft", "transfer_draft", "no_request", "other_document", "cancelled")},
                 ),
             )
         )
@@ -61,7 +49,7 @@ def test_classifies_none_and_returns_its_reason() -> None:
     assert decision.document_type == "none"
     assert decision.confidence == 0.73
     assert decision.reason == (
-        "Пользователь отменил ранее сделанный запрос на подготовку черновика."
+        "Пользователь отменил или отложил подготовку ранее запрошенного черновика."
     )
     assert client.call is not None
     state, questions, response_model = client.call

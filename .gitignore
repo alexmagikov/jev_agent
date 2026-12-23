@@ -218,14 +218,42 @@ __marimo__/
 .streamlit/secrets.toml
 
 
-notebooks/
+notebooks/*
+!notebooks/t_decision_experiment.ipynb
+!notebooks/t_decision_experiment.md
 
 .scratch/
 
 /outputs/
-/experiments/
-
+/experiments/*
+!/experiments/README.md
+/archive
 /docs/*
 !/docs/document-output-contract.md
+!/docs/document-output-contract-v3.2.md
+!/docs/migration-v3.2.md
 !/docs/experiment-protocol.md
 !/docs/jev-prompts.md
+!/docs/research-protocol.md
+!/docs/overnight-report.md
+!/docs/jev-improvement-study.md
+!/docs/jev-contrastive-scope-study.md
+!/docs/final-verifier-audit.md
+!/docs/final-test-protocol.md
+!/docs/final-study-v3.md
+!/docs/final-study-v4.md
+!/docs/final-study-v4-review.md
+!/docs/decision-architectures-study.md
+!/docs/semantic-verification-alternatives.md
+!/docs/b1-b2-live-comparison.md
+!/docs/historical-t-decision-hash.md
+!/docs/uncertainty-reverification-study.md
+!/docs/adaptive-architecture-cascade-study.md
+!/docs/cascaded-verification-study.md
+!/docs/extractor-verification-study-plan.md
+!/docs/extractor-verification-study.md
+!/docs/threshold-study.md
+!/docs/threshold-study/
+!/docs/jev-live-verifier-comparison.md
+!/docs/jev-live-e2e-dev.md
+!/docs/research-archive/

@@ -1,0 +1,17 @@
+{
+  "protocol_id": "final-study-v3",
+  "primary_profile": "configs/final-test-p0-p5-v2.json",
+  "primary_architecture": "c-split",
+  "architecture_supplement": {
+    "scope": "first-verdict",
+    "methods": ["A0", "A1", "A3"],
+    "live_methods": ["A0", "A3"],
+    "reuse": {"A1": "P5 first-verdict"},
+    "samples": ["natural", "controlled", "clean"],
+    "threshold": 0.80,
+    "repeats": 3,
+    "selection": "intersection of valid verdicts within each repeat",
+    "api_retries": 0,
+    "dev_only": ["A2"]
+  }
+}

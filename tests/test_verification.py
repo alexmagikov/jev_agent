@@ -196,7 +196,7 @@ def test_unresolved_bank_choice_is_sent_to_targeted_repair():
 def test_default_wrong_threshold_is_shared_by_settings_pipeline_and_audit():
     import inspect
 
-    from scripts.audit_jev import audit_cases
+    from scripts.shared.audit_jev import audit_cases
     from src.pipeline import process_document, process_selected_document
     from src.settings import PipelineSettings
 

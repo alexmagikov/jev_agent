@@ -5,7 +5,7 @@ import re
 
 import pytest
 
-from scripts.measure_request_sizes import jev_body
+from scripts.shared.measure_request_sizes import jev_body
 from src.cases.document_type import DocumentMessage
 from src.extraction import ExtractionProposal, prepare_fields
 from src.schemas.extraction_schemas import SourceQuote

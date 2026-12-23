@@ -1,0 +1,45 @@
+{
+  "paid_calls_sent": 0,
+  "sample": "pilot17",
+  "cases": 17,
+  "models": {
+    "qwen": {
+      "expected_no_retry_http": 34,
+      "conservative_http_ceiling": 136,
+      "serialized_request_bytes": 824473,
+      "profile": {
+        "id": "qwen",
+        "model": "qwen/qwen3.5-9b",
+        "provider_expected": "PrimeIntellect",
+        "catalog_tag": "primeintellect",
+        "extra_body": {
+          "reasoning": {
+            "effort": "low"
+          },
+          "provider": {
+            "only": [
+              "primeintellect"
+            ],
+            "order": [
+              "primeintellect"
+            ],
+            "allow_fallbacks": false,
+            "require_parameters": true
+          }
+        },
+        "prices_rub_per_token": {
+          "prompt": 9.25984475e-06,
+          "completion": 1.361741875e-05,
+          "input_cache_read": 8.333860275e-06
+        },
+        "variable_pricings": [],
+        "quantization_catalog": "bf16",
+        "context_length": 262144,
+        "max_completion_tokens_catalog": 40960,
+        "status": "catalog_and_mock_only_live_schema_and_reasoning_unverified"
+      },
+      "prompts_identical_to_frozen_runtime": true
+    }
+  },
+  "concurrency": 4
+}

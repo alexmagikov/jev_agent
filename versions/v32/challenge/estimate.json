@@ -1,0 +1,112 @@
+{
+  "currency": "RUB",
+  "tariffs_sources": [
+    "qwen-endpoints.json",
+    "deepseek-endpoints.json"
+  ],
+  "empirical_source": "experiments/v32-network/final-profile-reasoning-04/full-low-schema/traces/natural/freeze",
+  "empirical_summary": {
+    "classification": {
+      "observations": 17,
+      "median_input_per_request_byte": 0.2116121426466254,
+      "mean_output": 173.41176470588235,
+      "mean_reasoning": 152.1764705882353,
+      "mean_latency": 2.3643418920597896
+    },
+    "initial_extraction": {
+      "observations": 17,
+      "median_input_per_request_byte": 0.21798501611638643,
+      "mean_output": 2517.9411764705883,
+      "mean_reasoning": 1904.1176470588234,
+      "mean_latency": 16.143603867704822
+    }
+  },
+  "assumptions": [
+    "No cache savings in point estimates; reasoning is included in completion, not added twice.",
+    "Qwen tokenization/output/latency are unmeasured; point uses DeepSeek dev proxy, scenarios are not confidence intervals.",
+    "Expected request counts assume correct classification/no retry. Ceiling includes 2 pipeline attempts and 2 transport attempts.",
+    "No paid requests, models, or final/challenge-test cases used for this estimate."
+  ],
+  "stages": {
+    "pilot17/qwen": {
+      "dialogues": 17,
+      "expected_http": 34,
+      "http_by_role": {
+        "classification": 17,
+        "initial_extraction": 17
+      },
+      "http_ceiling": 136,
+      "input_token_proxy": 178993,
+      "output_token_proxy": 45753,
+      "reasoning_token_proxy_in_output": 34957,
+      "cost_no_cache_low_tariff_rub": 2.28048175142054,
+      "cost_no_cache_peak_tariff_rub": 2.28048175142054,
+      "qwen_proxy_range_rub": [
+        1.5546018735482174,
+        4.355279267233934
+      ],
+      "stress_not_a_budget_cap_rub": 159.623870635788,
+      "deepseek_observed_latency_proxy_seconds_at_concurrency": {
+        "1": 314.6,
+        "4": 78.7
+      },
+      "qwen_hypothetical_seconds_at_concurrency4": {
+        "5s_per_call": 42.5,
+        "15s_per_call": 127.5,
+        "30s_per_call": 255.0
+      },
+      "notes": "Stress input assumes 2*largest planned request bytes+8192 tokens per attempt; later repair context may differ. Wall estimates omit queue/provider overhead."
+    },
+    "challenge/deepseek": {
+      "dialogues": 30,
+      "expected_http": 57,
+      "http_by_role": {
+        "classification": 30,
+        "initial_extraction": 27
+      },
+      "http_ceiling": 240,
+      "input_token_proxy": 270568,
+      "output_token_proxy": 73187,
+      "reasoning_token_proxy_in_output": 55976,
+      "cost_no_cache_low_tariff_rub": 10.125578970548125,
+      "cost_no_cache_peak_tariff_rub": 20.25115794109625,
+      "qwen_proxy_range_rub": null,
+      "stress_not_a_budget_cap_rub": 1453.4895497522398,
+      "deepseek_observed_latency_proxy_seconds_at_concurrency": {
+        "1": 506.8,
+        "4": 126.7
+      },
+      "qwen_hypothetical_seconds_at_concurrency4": null,
+      "notes": "Stress input assumes 2*largest planned request bytes+8192 tokens per attempt; later repair context may differ. Wall estimates omit queue/provider overhead."
+    },
+    "challenge/qwen": {
+      "dialogues": 30,
+      "expected_http": 57,
+      "http_by_role": {
+        "classification": 30,
+        "initial_extraction": 27
+      },
+      "http_ceiling": 240,
+      "input_token_proxy": 270898,
+      "output_token_proxy": 73187,
+      "reasoning_token_proxy_in_output": 55976,
+      "cost_no_cache_low_tariff_rub": 3.5050885380230357,
+      "cost_no_cache_peak_tariff_rub": 3.5050885380230357,
+      "qwen_proxy_range_rub": [
+        2.3796626980278464,
+        6.752555039971133
+      ],
+      "stress_not_a_budget_cap_rub": 282.4047842772,
+      "deepseek_observed_latency_proxy_seconds_at_concurrency": {
+        "1": 506.8,
+        "4": 126.7
+      },
+      "qwen_hypothetical_seconds_at_concurrency4": {
+        "5s_per_call": 71.25,
+        "15s_per_call": 213.75,
+        "30s_per_call": 427.5
+      },
+      "notes": "Stress input assumes 2*largest planned request bytes+8192 tokens per attempt; later repair context may differ. Wall estimates omit queue/provider overhead."
+    }
+  }
+}

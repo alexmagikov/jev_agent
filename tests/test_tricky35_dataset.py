@@ -7,7 +7,7 @@ from decimal import Decimal
 
 import pytest
 
-from scripts import build_tricky35_dataset as builder
+from scripts.dataset import build_tricky35_dataset as builder
 from src.extraction import ExtractionProposal, invalid_format, prepare_fields
 from src.main import load_cases, load_labels
 from src.metrics import calculate_metrics
@@ -22,7 +22,7 @@ def dataset():
 
 def test_all_thirty_five_dialogues_are_new_long_and_have_separate_answers(dataset):
     cases, labels = dataset
-    old = load_cases(builder.DATA / "cases_v2.jsonl", "all")
+    old = load_cases(builder.DATA.parent / "v2/cases_v2.jsonl", "all")
     assert len(cases) == len(labels) == 35
     assert {case.case_id for case in cases} == {f"T{i:03}" for i in range(1, 36)}
     assert not {case.case_id for case in cases} & {case.case_id for case in old}

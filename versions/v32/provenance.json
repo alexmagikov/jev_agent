@@ -1,0 +1,12 @@
+{
+  "legacy_git_head": "01c1d01de86d463926f11068a8bf47abbd4ea6d8",
+  "legacy_contract": "3.1",
+  "new_contract": "3.2",
+  "legacy_reproducibility": "source sha256 lock; original worktree contained registered uncommitted sources",
+  "historical_rounds_preserved": [
+    1
+  ],
+  "new_release_status": "offline draft",
+  "historical_data_and_round_lock": "versions/v32/historical.sha256",
+  "legacy_source_lock": "versions/v32/base-source.sha256"
+}

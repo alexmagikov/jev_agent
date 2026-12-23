@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from scripts.audit_jev import recover_report
+from scripts.shared.audit_jev import recover_report
 from tests.test_paired_audit import label
 
 
@@ -28,7 +28,7 @@ def inputs(tmp_path):
 
 
 def test_recovery_keeps_last_checkpoint_and_counts_rejected_results(tmp_path, monkeypatch):
-    import scripts.audit_jev as audit
+    import scripts.shared.audit_jev as audit
     def forbidden(*args, **kwargs):
         pytest.fail("Offline recovery must not configure or call a model")
     monkeypatch.setattr(audit, "LLMSettings", forbidden)
@@ -68,7 +68,7 @@ def test_recovery_rejects_empty_trace_without_writing_report(tmp_path):
 
 
 def test_parser_separates_live_runs_and_offline_recovery():
-    from scripts.audit_jev import build_parser
+    from scripts.shared.audit_jev import build_parser
     parser = build_parser()
     args = parser.parse_args(["--report-trace", "trace.jsonl"])
     assert not args.live
@@ -79,7 +79,7 @@ def test_parser_separates_live_runs_and_offline_recovery():
 def test_offline_cli_prints_acceptance_without_inventing_old_validation_statuses(tmp_path):
     trace, labels = inputs(tmp_path)
     completed = subprocess.run([
-        sys.executable, "-B", "-m", "scripts.audit_jev", "--report-trace", str(trace),
+        sys.executable, "-B", "-m", "scripts.shared.audit_jev", "--report-trace", str(trace),
         "--labels", str(labels), "--output-dir", str(tmp_path / "recovered"),
     ], capture_output=True, text=True, check=True)
     assert completed.stdout.count("Ошибки среди принятых: 0/0 (н/д)") == 2

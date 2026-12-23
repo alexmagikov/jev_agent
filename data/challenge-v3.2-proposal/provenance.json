@@ -1,0 +1,16 @@
+{
+  "status": "proposal_not_approved",
+  "contract": "3.2",
+  "research": "additional_synthetic_semantic_challenge",
+  "test_dialogues_planned": 150,
+  "test_families_planned": 50,
+  "test_dialogues_written": 0,
+  "dev_dialogues_planned": 30,
+  "dev_demo_written": 15,
+  "generation": "assistant authored offline from contract and design tuples; no evaluated-model output used for gold or selection",
+  "references": {
+    "docs/document-output-contract-v3.2.md": "559d57735eabadbb422c886706d0a77ee7d286ad93825836e45ffddfc73f30e9",
+    "experiments/v32-network/independent-final-r2-01/post-analysis/report.md": "dd4ecedc4b05c3729eab149c6e501bdffb8db065cd0ffeef832bf2667675039f",
+    "data/v3.2-independent-test-r2/manifest.sha256": "ae7f892496531fc6862c27a9fadd0d349174215ecc8c01a31c38028223999247"
+  }
+}

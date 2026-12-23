@@ -1,0 +1,29 @@
+{
+  "architecture_id": "c-split-contrastive-calc-lines-v1",
+  "contract_version": "3.1",
+  "baseline_architecture": "c-split",
+  "methods": {
+    "P4": {"backend": "luna", "architecture": "c-split"},
+    "P5": {"backend": "jev", "architecture": "c-split"},
+    "HJ": {"backend": "jev", "architecture": "c-split-contrastive-calc-lines-v1"},
+    "HL": {"backend": "luna", "architecture": "c-split-contrastive-calc-lines-v1"}
+  },
+  "models": {"luna": "gpt-6-luna", "jev": "typesafe/jev-1.14"},
+  "luna_settings": {
+    "api_protocol": "openai",
+    "response_format": "json_object",
+    "token_limit_parameter": "max_completion_tokens",
+    "max_output_tokens": 20480,
+    "temperature": null,
+    "timeout_seconds": 120
+  },
+  "jev_timeout_seconds": 300,
+  "thresholds": {"primary": 0.8, "dev_secondary": 0.78},
+  "baseline_polarity": "correctness",
+  "specialist_root": "amount_rub",
+  "aggregation": "max",
+  "prompt_language": "ru",
+  "max_attempts": 2,
+  "api_retries": 0,
+  "test_repeats": 3
+}

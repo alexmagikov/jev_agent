@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-import scripts.build_challenge_dataset as builder
+import scripts.dataset.build_challenge_dataset as builder
 
 
 @pytest.fixture(scope="module")

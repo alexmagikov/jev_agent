@@ -1,0 +1,7 @@
+22d55d5917817eae393cd02456e2074555be3e67974135e2168ba4678f8e42db  data/v3.2-independent-test/manifest.sha256
+e3d903ed9b082815e9343494c37a133463a333db79651d4c47884acf5479c2e5  data/v3.2-independent-test/audit.json
+00c2e157d31be9ef1f605ce0ad1f528763df77ec170c40de9eb0cef303b874d5  data/v3.2-independent-test/revision-audit.json
+9b21dff7b871808d6546cb1d3323fb44c7bc87d5745fd75df5b4bc9a08efadb6  data/v3.2-independent-test/final-profile-dry-run.json
+6abe712c397fc2354a5ad24042c11f1d8c8389c89307c7365ee4329bcb9d5376  versions/v32/release.sha256
+f5914c9ade73c1d9861668e7da0269fb7d1ec3e151958f31f27855e6e81854af  versions/v32/study/independent-final-protocol.md
+e0416285da7c153e8e51f8c0c61cb9f01ef338351c4379977a21fb79d8a23d64  versions/v32/study/independent-test-limitations.md

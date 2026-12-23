@@ -38,10 +38,9 @@ class RejectNameOnce:
         self.verification_calls = []
 
     async def ainvoke(self, state, questions, response_model):
-        if hasattr(questions, "document_type"):
+        if hasattr(questions, "request_type"):
             return SimpleNamespace(answers=SimpleNamespace(
-                document_type=SimpleNamespace(choice="invoice_draft", confidence=0.9),
-                none_reason=SimpleNamespace(choice="no_request"),
+                request_type=SimpleNamespace(choice="invoice_draft", confidence=0.9),
             ))
         self.verification_calls.append(questions)
         return response_model.model_validate({"answers": {
@@ -130,7 +129,7 @@ def test_atomic_jev_feedback_repairs_a_numeric_role_error_that_python_cannot_det
 
     class ItemVerifier(RejectNameOnce):
         async def ainvoke(self, state, questions, response_model):
-            if hasattr(questions, "document_type"):
+            if hasattr(questions, "request_type"):
                 return await super().ainvoke(state, questions, response_model)
             self.verification_calls.append(state)
             return response_model.model_validate({"answers": {
@@ -171,7 +170,7 @@ def test_llm_repair_payload_contains_candidate_and_allowed_fields_without_labels
 
 
 def test_offline_size_report_includes_targeted_repair_and_atomic_checks(capsys):
-    from scripts.measure_request_sizes import main
+    from scripts.shared.measure_request_sizes import main
 
     asyncio.run(main())
     stats = json.loads(capsys.readouterr().out)
@@ -223,7 +222,7 @@ def test_amount_ambiguity_feedback_repairs_status_and_preserves_other_fields():
 
     class Verifier(RejectNameOnce):
         async def ainvoke(self, state, questions, response_model):
-            if hasattr(questions, "document_type"):
+            if hasattr(questions, "request_type"):
                 return await super().ainvoke(state, questions, response_model)
             return response_model.model_validate({"answers": {
                 key: {"noul": 0.95 if key == "amount_rub::ambiguous" else 0.01}
@@ -261,6 +260,17 @@ def test_missing_invoice_total_gets_a_targeted_computability_question():
     assert "unknown quantity" in text
     assert "100+100=200" in INVOICE_AMOUNT_RULE
     assert "both lines together: total=100" in INVOICE_AMOUNT_RULE
+    assert INVOICE_AMOUNT_RULE in EXTRACTION_PROMPT
+
+
+def test_explicit_total_contradicting_complete_lines_is_ambiguous_unless_explained():
+    # Решение Р30: «3 по 9500, итого 30 000» — итог и позиции противоречат; скидка, налог или
+    # доставка, названные в тексте, — законная разница (59 из 160 размеченных счетов).
+    from src.field_rules import INVOICE_AMOUNT_RULE
+
+    assert "'3 по 9500, итого 30 000'" in INVOICE_AMOUNT_RULE
+    assert "nothing stated explains the difference" in INVOICE_AMOUNT_RULE
+    assert "discount, VAT, delivery or another charge" in INVOICE_AMOUNT_RULE
     assert INVOICE_AMOUNT_RULE in EXTRACTION_PROMPT
 
 
@@ -330,7 +340,7 @@ def test_omitted_subject_feedback_repairs_only_subject_without_copying_item_attr
 
     class SubjectVerifier(RejectNameOnce):
         async def ainvoke(self, state, questions, response_model):
-            if hasattr(questions, "document_type"):
+            if hasattr(questions, "request_type"):
                 return await super().ainvoke(state, questions, response_model)
             return response_model.model_validate({"answers": {
                 key: {"noul": 0.9 if key == "subject::missing_supported" and
@@ -353,3 +363,12 @@ def test_ambiguous_person_name_form_is_kept_as_written_by_both_models():
     prepared = prepare_fields(invoice_proposal(), messages(), "invoice_draft")
     questions = build_verification_questions(prepared).root
     assert RECIPIENT_NAME_RULE in questions["recipient_name::noncanonical"].model_dump_json()
+
+
+def test_company_name_without_legal_form_gets_nominative_case_without_invented_form():
+    # Решение Р29: «выставь Ромашке» → «Ромашка», но не «ООО Ромашка».
+    from src.field_rules import RECIPIENT_NAME_RULE
+
+    assert "'выставь Ромашке' -> 'Ромашка'" in RECIPIENT_NAME_RULE
+    assert "never 'ООО Ромашка'" in RECIPIENT_NAME_RULE
+    assert "Preserve company names," not in RECIPIENT_NAME_RULE

@@ -19,10 +19,9 @@ def test_polza_configuration_reaches_real_sdk(monkeypatch):
         return httpx2.Response(200, json={
             "model": "typesafe/jev", "usage": {"input_tokens": 20, "output_tokens": 0},
             "answers": {
-                "document_type": {"type": "choice", "choice": "invoice_draft", "confidence": .9,
-                                  "probabilities": {"invoice_draft": .9, "transfer_draft": .05, "none": .05}},
-                "none_reason": {"type": "choice", "choice": "no_request", "confidence": .9,
-                                "probabilities": {"no_request": .9, "cancelled": .05, "other_document": .05}},
+                "request_type": {"type": "choice", "choice": "invoice_draft", "confidence": .9,
+                                 "probabilities": {"invoice_draft": .9, "transfer_draft": .05,
+                                                   "no_request": .05, "cancelled": 0, "other_document": 0}},
             },
         })
     real_sdk = module.AsyncTypeSafeClient
@@ -37,7 +36,7 @@ def test_polza_configuration_reaches_real_sdk(monkeypatch):
         DocumentMessage(id="m1", role="user", text="Выставь счёт"),
     ]))
     result = asyncio.run(case.run(client))
-    assert result.answers.document_type.choice == "invoice_draft"
+    assert result.answers.request_type.choice == "invoice_draft"
     assert len(calls) == 1
     assert str(calls[0].url) == "https://polza.ai/api/v1/systemone"
     assert calls[0].headers["Authorization"] == "Bearer fake-polza"

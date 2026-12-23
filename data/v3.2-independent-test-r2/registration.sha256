@@ -1,0 +1,7 @@
+ae7f892496531fc6862c27a9fadd0d349174215ecc8c01a31c38028223999247  data/v3.2-independent-test-r2/manifest.sha256
+7c9aa15da5b1f355647acc77bbffade2ddce9c191c00c4125ad2396a7d6949f7  data/v3.2-independent-test-r2/revision-audit.json
+92ab528cd408434df1cb3cf2778cbc3e089a476ab7a0423f714135ceb7537e15  data/v3.2-independent-test-r2/final-profile-dry-run.json
+6abe712c397fc2354a5ad24042c11f1d8c8389c89307c7365ee4329bcb9d5376  versions/v32/release.sha256
+f5914c9ade73c1d9861668e7da0269fb7d1ec3e151958f31f27855e6e81854af  versions/v32/study/independent-final-protocol.md
+e5ccbb37b6069106cca140547ec8efb545dbfa11cfddbbffb35d9ce7679f93c4  versions/v32/study/build_independent_coverage_revision.py
+4a6efde9566dc489857e04e55786f7092f5800d1300e76bd2099c1dbe0f0aa04  versions/v32/study/independent-test-r2-review.md

@@ -1,0 +1,42 @@
+{
+  "diff_from_draft": {
+    "cases": [
+      "I32-016",
+      "I32-017",
+      "I32-018",
+      "I32-019",
+      "I32-020",
+      "I32-056",
+      "I32-057",
+      "I32-058",
+      "I32-059",
+      "I32-060"
+    ],
+    "labels": [],
+    "sources": [
+      "I32-016",
+      "I32-017",
+      "I32-018",
+      "I32-019",
+      "I32-020",
+      "I32-056",
+      "I32-057",
+      "I32-058",
+      "I32-059",
+      "I32-060"
+    ],
+    "controlled": [
+      "I32-016",
+      "I32-017",
+      "I32-056",
+      "I32-057"
+    ],
+    "clean": [],
+    "plan": []
+  },
+  "changed_message": "m3",
+  "all_40_controlled_isolated": true,
+  "normalized_duplicate_count": 0,
+  "old_dialogue_overlap": 0,
+  "human_approval": "pending"
+}

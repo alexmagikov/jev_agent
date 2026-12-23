@@ -3,25 +3,69 @@
 from collections.abc import Mapping, Sequence
 from math import isfinite
 
-from src.metrics import JsonRow, field_matches
+from src.extraction import ExtractionProposal, python_review_issues
+from src.metrics import JsonRow, field_matches, target_path_matches
 from src.schemas.document_schemas import field_root
-from src.verification import parse_check_key
+from src.verification import NoulAnswer, parse_check_key
 
 
-def calculate_detection_metrics(records: Sequence[JsonRow], labels: Sequence[JsonRow]) -> dict:
+def _with_review_marks(candidate: JsonRow) -> JsonRow | None:
+    """Поля кандидата с Python-пометками для человека, как их ставит пайплайн после проверки Jev.
+
+    Без исходного предложения модели (старые трассы) пометки не угадываются.
+    """
+    fields = candidate.get("checked_fields")
+    proposal = candidate.get("proposal")
+    if fields is None or proposal is None:
+        return fields
+    marked = dict(fields)
+    for issue in python_review_issues(ExtractionProposal.model_validate(proposal)):
+        if issue.path in marked:
+            marked[issue.path] = {**marked[issue.path], "validation_status": "needs_review"}
+    return marked
+
+
+def _matches_baseline(candidate: JsonRow, before: JsonRow) -> bool:
+    """Первый кандидат Jev — это исходный ответ, с учётом того, что Python добавил после проверки.
+
+    Год основания подставляется по дате обработки прогона, которой в трассе нет: подставленное
+    значение берётся из сохранённого результата, если там есть соответствующее замечание.
+    """
+    fields = _with_review_marks(candidate)
+    if fields is not None and any(issue.get("code") == "basis_date_year_assumed"
+                                  for issue in (before.get("validation") or {}).get("issues", [])):
+        fields = {**fields, "basis_date": before["fields"].get("basis_date")}
+    return fields == before.get("fields")
+
+
+def _python_review_at(draft: JsonRow, path: str) -> bool:
+    issues = (draft.get("validation") or {}).get("issues", [])
+    return any(issue.get("stage") == "python" and field_root(issue.get("path", "")) == field_root(path)
+               for issue in issues)
+
+
+def calculate_detection_metrics(records: Sequence[JsonRow], labels: Sequence[JsonRow], *,
+                                target_paths: Mapping[str, str] | None = None) -> dict:
     """ Cравнивает исходный кандидат с эталоном и смотрит первый ответ Jev.
     Считает правильные обнаружения, ложные замечания, пропущенные ошибки и правильные принятия — TP, FP, FN, TN.
 
     Истина — статус и значение эталона с разрешёнными вариантами. Для оценки
     источников или конкретных причин ошибки такой разметки недостаточно.
     Старые трассы без связи ответа с кандидатом или порога не угадываются.
+    Для target_paths оцениваются только вопросы, связанные с выбранным путём каждого кейса.
     """
 
     targets = {label["case_id"]: label for label in labels}
-    report = {"version": 1, "unit": "root_field", "ground_truth": "status/value with permitted aliases",
+    if target_paths is not None:
+        records = [record for record in records if record["case_id"] in target_paths]
+    unit = "root_field" if target_paths is None else "target_path"
+    report = {"version": 1, "unit": unit, "ground_truth": "status/value with permitted aliases",
               "total_cases": len(records), "evaluated_cases": 0, "evaluated_fields": 0,
-              "total_fields": sum(len(targets[r["case_id"]]["fields"]) for r in records),
+              "total_fields": (sum(len(targets[r["case_id"]]["fields"]) for r in records)
+                               if target_paths is None else len(records)),
               "tp": 0, "fp": 0, "fn": 0, "tn": 0, "details": [], "skipped_cases": []}
+    if target_paths is not None:
+        report["baseline"] = {"prepared": 0, "target_errors": 0, "target_errors_without_python_review": 0}
 
     for record in records:
         case_id = record["case_id"]
@@ -30,6 +74,12 @@ def calculate_detection_metrics(records: Sequence[JsonRow], labels: Sequence[Jso
         first = next((r for r in rounds if r.get("candidate_index") == 0 and "answers" in r), None)
         candidates = record.get("candidates", [])
         reason = None
+        if target_paths is not None and before and before["document_type"] == target["document_type"] != "none":
+            path = target_paths[case_id]
+            wrong = not target_path_matches(target["document_type"], path, target["fields"], before["fields"])
+            report["baseline"]["prepared"] += 1
+            report["baseline"]["target_errors"] += wrong
+            report["baseline"]["target_errors_without_python_review"] += wrong and not _python_review_at(before, path)
 
         if before is None:
             reason = "no_baseline"
@@ -39,7 +89,7 @@ def calculate_detection_metrics(records: Sequence[JsonRow], labels: Sequence[Jso
             reason = "no_document"
         elif first is None:
             reason = "unlinked_initial_verdict" if any("answers" in r for r in rounds) else "no_initial_verdict"
-        elif not candidates or candidates[0].get("checked_fields") != before.get("fields"):
+        elif not candidates or not _matches_baseline(candidates[0], before):
             reason = "candidate_mismatch"
         else:
             threshold = first.get("wrong_threshold")
@@ -50,15 +100,22 @@ def calculate_detection_metrics(records: Sequence[JsonRow], labels: Sequence[Jso
             report["skipped_cases"].append({"case_id": case_id, "reason": reason})
             continue
 
-        scores = _round_scores(first, target["fields"])
+        scores = round_error_scores(first, target["fields"])
         if not scores:
             report["skipped_cases"].append({"case_id": case_id, "reason": "invalid_initial_verdict"})
             continue
+        if target_paths is not None:
+            path = target_paths[case_id]
+            checks = {key: score for key, score in scores.get(field_root(path), {}).items()
+                      if parse_check_key(key)[0] == path}
+            if not checks:
+                report["skipped_cases"].append({"case_id": case_id, "reason": "no_target_question"})
+                continue
+            scores = {path: checks}
 
         report["evaluated_cases"] += 1
         for name, checks in scores.items():
-            error = not field_matches(target["document_type"], name, target["fields"][name],
-                                      before["fields"].get(name), allow_aliases=True)
+            error = not target_path_matches(target["document_type"], name, target["fields"], before["fields"])
             flagged_checks = [key for key, value in checks.items() if value >= threshold]
             flagged = bool(flagged_checks)
             outcome = "tp" if error and flagged else "fn" if error else "fp" if flagged else "tn"
@@ -68,6 +125,8 @@ def calculate_detection_metrics(records: Sequence[JsonRow], labels: Sequence[Jso
                                       "flagged": flagged, "outcome": outcome,
                                       "max_error_probability": max(checks.values()), "threshold": threshold,
                                       "flagged_checks": flagged_checks})
+            if target_paths is not None:
+                report["details"][-1]["python_review"] = _python_review_at(before, name)
     flagged = report["tp"] + report["fp"]
     erroneous = report["tp"] + report["fn"]
     report.update(
@@ -83,7 +142,8 @@ def _number(value) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and isfinite(value)
 
 
-def _round_scores(round_: Mapping, fields: Mapping) -> dict:
+def round_error_scores(round_: Mapping, fields: Mapping) -> dict:
+    """Читает оценки ошибки и сохраняет интерпретацию старых трасс без метки."""
     questions, answers = round_.get("questions"), round_.get("answers")
     if (not isinstance(questions, Mapping) or not isinstance(answers, Mapping)
             or not questions or set(questions) != set(answers)):
@@ -96,6 +156,8 @@ def _round_scores(round_: Mapping, fields: Mapping) -> dict:
         value = answer.get("noul") if isinstance(answer, Mapping) else None
         if root not in fields or not _number(value) or not 0 <= value <= 1:
             return {}
+        if round_.get("noul_semantics") == "correctness":
+            value = NoulAnswer(noul=value).error_probability
         scores.setdefault(root, {})[key] = value
     return scores
 
@@ -166,7 +228,7 @@ def _final_field_state(record: Mapping, target: Mapping, name: str) -> dict:
         return state
     last = rounds[-1]
     threshold = last.get("wrong_threshold")
-    scores = _round_scores(last, target["fields"])
+    scores = round_error_scores(last, target["fields"])
     if name not in scores or not _number(threshold) or not 0 < threshold < 1:
         return state
     checked = candidates[-1].get("checked_fields", {})

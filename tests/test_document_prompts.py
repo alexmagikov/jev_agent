@@ -84,3 +84,14 @@ def test_request_contains_only_selected_document_rules(protocol, repair, documen
         assert "items[i].attribute" in system
         assert "recipient_relation" not in system
         assert all(rule not in system for rule in TRANSFER_ALIAS_RULES.values())
+
+
+def test_verbatim_rule_names_its_exceptions_and_thousands_use_a_formula():
+    # Ревью промптов 2026-11-24: «email копируй дословно» противоречило правилу почты словами (Р24),
+    # а «константы только для процентов и единиц» и «итог копируй числом» — формуле «17 * 1000» для «17к».
+    from src.llm import build_extraction_prompt
+
+    prompt = build_extraction_prompt("invoice_draft")
+    assert "исключения — группы цифр и почта словами" in prompt
+    assert "сокращённых тысяч («17к», «32 тыс.»" in prompt
+    assert "Сокращённые тысячи («17к», «32 тыс.») — формула с константой 1000." in prompt

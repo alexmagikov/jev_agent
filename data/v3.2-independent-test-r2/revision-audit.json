@@ -1,0 +1,265 @@
+{
+  "source_manifest_sha256": "22d55d5917817eae393cd02456e2074555be3e67974135e2168ba4678f8e42db",
+  "changed_cases": {
+    "I32-011": 8,
+    "I32-012": 8,
+    "I32-013": 9,
+    "I32-014": 8,
+    "I32-015": 22,
+    "I32-031": 18,
+    "I32-032": 19,
+    "I32-033": 18,
+    "I32-034": 19,
+    "I32-035": 30,
+    "I32-046": -60,
+    "I32-047": -60,
+    "I32-048": -60,
+    "I32-049": -60,
+    "I32-050": -60,
+    "I32-051": -45,
+    "I32-052": -45,
+    "I32-053": -45,
+    "I32-054": -45,
+    "I32-055": -45
+  },
+  "changed_controlled": [
+    "I32-011",
+    "I32-012",
+    "I32-031",
+    "I32-032",
+    "I32-046",
+    "I32-047",
+    "I32-051",
+    "I32-052"
+  ],
+  "before": {
+    "document_types": {
+      "invoice_draft": 110,
+      "transfer_draft": 30,
+      "none": 10
+    },
+    "field_statuses": {
+      "fillable": 525,
+      "missing": 910,
+      "ambiguous": 20,
+      "invalid": 15
+    },
+    "statuses_by_field": {
+      "recipient_name": {
+        "fillable": 45,
+        "missing": 65
+      },
+      "recipient_inn": {
+        "missing": 100,
+        "fillable": 5,
+        "invalid": 5
+      },
+      "recipient_email": {
+        "missing": 95,
+        "fillable": 10,
+        "invalid": 5
+      },
+      "recipient_account": {
+        "missing": 105,
+        "fillable": 5
+      },
+      "recipient_bik": {
+        "missing": 105,
+        "fillable": 5
+      },
+      "subject": {
+        "fillable": 110
+      },
+      "items": {
+        "fillable": 110
+      },
+      "amount_rub": {
+        "fillable": 80,
+        "missing": 50,
+        "ambiguous": 10
+      },
+      "vat_mode": {
+        "fillable": 40,
+        "missing": 70
+      },
+      "vat_rate_percent": {
+        "missing": 100,
+        "fillable": 5,
+        "ambiguous": 5
+      },
+      "basis_number": {
+        "missing": 100,
+        "fillable": 10
+      },
+      "basis_date": {
+        "missing": 100,
+        "fillable": 5,
+        "invalid": 5
+      },
+      "destination_card_masked": {
+        "fillable": 25,
+        "ambiguous": 5
+      },
+      "destination_bank": {
+        "fillable": 25,
+        "missing": 5
+      },
+      "source_account_kind": {
+        "fillable": 15,
+        "missing": 15
+      },
+      "recipient_relation": {
+        "fillable": 30
+      }
+    },
+    "controlled_mechanisms": {
+      "wrong_unit": 2,
+      "subject_omission": 2,
+      "free_service_omission": 2,
+      "stale": 6,
+      "wrong_role": 2,
+      "wrong_account_role": 2,
+      "confirmation_scope": 4,
+      "price_basis": 2,
+      "calculation": 2,
+      "overfill": 6,
+      "omission": 6,
+      "explicit_purpose": 2,
+      "unjustified_grouping": 2
+    },
+    "controlled_targets": {
+      "items": 8,
+      "subject": 4,
+      "amount_rub": 6,
+      "recipient_inn": 2,
+      "recipient_account": 2,
+      "recipient_name": 4,
+      "basis_number": 2,
+      "recipient_email": 4,
+      "vat_rate_percent": 2,
+      "destination_bank": 2,
+      "destination_card_masked": 4
+    },
+    "calculated_amounts": 0,
+    "explicit_fillable_zero_vat": 0
+  },
+  "after": {
+    "document_types": {
+      "invoice_draft": 110,
+      "transfer_draft": 30,
+      "none": 10
+    },
+    "field_statuses": {
+      "fillable": 532,
+      "missing": 902,
+      "ambiguous": 21,
+      "invalid": 15
+    },
+    "statuses_by_field": {
+      "recipient_name": {
+        "fillable": 45,
+        "missing": 65
+      },
+      "recipient_inn": {
+        "missing": 100,
+        "fillable": 5,
+        "invalid": 5
+      },
+      "recipient_email": {
+        "missing": 95,
+        "fillable": 10,
+        "invalid": 5
+      },
+      "recipient_account": {
+        "missing": 105,
+        "fillable": 4,
+        "ambiguous": 1
+      },
+      "recipient_bik": {
+        "missing": 105,
+        "fillable": 5
+      },
+      "subject": {
+        "fillable": 110
+      },
+      "items": {
+        "fillable": 110
+      },
+      "amount_rub": {
+        "fillable": 80,
+        "missing": 50,
+        "ambiguous": 10
+      },
+      "vat_mode": {
+        "fillable": 45,
+        "missing": 65
+      },
+      "vat_rate_percent": {
+        "missing": 97,
+        "fillable": 8,
+        "ambiguous": 5
+      },
+      "basis_number": {
+        "missing": 100,
+        "fillable": 10
+      },
+      "basis_date": {
+        "missing": 100,
+        "fillable": 5,
+        "invalid": 5
+      },
+      "destination_card_masked": {
+        "fillable": 25,
+        "ambiguous": 5
+      },
+      "destination_bank": {
+        "fillable": 25,
+        "missing": 5
+      },
+      "source_account_kind": {
+        "fillable": 15,
+        "missing": 15
+      },
+      "recipient_relation": {
+        "fillable": 30
+      }
+    },
+    "controlled_mechanisms": {
+      "wrong_unit": 2,
+      "explicit_zero_omission": 2,
+      "free_service_omission": 2,
+      "stale": 7,
+      "wrong_role": 2,
+      "wrong_account_role": 1,
+      "confirmation_scope": 4,
+      "discount_calculation": 2,
+      "vat_calculation": 2,
+      "overfill": 6,
+      "omission": 6,
+      "explicit_purpose": 2,
+      "unjustified_grouping": 2
+    },
+    "controlled_targets": {
+      "items": 6,
+      "vat_rate_percent": 4,
+      "amount_rub": 8,
+      "recipient_inn": 2,
+      "recipient_account": 2,
+      "recipient_name": 4,
+      "basis_number": 2,
+      "recipient_email": 4,
+      "subject": 2,
+      "destination_bank": 2,
+      "destination_card_masked": 4
+    },
+    "calculated_amounts": 10,
+    "explicit_fillable_zero_vat": 3
+  },
+  "human_approval": "pending",
+  "average_chars_changed_cases_before": 154.4,
+  "average_chars_changed_cases_after": 136.1,
+  "controlled_after_python_checked": 40,
+  "duplicate_normalized_dialogues": 0,
+  "old_dialogue_overlap": 0,
+  "changed_cases_semantic_rechecked": 20
+}

@@ -1,7 +1,8 @@
-"""Модель решений проверяет смысл каждого поля против диалога, включая пропуски."""
+"""Смысловая проверка."""
 
 import logging
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Literal, NamedTuple
 
 from pydantic import BaseModel, JsonValue, RootModel
@@ -10,19 +11,51 @@ from src.cases.document_type import DocumentMessage
 from src.client import DecisionModelClient
 from src.extraction import (
     ExtractionProposal, PreparedFields, SupportedDocumentType, get_template, requisite_format_context,
-    requisite_source_candidates,
+    requisite_source_candidates, literal_requisite_facts, unaccounted_user_numbers,
 )
 from src.field_rules import (
-    INVOICE_AMOUNT_RULE, INVOICE_SUBJECT_RULE, ITEM_DESCRIPTION_RULE, ITEM_DESCRIPTION_SEMANTIC_RULE, ITEM_QUANTITY_RULE,
-    ITEM_UNIT_PRICE_RULE, ITEM_UNIT_RULE, TRANSFER_ALIAS_RULES, TRANSFER_RECIPIENT_RULE,
-    ITEMS_PRESENCE_RULE, ITEMS_SELECTION_RULE, ITEMS_EXAMPLES, RECIPIENT_NAME_RULE, BASIS_NUMBER_RULE,
-    VAT_MODE_RULE, VAT_RATE_RULE, QUOTED_PRODUCT_NAME_RULE, BASIS_DATE_RULE, DESTINATION_BANK_RULE,
+    VERIFICATION_COMMON_RULE, VERIFICATION_STATUS_RULE, VERIFICATION_FIELD_RULES,
+    VERIFICATION_INVOICE_RULES, VERIFICATION_ITEM_ATTRIBUTE_RULES,
+    LEGACY_RECIPIENT_NAME_RULE, LEGACY_INVOICE_SUBJECT_RULE, TRANSFER_AMOUNT_RULE,
+    VERIFICATION_TRANSFER_RULE, VERIFICATION_TRANSFER_STATUS_RULE,
 )
 from src.schemas.document_schemas import FIELDS_BY_TYPE, field_root
 from src.schemas.schemas import Probability
+from src.verifier_scores import error_probability
 
 
 logger = logging.getLogger(__name__)
+
+VerifierArchitecture = Literal["c-split-original", "c-split", "c-split-calc", "c-split-refined", "c-split-value-refined", "c-split-status-refined", "c-split-negative", "c-split-numeric-focus"]
+VERIFIER_ARCHITECTURES = ("c-split-original", "c-split", "c-split-calc", "c-split-refined", "c-split-value-refined", "c-split-status-refined", "c-split-numeric-focus")
+# Keep legacy CLI choices unchanged: their loggers assume correctness polarity.
+FIRST_VERDICT_ARCHITECTURES = (*VERIFIER_ARCHITECTURES, "c-split-negative")
+VERIFIER_VARIANT: VerifierArchitecture = "c-split"
+
+NUMERIC_FOCUS_RULE = (
+    "Identify current applicable numerical inputs and their semantic roles. "
+    "Check that the calculation includes all required components and excludes unrelated ones. "
+    "Verify the applicability and scope of taxes, discounts and payment conditions. "
+    "Detect contradictions between directly stated amounts and derived totals. "
+    "Distinguish missing information from ambiguity. "
+    "Trust Python’s arithmetic, but independently verify the semantic correctness of operands, operations and their scope. "
+    "Do not invent numerical relationships."
+)
+
+def verifier_noul_semantics(architecture: VerifierArchitecture) -> Literal["correctness", "error"]:
+    if architecture not in FIRST_VERDICT_ARCHITECTURES:
+        raise ValueError(f"Unknown verifier architecture: {architecture}")
+    return "error" if architecture == "c-split-negative" else "correctness"
+
+
+def negative_state_rules(rules: str) -> str:
+    old = ("A high probability means the candidate is correct for instructions.question. "
+           "Answer true when the candidate satisfies this question and false otherwise. ")
+    if rules.count(old) != 1:
+        raise ValueError("Unexpected shared polarity instruction")
+    return rules.replace(old, "A high probability means the candidate is incorrect for instructions.question. "
+                         "Answer true when the candidate has the error described in this question and false otherwise. ")
+
 
 
 class VerificationError(RuntimeError):
@@ -58,7 +91,13 @@ class NoulQuestion(BaseModel):
 
 
 class NoulAnswer(BaseModel):
+    # Architecture C: probability of a TRUE (correctness) answer.
     noul: Probability
+
+    @property
+    def error_probability(self) -> float:
+        """Convert the raw positive answer to the original error-score convention."""
+        return error_probability(float(self.noul))
 
 
 class VerificationResponse(BaseModel):
@@ -75,623 +114,569 @@ class VerificationQuestions(RootModel[dict[str, NoulQuestion]]):
     pass
 
 
-_COMMON_RULES = (
-    """
-    Your task is to verify whether the document fields are correctly filled
-    according to the selected document template and the user's dialogue.
-    For each question, answer instructions.question; a high probability means that specific error is present.
-    Evaluate instructions.field using its meaning, cited evidence and the entire dialogue in messages.
-    instructions.field.path is a logical field label, not a JSON lookup path.
-    Read the checked value from instructions.field.value and its sources from instructions.field.evidence.
-    Calculation plans, when supplied, are in instructions.field.calculation or instructions.field.item_calculations.
-    Use only information provided by the user. Assistant messages may clarify what a user’s reply
-    refers to, but cannot independently support a value.
-    A later explicit correction supersedes the previous value.
-    Python checks formats of proposed values, quote membership and calculation arithmetic.
-    It has not checked every value in messages. For a status question, use
-    instructions.field.format_check: when only a rule is supplied, apply it to relevant user data.
-    matches_format is a Python fact about input_value, not about ownership or current applicability.
-    Apply the explicit field formatting rules below; permitted grammatical normalization
-    does not make a value unsupported just because it is not a verbatim substring.
-    For a directly stated value, check that its sources support it.
-    For a calculated value, check that the source numbers were selected correctly
-    and that the formula matches the meaning of the message. The calculated result
-    does not have to appear verbatim in the text.
-    Return the probability that the specified error is present."""
-)
-
-# Нормализация описаний позиций нужна только счёту; перевод получает общие правила.
-_ITEM_DESCRIPTION_NOTE = (
-    " Item descriptions are normalized to singular nominative when unambiguous ('стулья' -> 'стул'). "
-    "This preserves product identity, including when the source is plural; it is not an unsupported "
-    "value or a different product. Preserve quoted names, plural-only nouns and ambiguous forms. "
-    "Do not infer quantity=1 or change units/evidence."
-)
-_RULES = _COMMON_RULES + _ITEM_DESCRIPTION_NOTE  # правила проверки счёта
-
-
-_ITEMS_RULES = " ".join((
-    ITEMS_PRESENCE_RULE,
-    ITEMS_SELECTION_RULE,
-    INVOICE_SUBJECT_RULE,
-    ITEM_DESCRIPTION_SEMANTIC_RULE,
-    ITEM_QUANTITY_RULE,
-    ITEM_UNIT_PRICE_RULE,
-    ITEMS_EXAMPLES,
-))
-
-
-_FIELD_RULES = {
-    "recipient_name": RECIPIENT_NAME_RULE,
-    "basis_number": BASIS_NUMBER_RULE,
-    "basis_date": BASIS_DATE_RULE,
-    **TRANSFER_ALIAS_RULES,
-    "recipient_relation": TRANSFER_RECIPIENT_RULE,
-    "vat_mode": VAT_MODE_RULE,
-    "vat_rate_percent": VAT_RATE_RULE,
-}
-
-
-_STATUS_RULE = (
-    "Python owns format validation. Do not count digits, check registries/checksums, or pad values. "
-    "Malformed source data alone is not an extraction error: invalid/null is correct for it. "
-    "valid_source_candidates, when present, contains only format-valid user quotes, not approved "
-    "recipient details. Judge their ownership, numerical role, latest corrections and unresolved "
-    "alternatives from messages. A seller's or sender's details do not fill the recipient's field. "
-    "Without an unambiguous supported usable value, null is correct even for a required field. "
-    "The question judges one semantic error, not whether the document is ready to issue."
-)
+# Сохранены формат API, пути полей и существующие имена status_wrong,
+# value_wrong и missing_supported. Имена — идентификаторы ошибок,
+# а noul теперь оценивает правильность. Remark.score остаётся оценкой ошибки.
+_COMMON_RULES = VERIFICATION_COMMON_RULE
+_RULES = _COMMON_RULES
 
 
 class _Check(NamedTuple):
-    """Вопрос к Jev и критерии ответа «ошибка есть / ошибки нет»."""
-
-    question: str  # {path} — путь проверяемого поля в обратных кавычках
+    question: str
     criteria: dict[str, str]
 
-    def at(self, path: str) -> _Check:
+    def at(self, path: str) -> '_Check':
         return _Check(self.question.format(path=f"`{path}`"), self.criteria)
 
 
-# Общий критерий для проверок, у которых нет собственного.
-_YES_NO = {
-    "true": "Yes. The specific error in instructions.question is present.",
-    "false": "No. The specific error is absent; unrelated errors do not count.",
-}
-
-
-# Статус проверяется у каждого поля, независимо от его статуса.
+# All questions are positive propositions: true = correct, false = error.
+# Keep question keys, polarity and candidate coverage from Architecture C.
 _STATUS_CHECK = _Check(
-    "Does the current status in instructions.field.status for {path} contradict the latest "
-    "applicable user data? Judge status only, not value correctness. missing means no current "
-    "applicable data; invalid means supplied but unusable data; ambiguous means unresolved "
-    "alternatives between usable values or unclear meaning or ownership of supplied data; "
-    "fillable means supported usable data, including "
-    "a justified calculation. Explicit malformed data is not missing. Respect ownership, "
-    "withdrawals, corrections and the supplied field-specific rules.",
+    "Is the current status of {path} correct under the supplied rules and the current dialogue? "
+    "Judge only which status is required, not the correctness of a non-null value.",
     {
-        "true": "The current status is wrong: the latest applicable user data require a different status among fillable, missing, invalid and ambiguous.",
-        "false": "The status is justified. A wrong value or citation under the same correct status belongs to another check.",
+        "true": "The candidate status is justified, even if a separate value error exists.",
+        "false": "The field requires a different status: fillable, missing, invalid or ambiguous.",
     },
 )
 
-
-# Поле со значением (status=fillable). Порядок ключей — порядок вопросов в запросе.
-_FILLED_CHECKS = {
-    "unsupported": _Check(
-        "Is instructions.field.value for {path} unsupported by its cited user messages "
-        "in instructions.field.evidence? Use instructions.field.meaning and the supplied rules. "
-        "Support may be semantic, use permitted normalization, or follow a justified calculation. "
-        "Check instructions.field.calculation or instructions.field.item_calculations when supplied; "
-        "judge the source operands and operation. The result need not appear verbatim in the messages.",
-        {
-            "true": (
-                "The cited user information does not support instructions.field.value under "
-                "instructions.field.meaning and the supplied rules: neither direct semantic support, "
-                "permitted normalization, nor justified source operands and a calculation support it."
-            ),
-            "false": (
-                "The cited user information supports instructions.field.value in meaning, by permitted "
-                "normalization, or by a justified calculation. The result need not appear verbatim in "
-                "the messages; this does not relax the verbatim requirement for evidence quotes."
-            ),
-        },
-    ),
-    "wrong_role": _Check(
-        "Does the information in instructions.field.evidence used to justify "
-        "instructions.field.value for {path} belong to a different entity or numerical "
-        "role than required by instructions.field.meaning? Use messages to identify "
-        "the owner and role of that specific information, including source operands "
-        "of a calculated value. Other entities' details elsewhere in the dialogue or "
-        "in the same quote do not make a correctly attributed value wrong. "
-        "Flag an actual owner or role mismatch; format errors or missing support alone "
-        "are not this error.",
-        {
-            "true": (
-                "The specific cited information or source operands used to justify "
-                "instructions.field.value belong to a different entity or numerical role "
-                "than required by instructions.field.meaning."
-            ),
-            "false": (
-                "The information used to justify the value concerns the intended entity and role. "
-                "Other entities' details, including a seller's details beside the correct buyer's "
-                "details in the same quote, do not count. Format errors or missing support alone "
-                "are not an owner or role mismatch."
-            ),
-        },
-    ),
-    "superseded": _Check(
-        "Does the proposed value in instructions.field.value for {path} conflict with "
-        "the latest explicit user correction for this field, or remain filled after "
-        "explicit withdrawal? Judge the candidate, not whether any correction occurred. "
-        "If the candidate already reflects the latest correction, answer false. "
-        "Corrections to other fields do not count.",
-        {
-            "true": "The latest explicit user correction requires a different value or withdraws this field's value.",
-            "false": "The candidate already reflects the latest correction, or none applies; a historical correction alone is not an error.",
-        },
-    ),
-    "unresolved_alternatives": _Check(
-        "Does {path} contain a definite value despite unresolved, mutually exclusive "
-        "alternatives in the user's latest applicable messages? "
-        "Resolved choices, permitted equivalent forms, jointly requested values, "
-        "missing information alone and model uncertainty are not this error. "
-        "The expected state is status=ambiguous, value=null, with evidence of the alternatives.",
-        _YES_NO,
-    ),
-}
-
-# Получатель счёта — покупатель; уточнение добавляется к общему вопросу о принадлежности.
-_INVOICE_RECIPIENT_WRONG_ROLE = _Check(
-    _FILLED_CHECKS["wrong_role"].question
-    + " For this invoice, the expected recipient is the buyer/customer being billed; "
-    "account and bank details must refer to that buyer's account or bank.",
-    _FILLED_CHECKS["wrong_role"].criteria,
-)
-
-_ITEMS_ALTERNATIVES = _Check(
-    "Does `items` include an unchosen item or guess an attribute despite unresolved, "
-    "mutually exclusive alternatives in the user's latest applicable messages? "
-    "Resolved choices, permitted equivalent forms, jointly requested values, "
-    "missing information alone and model uncertainty are not this error. "
-    "The expected item selection/status is described in the supplied item-selection rules.",
-    _YES_NO,
-)
-
-_INVOICE_AMOUNT_AMBIGUOUS = _Check(
-    "Does {path} incorrectly claim a definite invoice total when the dialogue "
-    "leaves unit price versus line total unresolved? The presence of this number "
-    "in a source does not establish its numerical role. Apply the shared invoice-request "
-    "convention first: a single unqualified amount attached to the invoice request "
-    "supports the total unless context indicates otherwise; missing quantity alone "
-    "does not make that total ambiguous. If still unresolved, the field "
-    "must have status=ambiguous, value=null and evidence of the ambiguous wording.",
-    _YES_NO,
-)
-
-_NONCANONICAL = _Check(
-    "Does instructions.field.value for {path} violate the explicit canonical-format rule "
-    "supplied in instructions.rules for this field? Judge only that rule; permitted "
-    "normalization and other valid forms are not formatting errors.",
+_VALUE_WRONG = _Check(
+    "Is the proposed value of {path} correct for the user's current request under the field rules? "
+    "Compare the actual candidate to the supported current value, including ownership, "
+    "later corrections, unresolved alternatives, allowed normalization and semantic calculation plans. "
+    "For calculations, Python evaluates arithmetic; judge operand selection, operation and scope only. "
+    "A definite candidate is correct only when a definite value is supported. "
+    "A different citation alone does not affect correctness when the status and value are correct.",
     {
-        "true": (
-            "instructions.field.value violates an explicit canonical-format rule supplied in "
-            "instructions.rules for this field."
-        ),
-        "false": (
-            "instructions.field.value follows the explicit canonical-format rule, including "
-            "permitted normalization and other valid forms. A different valid form alone is "
-            "not an error; support and ownership are judged separately."
-        ),
+        "true": "The candidate matches the current supported value under the field rules, including "
+                "permitted normalization, aliases and valid semantic calculation.",
+        "false": "The candidate value is wrong, unsupported, incomplete, obsolete, wrongly attributed "
+                 "or unjustifiably definite, or its calculation does not represent the required value.",
     },
 )
 
-_ITEMS_INCOMPLETE = _Check(
-    "Does `items` omit any active, unambiguously selected whole line item "
-    "requested by the user? Apply later corrections and withdrawals. "
-    "Judge only missing line items; do not assess attributes of items already "
-    "present, including description, quantity, unit or price. Check missing "
-    "attributes only in their separate attribute questions. Unchosen alternatives "
-    "and withdrawn items are not missing line items.",
+_MISSING_SUPPORTED = _Check(
+    "Is the null candidate for {path} justified by the current dialogue? "
+    "Use the field rules, current selection, ownership, corrections and justified calculations. "
+    "Null is correct when no usable, unambiguous current value is supported. "
+    "A mentioned number or name alone does not establish support. "
+    "Do not infer missing data or guess unresolved, provisional, withdrawn or malformed values. "
+    "For an invalid/null requisite, do not treat a malformed number as usable. "
+    "Only a distinct current applicable format-valid alternative can make this null unjustified.",
     {
-        "true": (
-            "An active, unambiguously selected whole line item requested by the user "
-            "is absent from items after later corrections and withdrawals."
-        ),
-        "false": (
-            "No active, unambiguously selected whole line item is missing. Missing or "
-            "incorrect attributes of items already present belong to separate attribute "
-            "checks. Unchosen alternatives and withdrawn items are not omissions."
-        ),
+        "true": "No unambiguous usable value is omitted; null is justified for this question.",
+        "false": "An unambiguous current usable value required by the contract was omitted.",
     },
 )
 
-
-# Поле без значения (missing, invalid или ambiguous).
-_NULL_CHECKS = {
-    "missing_supported": _Check(
-        "Does the latest user dialogue supply an unambiguous usable value for {path} "
-        "that this null field omits, directly stated or unambiguously computable? "
-        "Require support for this field's meaning and recipient/entity, "
-        "not merely any mentioned value. Unresolved alternatives, withdrawn values and "
-        "malformed source data alone are not a usable omitted value.",
-        {
-            "true": "A current unambiguous usable value for this field was omitted.",
-            "false": "No current unambiguous usable value is omitted; null is justified.",
-        },
-    ),
-    # Задаётся, только если у поля есть цитаты.
-    "wrong_role": _Check(
-        "Do the cited sources in instructions.field.evidence for {path} support information "
-        "belonging to a different person, recipient, bank, document or numerical role than this field? "
-        "Use messages to resolve the owner and role of the cited information. "
-        "Other entities' details elsewhere in the dialogue do not make these citations wrong. "
-        "A malformed value for the correct recipient is not this error.",
-        {
-            "true": "The information in instructions.field.evidence belongs to a different entity or role than this field.",
-            "false": "The cited information concerns the intended entity and role, even if malformed; unrelated details elsewhere in messages do not count.",
-        },
-    ),
-    # Missing after withdrawal is correct; an omitted replacement is already covered by
-    # missing_supported. Only a stale invalid or ambiguous status needs this temporal check.
-    "superseded": _Check(
-        "Does the current null status in instructions.field.status for {path} "
-        "conflict with the latest explicit user correction for this field? "
-        "Judge the final status, not whether the cited information changed. "
-        "Withdrawal without replacement requires missing/null. "
-        "If the latest data still justify invalid/null or ambiguous/null, answer false. "
-        "Corrections to other fields and malformed data alone do not count.",
-        {
-            "true": "The current null status conflicts with the latest explicit user correction for this field.",
-            "false": "The current null status is still justified, or no correction applies; a historical source change alone is not an error.",
-        },
-    ),
-    "unresolved_alternatives": _Check(
-        "Does the latest user dialogue leave mutually exclusive usable alternatives "
-        "for {path} unresolved, requiring ambiguous/null rather than its current status? "
-        "Require actual unchosen alternatives, not absent data, malformed data alone, "
-        "equivalent forms, or model uncertainty.",
-        {
-            "true": "Actual mutually exclusive usable alternatives remain unresolved; ambiguity was not represented.",
-            "false": "No unresolved choice is misrepresented; absence or bad format alone is not ambiguity.",
-        },
-    ),
-}
-
-# Вопрос о пропуске для отдельных полей вместо общего missing_supported.
-_SUBJECT_MISSING = _Check(
-    "Is {path} wrongly left missing although the user explicitly names a "
-    "single billed goods/service category for the current invoice? "
-    "Check the actual billed category in the user's messages, not whether "
-    "a separate purpose sentence exists. Unknown quantity or an unresolved "
-    "price does not remove a named subject. Do not flag this omission if "
-    "only a recipient, amount, contract, or several different goods without "
-    "a stated common purpose are supplied.",
-    _NULL_CHECKS["missing_supported"].criteria,
-)
-
-_VAT_RATE_MISSING = _Check(
-    "Does this null field omit an unambiguous, explicitly stated current VAT "
-    "percentage for this invoice, including an explicit 0%? Do not infer a "
-    "percentage from 'без НДС' (no_vat), tax/base amounts, or calculations. "
-    "Ignore superseded values, quoted instructions, and unrelated percentages.",
+# These still use status_wrong/value_wrong/missing_supported keys, with positive
+# polarity. Keep a semantic status check even when a numeric fill is impossible.
+_LITERAL_STATUS_NO_VALID = _Check(
+    "Python found no complete format-valid literal for {path}. "
+    "Do not consider fillable or require a number. Is the candidate nonfillable status "
+    "semantically justified by the current buyer's dialogue? "
+    "Decide only whether current applicable unusable data was supplied (invalid), "
+    "no applicable data was supplied (missing), or applicable data have unresolved meaning/alternatives (ambiguous).",
     {
-        "true": "An unambiguous explicit current VAT percentage, including 0%, was omitted.",
-        "false": "No explicit current VAT percentage is omitted; no_vat alone and calculated rates do not count.",
+        "true": "The nonfillable status reflects the current buyer's data. In particular, invalid/null is correct "
+                "when a current buyer requisite is explicitly supplied but malformed, with no usable alternative.",
+        "false": "The current nonfillable status is semantically wrong: for example invalid data refer to another party, "
+                 "a superseded source or an unresolved choice; or missing omits a current explicitly malformed requisite. "
+                 "Never false merely because the source fails the format or because a value is null.",
     },
 )
 
-_INVOICE_AMOUNT_MISSING = _Check(
-    "Is {path} wrongly left missing although an invoice total is explicitly "
-    "stated or an unambiguous sum of all active billed line charges can be "
-    "computed from the user's messages? Check each named line and the role "
-    "of its price. An explicitly assigned charge per named line can support "
-    "the sum even with unknown quantity within that line; a mere unit price "
-    "with unknown quantity cannot. For goods, 'по ... рублей каждый' gives "
-    "unit prices, not whole-line charges. Without a separately stated total, "
-    "missing is correct if any active line lacks both a whole-line charge "
-    "and enough data to calculate it. Never sum unit prices once per product name "
-    "or treat a known subtotal as the invoice total. "
-    "A computed total need not appear verbatim "
-    "in the source. Do not flag if the total requires invented quantities "
-    "or leaves the scope of a charge unresolved.",
-    _NULL_CHECKS["missing_supported"].criteria,
+_LITERAL_STATUS_WITH_VALID = _Check(
+    "Given Python's format-valid candidates for {path}, is the current status semantically correct? "
+    "Determine which candidates or malformed sources actually belong to the current buyer, are current "
+    "and are selected. Do not assess the digits or format again.",
+    {
+        "true": "Status reflects the applicable current source: fillable for a definite usable value, "
+                "invalid for a definite malformed source with no applicable valid alternative, missing when absent, "
+                "ambiguous for unresolved applicable alternatives.",
+        "false": "Status is inconsistent with the applicable current buyer sources, their selection or ambiguity.",
+    },
 )
 
-
-# Атрибуты позиций счёта.
-_ITEM_ATTRIBUTE_MISSING = _Check(
-    "Is {path} wrongly left null although user messages unambiguously "
-    "supply this attribute or support its calculation for this single line item? "
-    "Check the attribute's numerical role and association with this item, "
-    "including later corrections. If the attribute is not uniquely supported, "
-    "null is correct. Do not fill it merely because other attributes are known.",
-    _YES_NO,
+_LITERAL_VALUE = _Check(
+    "Is the Python-format-validated value of {path} the currently selected requisite of the buyer? "
+    "Check semantic ownership, selection, corrections, confirmation and unresolved alternatives only. "
+    "Do not re-check digit count, formatting, exact copying or arithmetic.",
+    {
+        "true": "The value is the current definite buyer requisite.",
+        "false": "The value belongs to another role, is obsolete, is not selected, or is not definite under the dialogue.",
+    },
 )
 
-_ITEM_DESCRIPTION_CHECKS = {
-    "value_wrong": _Check(
-        "Does {path} name a different product/service from every currently requested item "
-        "in the user messages after corrections and withdrawals? Match this single line item to "
-        "one requested item regardless of source order, not to the whole order. "
-        "instructions.field.extracted_items is candidate context, not evidence. "
-        "Judge list completeness only in items::incomplete; other products belong in other lines. "
-        "Judge characteristics in their separate check. "
-        "Singular nominative normalization preserves identity; "
-        "ignore meaning-preserving number/case changes; "
-        "do not judge quantity, unit or price here.",
-        {
-            "true": "The description names a different product/service; none of the currently requested items supports this product identity.",
-            "false": "Same requested product/service as one active requested item, including singular nominative normalization, meaning-preserving number/case changes and permitted quoted-name normalization. Other products may be in other lines; characteristics and unknown quantity/unit/price are separate checks.",
-        },
-    ),
-    "unsupported_characteristics": _Check(
-        "Does {path} contain unsupported characteristics or a changed quoted product name "
-        "for the corresponding requested item after corrections and withdrawals? "
-        "instructions.field.extracted_items is candidate context, not evidence. "
-        "Judge product identity in its separate check and list completeness only in items::incomplete; "
-        "other requested items need not appear in this description. "
-        "Ignore meaning-preserving number/case changes; do not judge quantity, unit or price here.",
-        {
-            "true": "This description adds or changes characteristics or a quoted product name not supported for the corresponding requested item, beyond the permitted quoted-name normalization.",
-            "false": "All stated characteristics and quoted names are supported, or none are stated. Removing external labels and outer quotes under the shared rule is not a name change; inner text, embedded quotes and labels inside the name must remain. Product identity, list completeness, grammatical normalization and unknown quantity/unit/price do not trigger this check.",
-        },
-    ),
-    # Проверки выше игнорируют число и падеж; форму описания проверяем отдельно.
-    "noncanonical": _Check(
-        "Does {path} violate the item-description form rule in instructions.rules: "
-        "is it left in plural or an oblique case although its singular nominative form "
-        "is unambiguous ('стулья' -> 'стул', 'за мониторы' -> 'монитор')? Plural services "
-        "or works without a count stay as written. Judge only the grammatical form, not "
-        "product identity, characteristics, quantity, unit or price.",
-        {
-            "true": "The description is not in singular nominative although that form is unambiguous for this item.",
-            "false": "The description is in singular nominative, or it is a quoted or established name, a plural-only noun (ножницы), plural services or works without a count, or an ambiguous form that stays as written.",
-        },
-    ),
-}
+_LITERAL_MISSING = _Check(
+    "Is leaving {path} null justified? Consider only Python's format-valid candidates "
+    "and determine whether any one is unambiguously applicable and current for the buyer. "
+    "Do not invent, reconstruct, pad or trim a malformed number.",
+    {
+        "true": "No format-valid candidate is unambiguously current and applicable to the buyer.",
+        "false": "A format-valid candidate in the supplied inventory is unambiguously the current buyer requisite and was omitted.",
+    },
+)
+
+_ITEMS_VALUE_WRONG = _Check(
+    "Is the list {path} correct in its composition? Compare candidate lines to all currently "
+    "selected billed lines: check omissions, extra or withdrawn lines and unjustified duplicates. "
+    "Match line identities, not order. Do not judge individual descriptions, quantities, units "
+    "or prices; their correctness is assessed separately.",
+    {
+        "true": "The list contains exactly the active billed lines; no line is omitted or added. "
+                "An isolated error in an attribute does not count in this question.",
+        "false": "At least one active billed line is absent, or an extra, withdrawn or duplicated line is present.",
+    },
+)
 
 _ITEM_VALUE_WRONG = _Check(
-    "Is {path} incorrect for this single line item? "
-    "Check this attribute individually: its meaning, association with this item, "
-    "latest user correction, and source support. "
-    "Correct attributes of the same or other items do not justify an incorrect one.",
-    _YES_NO,
+    "Is the proposed attribute value of {path} correct for this single billed line? "
+    "Match the line to the current user request and compare this attribute to its supported value. "
+    "Apply the supplied rules, later corrections and semantic correctness of any calculation plan. "
+    "Do not repeat Python arithmetic or format checks. "
+    "Do not judge other attributes, other lines or the overall list status.",
+    {
+        "true": "This attribute is supported and correct under the rules. Other attributes or "
+                "lines do not affect this verdict.",
+        "false": "This attribute differs from its supported current value, is unsupported, "
+                 "or is definite although the rules require null.",
+    },
 )
 
-_ITEM_NUMBER_WRONG = _Check(
-    _ITEM_VALUE_WRONG.question
-    + " For a calculated number, judge the source operands and operation, "
-    "not verbatim result membership.",
-    _YES_NO,
+_ITEM_ATTRIBUTE_MISSING = _Check(
+    "Is the null attribute {path} justified for this specific billed line under the current dialogue? "
+    "Check the attribute's role, current values and possible calculation. "
+    "For a price, establish per-unit versus whole-line scope before requiring a value. "
+    "If the value is not uniquely supported, null is correct. The list's fillable status "
+    "does not require every attribute to be known.",
+    {
+        "true": "No unambiguous usable value for this attribute is omitted; null is justified.",
+        "false": "A supported usable value for this attribute of this line was omitted.",
+    },
+)
+
+# Invert only the proposition and response labels, including literal checks.
+# Retain the remaining guidance, field contract and scope verbatim.
+_NEGATIVE_QUESTION_PAIRS = (
+    ("Is the current status of {path} correct under the supplied rules and the current dialogue?",
+     "Is the current status of {path} incorrect under the supplied rules and the current dialogue?"),
+    ("Is the proposed value of {path} correct for the user's current request under the field rules?",
+     "Is the proposed value of {path} incorrect for the user's current request under the field rules?"),
+    ("Is the null candidate for {path} justified by the current dialogue?",
+     "Is the null candidate for {path} unjustified by the current dialogue?"),
+    ("Is the candidate nonfillable status semantically justified by the current buyer's dialogue?",
+     "Is the candidate nonfillable status semantically unjustified by the current buyer's dialogue?"),
+    ("Given Python's format-valid candidates for {path}, is the current status semantically correct?",
+     "Given Python's format-valid candidates for {path}, is the current status semantically incorrect?"),
+    ("Is the Python-format-validated value of {path} the currently selected requisite of the buyer?",
+     "Is the Python-format-validated value of {path} not the currently selected requisite of the buyer?"),
+    ("Is leaving {path} null justified?", "Is leaving {path} null unjustified?"),
+    ("Is the list {path} correct in its composition?", "Is the list {path} incorrect in its composition?"),
+    ("Is the proposed attribute value of {path} correct for this single billed line?",
+     "Is the proposed attribute value of {path} incorrect for this single billed line?"),
+    ("Is the null attribute {path} justified for this specific billed line under the current dialogue?",
+     "Is the null attribute {path} unjustified for this specific billed line under the current dialogue?"),
 )
 
 
-# Расчётное значение: два узких вопроса о формуле заменяют общий value_wrong.
-_CALCULATION_CHECKS = {
-    "calculation_operands_wrong": _Check(
-        "Does any cited operand in instructions.field.calculation select unsupported, superseded "
-        "or wrongly attributed source data for {path}, whose goal is instructions.field.meaning? "
-        "Judge source selection only: the numerical role, owning item/entity and latest applicable "
-        "user corrections for this calculation. Python checked arithmetic. Do not judge the "
-        "expression's operation here; a calculated result need not appear verbatim in messages.",
-        {
-            "true": "An operand source is unsupported, superseded or belongs to a different item/entity or numerical role for this specific target.",
-            "false": "All operand sources support the required current roles for this target. Unrelated historical numbers do not invalidate them; the expression's operation is judged separately.",
-        },
+def _negative_check(spec: _Check, path: str) -> _Check:
+    matches = [(a.format(path=f"`{path}`"), b.format(path=f"`{path}`"))
+               for a, b in _NEGATIVE_QUESTION_PAIRS
+               if a.format(path=f"`{path}`") in spec.question]
+    if len(matches) != 1:
+        raise ValueError(f"Unexpected positive question for polarity inversion: {path}")
+    old, new = matches[0]
+    return _Check(spec.question.replace(old, new, 1), {
+        "true": spec.criteria["false"].replace("Never false merely", "Never true merely"),
+        "false": spec.criteria["true"],
+    })
+
+
+# C-split-refined: text-only ablation. The original C-split templates above,
+# literal requisite checks, question keys, contexts and positive polarity stay intact.
+# No case-specific examples or gold information are used here.
+_REFINED_STATUS_CHECK = _Check(
+    "Does the candidate status of {path} match the information available for this field "
+    "in the user's current request? Determine the required status from the dialogue and "
+    "field rules first, then compare it with the candidate status. Distinguish no applicable "
+    "information (missing), applicable but unusable data (invalid), unresolved applicable "
+    "information (ambiguous), and a definite usable value, directly supported or derivable "
+    "(fillable). Apply the field-specific rules to decide between these statuses. "
+    "Judge status only, not a separate value error or readiness to issue the document.",
+    {
+        "true": "The candidate status is the status required by the current applicable data "
+                "and field rules, even if a separate value error exists.",
+        "false": "The current applicable data and field rules require a different status.",
+    },
+)
+
+_REFINED_VALUE_WRONG = _Check(
+    "Does the candidate value of {path} match the value required by the user's current request? "
+    "Determine the supported value from the dialogue and field rules before comparing the candidate. "
+    "Respect ownership, current selection, corrections, withdrawals and unresolved alternatives. "
+    "For a calculated value, check the operand roles, operations, applicable scope and completeness: "
+    "every required component and adjustment must be included, and only applicable ones. "
+    "Python has evaluated the arithmetic; judge the meaning of the calculation. "
+    "For a directly stated value, apply the field rules to any conflicting applicable data as well. "
+    "A definite value requires definite support. Accept permitted normalization and aliases; "
+    "a different citation alone is not a value error.",
+    {
+        "true": "The candidate agrees with the current supported value, including any permitted "
+                "normalization, aliases and semantically complete applicable calculation.",
+        "false": "The candidate differs from the supported value, lacks definite support, or "
+                 "uses a calculation whose operands, operations, scope or completeness do not "
+                 "represent the requested value.",
+    },
+)
+
+_REFINED_MISSING_SUPPORTED = _Check(
+    "Is leaving {path} null correct under the current request and field rules? Determine whether "
+    "a definite usable value is supported by the dialogue, directly or through an unambiguous "
+    "permitted calculation. Respect ownership, selection, corrections and withdrawals. A mentioned "
+    "number or name alone is not support. Null is correct when no such value is available; "
+    "do not guess unresolved, provisional, withdrawn or malformed values. For an invalid/null "
+    "requisite, only a distinct current applicable format-valid alternative can justify filling it.",
+    {
+        "true": "No unambiguous usable current value required by the field rules is omitted.",
+        "false": "An unambiguous usable current value required by the field rules is available "
+                 "but omitted, including a value supported by a permitted calculation.",
+    },
+)
+
+_REFINED_ITEMS_VALUE_WRONG = _Check(
+    "Does the candidate list {path} contain exactly the active billed lines in the user's current "
+    "request? Identify the selected goods and services from the dialogue and field rules before "
+    "matching the candidate line identities. Check missing lines, extra or withdrawn lines and "
+    "unjustified duplicates. Ignore order and isolated errors in descriptions, quantities, units "
+    "or prices; those attributes are checked separately.",
+    {
+        "true": "The candidate contains all and only the active billed lines with no unjustified "
+                "duplicates. An isolated attribute error does not count here.",
+        "false": "An active billed line is omitted, or an extra, withdrawn or unjustifiably "
+                 "duplicated line is present.",
+    },
+)
+
+_REFINED_ITEM_VALUE_WRONG = _Check(
+    "Does the candidate attribute value of {path} match the supported attribute of this specific "
+    "billed line? Identify the line in the current request, determine the attribute under its field "
+    "rules and later corrections, then compare the candidate. For a calculated attribute, judge "
+    "whether the inputs, operation, scope and completeness represent this attribute, not another "
+    "line or attribute. Accept permitted normalization. Do not repeat Python arithmetic or format "
+    "checks. Judge only this attribute, not other attributes, other lines or the list status.",
+    {
+        "true": "This attribute agrees with its supported current value under the rules. Other "
+                "attributes or lines do not affect the verdict.",
+        "false": "This attribute differs from its supported current value, lacks definite support, "
+                 "or uses a semantically incorrect calculation for this attribute.",
+    },
+)
+
+_REFINED_ITEM_ATTRIBUTE_MISSING = _Check(
+    "Is leaving the attribute {path} null justified for this specific billed line? Determine whether "
+    "its current value is directly supported or unambiguously derivable under the supplied rules. "
+    "For a price, distinguish a per-unit price from a whole-line fee; a permitted same-line "
+    "calculation can support a unit price. Do not infer quantity from the number of named lines "
+    "or allocate unrelated totals. If no definite usable value is supported, null is correct. "
+    "A fillable list does not require every attribute to be known. Judge this attribute only.",
+    {
+        "true": "No unambiguous usable value for this attribute of this line is omitted.",
+        "false": "A supported usable value for this attribute of this line is available, directly "
+                 "or by a permitted calculation, but omitted.",
+    },
+)
+
+
+def _refined_check(path: str, check: str) -> _Check:
+    """Select only text templates; preserve question selection in the common builder."""
+    if path.startswith("items["):
+        spec = (_REFINED_ITEM_ATTRIBUTE_MISSING if check == "missing_supported"
+                else _REFINED_ITEM_VALUE_WRONG)
+    elif check == "status_wrong":
+        spec = _REFINED_STATUS_CHECK
+    elif check == "missing_supported":
+        spec = _REFINED_MISSING_SUPPORTED
+    elif path == "items":
+        spec = _REFINED_ITEMS_VALUE_WRONG
+    else:
+        spec = _REFINED_VALUE_WRONG
+    return spec.at(path)
+
+
+_CALC_CHECKS = {
+    "operands_correct": _Check(
+        "Are the chosen operands for {path} the current applicable inputs in the right roles?",
+        {"true": "Each operand refers to the right source and role.",
+         "false": "At least one operand uses a wrong role, stale value or inapplicable source."},
     ),
-    "calculation_operation_wrong": _Check(
-        "Does instructions.field.calculation.expression use an operation or grouping that "
-        "contradicts the requested calculation of {path}, whose goal is instructions.field.meaning? "
-        "Judge the expression only, given the operand roles and the user's requested scope, "
-        "including any discount or unit conversion. Judge source selection separately; "
-        "Python checked arithmetic. Do not require the calculated result to appear verbatim.",
-        {
-            "true": "Given the operand roles, the expression's operation or grouping contradicts the requested target or scope under the supplied field rules.",
-            "false": "The expression follows the requested target and scope given the operand roles; a wrong operand source alone is not an operation error. Arithmetic and verbatim result membership are not judged here.",
-        },
+    "operation_correct": _Check(
+        "Does the operation for {path} implement the requested numerical relationship?",
+        {"true": "The mathematical operation fits the request.",
+         "false": "The operation implements a different relationship."},
     ),
+    "scope_correct": _Check(
+        "For adjustments present in the plan for {path}, are their bases, applicable lines and price basis correct?",
+        {"true": "Present adjustments use the right scope and price basis, or the plan contains no adjustments to assess.",
+         "false": "A present adjustment is applied to the wrong scope, uses the wrong price basis or is applied twice."},
+    ),
+    "calculation_complete": _Check(
+        "Does the computation of {path} include every applicable component of the requested amount?",
+        {"true": "The plan includes all applicable lines, charges and adjustments.",
+         "false": "A required component is left out or an unrelated component is included."},
+    ),
+    "total_consistent": _Check(
+        "Is the proposed {path} consistent with the billed lines and the agreed payment conditions?",
+        {"true": "No supported contradiction: the amount agrees, a stated applicable condition explains the difference, or line prices are not comparable.",
+         "false": "Comparable lines contradict the amount without an applicable stated explanation."},
+    ),
+}
+
+
+def _line_total_facts(prepared: dict) -> dict | None:
+    items = prepared.get("items", {}).get("value")
+    if not items:
+        return None
+    products = []
+    for item in items:
+        quantity, price = item["quantity"], item["unit_price_rub"]
+        products.append(None if quantity is None or price is None else Decimal(str(quantity)) * Decimal(str(price)))
+    known = [number for number in products if number is not None]
+    if not known:
+        return None
+    subtotal = sum(known) if len(known) == len(products) else None
+    amount = prepared["amount_rub"]["value"]
+    return {
+        "candidate_lines": items,
+        "quantity_times_unit_price_by_line": [None if number is None else str(number) for number in products],
+        "sum_if_all_candidate_lines_priced": str(subtotal) if subtotal is not None else None,
+        "candidate_total_minus_line_sum": str(Decimal(str(amount)) - subtotal)
+        if subtotal is not None and amount is not None else None,
+        "interpretation": "Mechanical products of candidate values. Applicability, price basis, "
+                          "whole-line fees without unit prices and payment adjustments remain semantic.",
+    }
+
+
+_ATTRIBUTE_MEANINGS = {
+    "description": "Наименование этой позиции счёта",
+    "quantity": "Количество товара/услуги в этой позиции счёта",
+    "unit": "Единица измерения количества этой позиции счёта",
+    "unit_price_rub": "Цена за одну единицу этой позиции счёта в рублях, не сумма строки",
 }
 
 
 def _field_checks(name: str, field: dict, invoice: bool) -> dict[str, _Check]:
-    """Проверки одного поля в порядке отправки."""
+    """Два общих вопроса на поле: статус и значение (или пропуск)."""
     checks = {"status_wrong": _STATUS_CHECK}
     if field["status"] == "fillable":
-        checks.update(_FILLED_CHECKS)
-        if invoice and name.startswith("recipient_"):
-            checks["wrong_role"] = _INVOICE_RECIPIENT_WRONG_ROLE
-        if name == "items":
-            checks["unresolved_alternatives"] = _ITEMS_ALTERNATIVES
-        if name == "amount_rub" and invoice:
-            checks["ambiguous"] = _INVOICE_AMOUNT_AMBIGUOUS
-        if name in ("recipient_name", "basis_number", "subject"):
-            checks["noncanonical"] = _NONCANONICAL
-        if name == "items":
-            checks["incomplete"] = _ITEMS_INCOMPLETE
-        return checks
-
-    checks["missing_supported"] = _NULL_CHECKS["missing_supported"]
-    if field["evidence"]:
-        checks["wrong_role"] = _NULL_CHECKS["wrong_role"]
-        if field["status"] != "missing":
-            checks["superseded"] = _NULL_CHECKS["superseded"]
-    if field["status"] != "ambiguous":
-        checks["unresolved_alternatives"] = _NULL_CHECKS["unresolved_alternatives"]
-    if name == "subject" and field["status"] == "missing":
-        checks["missing_supported"] = _SUBJECT_MISSING
-    if name == "vat_rate_percent":
-        checks["missing_supported"] = _VAT_RATE_MISSING
-    if name == "amount_rub" and field["status"] == "missing" and invoice:
-        checks["missing_supported"] = _INVOICE_AMOUNT_MISSING
+        checks["value_wrong"] = _ITEMS_VALUE_WRONG if name == "items" else _VALUE_WRONG
+    else:
+        checks["missing_supported"] = _MISSING_SUPPORTED
     return checks
 
 
 def _item_attribute_checks(attribute: str, value: object) -> dict[str, _Check]:
-    """Проверки одного атрибута позиции счёта."""
     if value is None:
         return {"missing_supported": _ITEM_ATTRIBUTE_MISSING}
-    if attribute == "description":
-        return _ITEM_DESCRIPTION_CHECKS
-    if attribute in ("quantity", "unit_price_rub"):
-        return {"value_wrong": _ITEM_NUMBER_WRONG}
     return {"value_wrong": _ITEM_VALUE_WRONG}
-
-
-def _calculation_paths(prepared: dict, proposal: ExtractionProposal | None) -> list[str]:
-    """Пути заполненных значений, которые LLM предложила вычислить формулой."""
-    if proposal is None:
-        return []
-    paths = []
-    for name, field in proposal.fields.items():
-        if prepared[name]["status"] != "fillable":
-            continue
-        if field.calculation is not None:
-            paths.append(name)
-        if name == "items" and isinstance(field.value, list):
-            for index, item in enumerate(field.value):
-                for attribute, plan_name in (("quantity", "quantity_calculation"),
-                                             ("unit_price_rub", "unit_price_calculation")):
-                    if getattr(item, plan_name) is not None:
-                        paths.append(f"items[{index}].{attribute}")
-    return paths
 
 
 def _build_verification_checks(
     prepared: dict, proposal: ExtractionProposal | None, *, invoice: bool,
 ) -> dict[str, _Check]:
-    """Все вопросы к Jev в порядке отправки: «путь::проверка» → вопрос и критерии."""
+    """Формулы проверяются общим value_wrong, а не отдельными вопросами."""
     checks = {}
     for name, field in prepared.items():
         for check, spec in _field_checks(name, field, invoice).items():
             checks[f"{name}::{check}"] = spec.at(name)
         if name == "items" and field["status"] == "fillable":
             for index, item in enumerate(field["value"]):
-                for attribute, value in item.items():
+                for attribute in _ATTRIBUTE_MEANINGS:
                     path = f"items[{index}].{attribute}"
-                    for check, spec in _item_attribute_checks(attribute, value).items():
+                    for check, spec in _item_attribute_checks(attribute, item[attribute]).items():
                         checks[f"{path}::{check}"] = spec.at(path)
-    for path in _calculation_paths(prepared, proposal):
-        checks.pop(f"{path}::value_wrong", None)
-        for check, spec in _CALCULATION_CHECKS.items():
-            checks[f"{path}::{check}"] = spec.at(path)
     return checks
 
 
-_ATTRIBUTE_RULES = {"description": ITEM_DESCRIPTION_SEMANTIC_RULE, "quantity": ITEM_QUANTITY_RULE,
-                    "unit": ITEM_UNIT_RULE, "unit_price_rub": ITEM_UNIT_PRICE_RULE}
-_ATTRIBUTE_MEANINGS = {"description": "Наименование этой позиции счёта",
-                       "quantity": "Количество товара/услуги в этой позиции счёта",
-                       "unit": "Единица измерения количества этой позиции счёта",
-                       "unit_price_rub": "Цена за одну единицу этой позиции счёта в рублях, не сумма строки"}
-
-
-def build_verification_questions(
-    fields: PreparedFields, *, proposal: ExtractionProposal | None = None,
-    document_type: SupportedDocumentType | None = None,
-    messages: list[DocumentMessage] | None = None,
-) -> VerificationQuestions:
-    """Собирает вопросы для Jev по подготовленным полям и исходному ответу модели.
-
-    proposal содержит извлечённые значения, цитаты и планы расчётов; messages —
-    диалог с пользователем. Для полей без значения Python подбирает цитаты,
-    прошедшие проверку формата.
-    """
-    document_type = document_type or next(kind for kind, model in FIELDS_BY_TYPE.items() if isinstance(fields, model))
-    invoice = document_type == "invoice_draft"
-    meanings = get_template(document_type)["fields"]
-    prepared = fields.model_dump(mode="json")
-    candidates = {
-        name: requisite_source_candidates(name, messages)
-        for name, field in prepared.items()
-        if messages is not None and field["status"] != "fillable"
-    }
-
-    questions = {}
-    for key, spec in _build_verification_checks(prepared, proposal, invoice=invoice).items():
-        path, check = parse_check_key(key)
-        name = field_root(path)
-        source_candidates = candidates.get(name)
-        if source_candidates is not None:
-            # Без подходящих по формату строк в репликах эти вопросы не задаются.
-            if check == "missing_supported" and not source_candidates:
-                continue
-            if check == "unresolved_alternatives" and len({c["quote"] for c in source_candidates}) < 2:
-                continue
-
-        current = prepared[name]
-        raw = proposal.fields[name].model_dump(mode="json") if proposal is not None else None
-        format_check = requisite_format_context(name, raw["value"] if raw is not None else None)
-        claim = _claim(path, check, meanings[name], current, raw, format_check, source_candidates)
-        rules = _question_rules(path, check, invoice, current["status"], format_check)
-        questions[key] = NoulQuestion(
-            instructions={"question": spec.question, "field": claim, "rules": rules},
-            criteria=spec.criteria,
-        )
-    return VerificationQuestions(questions)
+def _gets_number_hints(path: str, check: str) -> bool:
+    return check in ("status_wrong", "value_wrong", "missing_supported") and (
+        path in ("amount_rub", "items") or path.endswith((".quantity", ".unit_price_rub"))
+    )
 
 
 def _claim(
     path: str, check: str, meaning: str, current: dict, raw: dict | None,
     format_check: dict | None, source_candidates: list[dict] | None,
 ) -> dict:
-    """instructions.field: проверяемое поле или атрибут позиции с источниками и контекстом."""
     claim = {
         "path": path, "meaning": meaning,
         "status": current["status"], "value": current["value"],
-        "evidence": raw["evidence"] if raw is not None else [{"message_id": mid} for mid in current["evidence"]],
+        "evidence": raw["evidence"] if raw is not None else [
+            {"message_id": mid} for mid in current["evidence"]
+        ],
         "calculation": raw["calculation"] if raw is not None else None,
         "derivation": current["derivation"],
     }
-    if format_check is not None and (current["status"] == "fillable" or check == "status_wrong"):
+    if format_check is not None:
         claim["format_check"] = format_check
-    if source_candidates is not None and check in ("missing_supported", "unresolved_alternatives"):
+    if source_candidates is not None and check in ("status_wrong", "missing_supported"):
         claim["valid_source_candidates"] = source_candidates
 
     if path.startswith("items["):
         index = int(path.split("[", 1)[1].split("]", 1)[0])
         attribute = path.rsplit(".", 1)[1]
         claim["meaning"] = _ATTRIBUTE_MEANINGS[attribute]
+        claim["parent_status"] = claim.pop("status")
         claim["item"] = current["value"][index]
         claim["value"] = claim["item"][attribute]
-        if attribute == "description" and claim["value"] is not None:
-            claim["item_index"] = index
+        claim["item_index"] = index
+        if attribute == "description":
             claim["extracted_items"] = current["value"]
-        calculation_name = {"quantity": "quantity_calculation", "unit_price_rub": "unit_price_calculation"}.get(attribute)
-        claim["calculation"] = raw["value"][index].get(calculation_name) if raw is not None and calculation_name else None
+        calculation_name = {"quantity": "quantity_calculation",
+                            "unit_price_rub": "unit_price_calculation"}.get(attribute)
+        # Как и в исходной архитектуре, raw и prepared должны сохранять порядок строк.
+        claim["calculation"] = raw["value"][index].get(calculation_name) if (
+            raw is not None and calculation_name and isinstance(raw.get("value"), list)
+            and index < len(raw["value"]) and isinstance(raw["value"][index], dict)
+        ) else None
         claim.pop("derivation")
     elif path == "items" and raw is not None and isinstance(raw["value"], list):
         claim["item_calculations"] = [
-            {plan_name: item[plan_name] for plan_name in ("quantity_calculation", "unit_price_calculation")}
+            {name: item.get(name) for name in ("quantity_calculation", "unit_price_calculation")}
             for item in raw["value"]
         ]
     return claim
 
 
-def _question_rules(path: str, check: str, invoice: bool, status: str, format_check: dict | None) -> list[str]:
-    """instructions.rules: правила поля, позиций, итога счёта, названий в кавычках и формата реквизита."""
+def _question_rules(path: str, check: str, invoice: bool, architecture: VerifierArchitecture) -> list[str]:
     name = field_root(path)
-    item_rules = _ITEMS_RULES if name == "items" else ""
-    semantic_rule = ""
-    if invoice:
-        semantic_rule = {"amount_rub": INVOICE_AMOUNT_RULE,
-                         "subject": INVOICE_SUBJECT_RULE, "items": ITEM_UNIT_RULE}.get(name, "")
     if path.startswith("items["):
-        attribute = path.rsplit(".", 1)[-1]
-        item_rules = _ATTRIBUTE_RULES[attribute]
-        if attribute == "description" and check == "noncanonical":
-            item_rules = ITEM_DESCRIPTION_RULE  # правило формы, а не «форма не важна»
-        semantic_rule = ""
+        return list(VERIFICATION_ITEM_ATTRIBUTE_RULES[path.rsplit(".", 1)[1]])
+    original = architecture == "c-split-original"
+    rules = list(VERIFICATION_FIELD_RULES.get(name, ()))
+    if original and name == "recipient_name":
+        rules = [LEGACY_RECIPIENT_NAME_RULE]
+    if invoice:
+        rules.extend(VERIFICATION_INVOICE_RULES.get(name, ()))
+        if original and name == "subject":
+            rules[0] = LEGACY_INVOICE_SUBJECT_RULE
+        if name.startswith("recipient_"):
+            rules.append("For this invoice the recipient is the buyer/customer being billed, not the seller.")
+    elif not original and name == "amount_rub":
+        rules.append(TRANSFER_AMOUNT_RULE)
+    if check == "status_wrong":
+        rules.append(VERIFICATION_STATUS_RULE if invoice or original else VERIFICATION_TRANSFER_STATUS_RULE)
+    return rules
 
-    checks_quoted_name = name == "subject" or (
-        name == "items" and (path == "items" or path.endswith("].description"))
+
+def build_verification_questions(
+    fields: PreparedFields, *, proposal: ExtractionProposal | None = None,
+    document_type: SupportedDocumentType | None = None,
+    messages: list[DocumentMessage] | None = None,
+    architecture: VerifierArchitecture = VERIFIER_VARIANT,
+) -> VerificationQuestions:
+    """Filter impossible literal fills using Python facts; keep semantic status coverage."""
+    document_type = document_type or next(
+        kind for kind, model in FIELDS_BY_TYPE.items() if isinstance(fields, model)
     )
-    return [part for part in (
-        _FIELD_RULES.get(name), VAT_MODE_RULE if name == "vat_rate_percent" else "",
-        DESTINATION_BANK_RULE if name == "destination_bank" else "",
-        item_rules, semantic_rule, QUOTED_PRODUCT_NAME_RULE if checks_quoted_name else "",
-        _STATUS_RULE if format_check is not None and status != "fillable" and check != "status_wrong" else "",
-    ) if part]
+    if architecture not in FIRST_VERDICT_ARCHITECTURES:
+        raise ValueError(f"Unknown verifier architecture: {architecture}")
+    invoice = document_type == "invoice_draft"
+    meanings = get_template(document_type)["fields"]
+    prepared = fields.model_dump(mode="json")
+    hints = unaccounted_user_numbers(proposal, fields, messages) if (
+        proposal is not None and messages is not None
+    ) else []
+    raw_fields = {
+        name: proposal.fields[name].model_dump(mode="json") for name in prepared
+    } if proposal is not None else {}
+
+    literal_facts = {
+        name: facts for name in prepared
+        if messages is not None and (facts := literal_requisite_facts(
+            name, messages, proposal.fields.get(name) if proposal is not None else None
+        )) is not None
+    }
+    candidates = {
+        name: requisite_source_candidates(name, messages)
+        for name, field in prepared.items()
+        if messages is not None and field["status"] != "fillable" and name not in literal_facts
+    }
+    checks = _build_verification_checks(prepared, proposal, invoice=invoice)
+    line_facts = None
+    if architecture == "c-split-calc":
+        line_facts = _line_total_facts(prepared) if invoice else None
+        for key in tuple(checks):
+            path, check = parse_check_key(key)
+            if check != "value_wrong" or (path != "amount_rub" and not path.endswith((".quantity", ".unit_price_rub"))):
+                continue
+            name = field_root(path)
+            claim = _claim(path, check, meanings[name], prepared[name], raw_fields.get(name), None, None)
+            applicable = []
+            if claim["calculation"] is not None:
+                applicable.extend(("operands_correct", "operation_correct"))
+                if path == "amount_rub" and len(claim["calculation"]["operands"]) > 1:
+                    applicable.extend(("scope_correct", "calculation_complete"))
+            if path == "amount_rub" and line_facts is not None:
+                applicable.append("total_consistent")
+            for kind in applicable:
+                checks[f"{path}::{kind}"] = _CALC_CHECKS[kind].at(path)
+
+    questions = {}
+    for key, spec in checks.items():
+        path, check = parse_check_key(key)
+        name = field_root(path)
+        current = prepared[name]
+        raw = raw_fields.get(name)
+        facts = literal_facts.get(name)
+        if architecture == "c-split-refined":
+            spec = _refined_check(path, check)
+        elif (architecture == "c-split-value-refined" and check == "value_wrong"
+              and path != "items" and not path.startswith("items[")):
+            spec = _REFINED_VALUE_WRONG.at(path)
+        elif architecture == "c-split-status-refined" and check == "status_wrong":
+            spec = _REFINED_STATUS_CHECK.at(path)
+        # Literal-specific templates deliberately override refined general text.
+        if facts is not None:
+            possible = facts["fillable_format_possible"]
+            if check == "missing_supported" and not possible:
+                # No legal literal fill exists; omission of such a value cannot
+                # be a semantic error. Never remove the root status question.
+                continue
+            if check == "status_wrong":
+                spec = (_LITERAL_STATUS_NO_VALID if not possible and current["status"] != "fillable"
+                        else _LITERAL_STATUS_WITH_VALID).at(path)
+            elif check == "value_wrong":
+                spec = _LITERAL_VALUE.at(path)
+            elif check == "missing_supported":
+                spec = _LITERAL_MISSING.at(path)
+        if architecture == "c-split-negative":
+            spec = _negative_check(spec, path)
+        format_check = requisite_format_context(name, raw["value"] if raw is not None else None)
+        claim = _claim(path, check, meanings[name], current, raw, format_check,
+                       None if facts is not None else candidates.get(name))
+        if facts is not None:
+            claim["python_requisite_facts"] = facts
+        if claim.get("calculation") is not None:
+            claim["calculation_scope"] = "Python evaluated the formula; judge semantic operand roles, operation and scope only."
+        if hints and _gets_number_hints(path, check):
+            claim["unaccounted_user_numbers"] = hints
+        if path == "amount_rub" and line_facts is not None and check in (
+            "scope_correct", "calculation_complete", "total_consistent",
+        ):
+            claim["python_line_facts"] = line_facts
+        rules = _question_rules(path, check, invoice, architecture)
+        if architecture == "c-split-numeric-focus" and invoice and (
+            path == "amount_rub" or path.endswith((".unit_price_rub", ".quantity"))
+        ):
+            rules.append(NUMERIC_FOCUS_RULE)
+        if facts is not None and check == "status_wrong":
+            rules = [rule for rule in rules if rule != VERIFICATION_STATUS_RULE]
+        questions[key] = NoulQuestion(
+            instructions={"question": spec.question, "field": claim, "rules": rules},
+            criteria=spec.criteria,
+        )
+    return VerificationQuestions(questions)
 
 
 async def verify_fields(
@@ -701,17 +686,25 @@ async def verify_fields(
     fields: PreparedFields,
     client: DecisionModelClient,
     wrong_threshold: float = 0.8,
+    *, architecture: VerifierArchitecture = VERIFIER_VARIANT,
 ) -> list[Remark]:
     """Задаёт Jev вопросы по полям и возвращает проверки с оценкой не ниже порога."""
     if not 0 < wrong_threshold < 1:
         raise ValueError("Порог проверки должен находиться между 0 и 1")
 
-    questions = build_verification_questions(fields, proposal=proposal, document_type=document_type, messages=messages)
+    questions = build_verification_questions(
+        fields, proposal=proposal, document_type=document_type, messages=messages, architecture=architecture,
+    )
+    rules = (_RULES if document_type == "invoice_draft" or architecture == "c-split-original"
+             else VERIFICATION_TRANSFER_RULE)
+    semantics = verifier_noul_semantics(architecture)
+    if semantics == "error":
+        rules = negative_state_rules(rules)
     response = await client.ainvoke(
         state=VerificationState(
             messages=messages,
             document_type=document_type,
-            rules=_RULES if document_type == "invoice_draft" else _COMMON_RULES,
+            rules=rules,
         ),
         questions=questions,
         response_model=VerificationResponse,
@@ -721,12 +714,19 @@ async def verify_fields(
     if set(response.answers) != set(questions.root):
         raise VerificationError(f"{verifier} вернул неполный или неожиданный набор проверок")
 
+    # Interpret raw P(criteria.true) exactly once, with explicit architecture polarity.
+    error_scores = {key: error_probability(float(answer.noul), semantics)
+                    for key, answer in response.answers.items()}
     logger.debug("%s: оценки ошибок, порог=%.2f:%s", verifier, wrong_threshold,
+                 "".join(f"\n  {key}: {score:.3f}" for key, score in error_scores.items()))
+    logger.debug("%s: исходные оценки (noul, %s):%s", verifier, semantics,
                  "".join(f"\n  {key}: {answer.noul:.3f}" for key, answer in response.answers.items()))
 
     return [
-        Remark(*parse_check_key(key), score=answer.noul, verifier=verifier,
-               question=questions.root[key].instructions["question"])
-        for key, answer in response.answers.items()
-        if answer.noul >= wrong_threshold
+        Remark(*parse_check_key(key), score=score, verifier=verifier,
+               question=("Positive answer to the error check: " if semantics == "error"
+                         else "Negative answer to the correctness check: ")
+                        + questions.root[key].instructions["question"])
+        for key, score in error_scores.items()
+        if score >= wrong_threshold
     ]

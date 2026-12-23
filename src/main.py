@@ -16,7 +16,9 @@ from src.schemas.document_schemas import DocumentResult
 from src.extraction import validate_messages
 from src.llm import AsyncLLMExtractor, LLMUsage
 from src.metrics import AcceptanceMetrics, FieldMetrics, MetricsReport, calculate_metrics
-from src.pipeline import PipelineError, PipelineRateLimitError, classify_document, process_document
+from src.pipeline import (
+    PipelineError, PipelineRateLimitError, classify_document, classify_document_with_llm, process_document,
+)
 from src.schemas.schemas import DocumentType, SplitFilter, DataSplit, Probability
 from src.settings import DecisionModelSettings, LLMSettings, PipelineSettings
 from src.run_artifacts import RunArtifacts, input_fingerprint, public_settings
@@ -24,8 +26,8 @@ from src.run_artifacts import RunArtifacts, input_fingerprint, public_settings
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 LABEL_ADAPTER = TypeAdapter(DocumentResult)
 
-DEFAULT_INPUT_PATH = PROJECT_ROOT / "data" / "cases_challenge.jsonl"
-DEFAULT_LABELS_PATH = PROJECT_ROOT / "data" / "labels_challenge.jsonl"
+DEFAULT_INPUT_PATH = PROJECT_ROOT / "data/challenge/cases_challenge.jsonl"
+DEFAULT_LABELS_PATH = PROJECT_ROOT / "data/challenge/labels_challenge.jsonl"
 DEFAULT_OUTPUT_PATH = PROJECT_ROOT / "outputs" / "document_types.jsonl"
 DEFAULT_FULL_OUTPUT_PATH = PROJECT_ROOT / "outputs" / "predictions.jsonl"
 DEFAULT_LLM_ONLY_OUTPUT_PATH = PROJECT_ROOT / "outputs" / "predictions.llm-only.jsonl"
@@ -209,6 +211,10 @@ def print_acceptance_metrics(metrics: AcceptanceMetrics, total_cases: int) -> No
           f"ошибочных: {metrics.needs_review_incorrect}")
     if metrics.unknown_validation_cases:
         print(f"Результаты без статуса проверки: {metrics.unknown_validation_cases}")
+    if metrics.correct_outcomes is not None:
+        print(f"Правильные исходы: {metrics.correct_outcomes}/{total_cases}. "
+              f"Ожидаемая ручная проверка: {metrics.correct_review_cases}/{metrics.expected_review_cases}. "
+              f"Лишние направления на проверку: {metrics.unexpected_review_cases}.")
 
 
 def _print_field_metrics(name: str, metrics: FieldMetrics) -> None:
@@ -235,7 +241,7 @@ def print_llm_usage(usage: LLMUsage) -> None:
     """Печатает только расход и время, без диалогов и реквизитов."""
     print(
         f"LLM: запросов={usage.requests}, сетевых повторов={usage.retries}, "
-        f"время извлечения={usage.elapsed_seconds:.2f} с"
+        f"время запросов={usage.elapsed_seconds:.2f} с"
     )
     if not usage.requests:
         return
@@ -317,15 +323,20 @@ async def main(
     fail_fast: bool = False,
     verifier: Literal["jev", "decision"] = "decision",
     case_ids: list[str] | None = None,
+    classifier: Literal["jev", "llm"] | None = None,
 ) -> Path:
     if mode not in ("classification", "full", "llm-only"):
         raise ValueError("Неизвестный режим обработки")
     if verifier not in ("jev", "decision"):
         raise ValueError("Неизвестная модель проверки")
+    if classifier is not None and (mode != "classification" or classifier not in ("jev", "llm")):
+        raise ValueError("--classifier jev или llm применяется только в режиме classification")
     if limit is not None and limit < 1:
         raise ValueError("--limit должен быть положительным")
 
     document_mode = mode in ("full", "llm-only")
+    llm_classification = mode == "classification" and classifier == "llm"
+    use_llm = document_mode or llm_classification
     output_path = output_path or {
         "classification": DEFAULT_OUTPUT_PATH, "full": DEFAULT_FULL_OUTPUT_PATH,
         "llm-only": DEFAULT_LLM_ONLY_OUTPUT_PATH,
@@ -338,13 +349,17 @@ async def main(
 
     run_started = perf_counter()
     stopped_error: PipelineError | None = None
-    client, decision_settings, verifier_name = (None, None, "Jev") if mode == "llm-only" else _decision_client(verifier)
+    if mode == "llm-only" or llm_classification:
+        client, decision_settings, verifier_name = None, None, "Jev"
+    else:
+        client, decision_settings, verifier_name = _decision_client(verifier)
 
-    pipeline_settings = PipelineSettings() if document_mode else None
-    llm_settings = LLMSettings() if document_mode else None
+    pipeline_settings = PipelineSettings() if use_llm else None
+    llm_settings = LLMSettings() if use_llm else None
     wrong_threshold = pipeline_settings.wrong_threshold if document_mode else None
     run = RunArtifacts(output_path, {
-        "mode": mode, "verifier": verifier if mode != "llm-only" else None,
+        "mode": mode, "verifier": verifier if client is not None else None,
+        **({"classifier": classifier or "jev"} if not document_mode else {}),
         "input": input_fingerprint(input_path), "labels": input_fingerprint(labels_path),
         "split": split, "limit": limit, "case_ids": [case.case_id for case in cases],
         "debug": debug, "fail_fast": fail_fast, "requested_output": str(output_path.resolve()),
@@ -395,7 +410,13 @@ async def main(
                         case.case_id, case.messages, client, extractor,
                         max_attempts=pipeline_settings.max_attempts,
                         wrong_threshold=wrong_threshold, use_verifier=mode == "full",
+                        reference_date=pipeline_settings.reference_date,
                     )
+                elif llm_classification:
+                    decision = await classify_document_with_llm(
+                        case.case_id, case.messages, extractor, max_attempts=pipeline_settings.max_attempts,
+                    )
+                    result = DocumentTypeResult(case_id=case.case_id, **decision.model_dump())
                 else:
                     result = (await classify_cases([case], client))[0]
             except PipelineError as error:
@@ -420,8 +441,10 @@ async def main(
 
     if document_mode:
         _print_mode(mode, verifier_name, debug)
+    else:
+        print(f"Классификация типа: {llm_settings.model if llm_classification else verifier_name}.", flush=True)
     try:
-        if document_mode:
+        if use_llm:
             async with AsyncLLMExtractor(llm_settings) as extractor:
                 await process_cases()
         else:
@@ -436,9 +459,8 @@ async def main(
                 error.add_note("Не удалось сохранить отметку о прерывании запуска")
         raise
     finally:
-        if document_mode:
-            _print_run_costs(extractor, client, decision_settings, verifier_name)
-            print(f"Полное время прогона ({mode}): {perf_counter() - run_started:.2f} с", flush=True)
+        _print_run_costs(extractor, client, decision_settings, verifier_name)
+        print(f"Полное время прогона ({mode}): {perf_counter() - run_started:.2f} с", flush=True)
 
     report = checkpoint("stopped" if stopped_error is not None else "completed",
                         type(stopped_error).__name__ if stopped_error is not None else None)
@@ -550,6 +572,9 @@ def build_parser() -> ArgumentParser:
                              "или predictions.llm-only.jsonl (llm-only); фактический путь печатается в консоли.")
     parser.add_argument("--labels", type=Path, default=DEFAULT_LABELS_PATH)
     parser.add_argument("--mode", choices=("classification", "full", "llm-only"), default="full")
+    parser.add_argument("--classifier", choices=("jev", "llm"),
+                        help="Для --mode classification выбрать только определение типа через DECISION_* "
+                             "(jev, по умолчанию) или LLM_* (llm).")
     parser.add_argument("--verifier", choices=("jev", "decision"), default="decision",
                         help="Модель решений через DECISION_*; jev — прежнее имя той же настройки, "
                              "decision печатает имя модели из DECISION_MODEL.")
@@ -592,6 +617,7 @@ if __name__ == "__main__":
                 fail_fast=arguments.fail_fast,
                 verifier=arguments.verifier,
                 case_ids=arguments.case_ids,
+                classifier=arguments.classifier,
             )
         )
     except ValidationError as error:

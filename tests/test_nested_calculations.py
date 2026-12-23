@@ -221,10 +221,9 @@ def test_nested_llm_response_reaches_verifier_and_final_jsonl(tmp_path):
 
     class FakeJev:
         async def ainvoke(self, state, questions, response_model):
-            if hasattr(questions, "document_type"):
+            if hasattr(questions, "request_type"):
                 return SimpleNamespace(answers=SimpleNamespace(
-                    document_type=SimpleNamespace(choice="invoice_draft", confidence=0.9),
-                    none_reason=SimpleNamespace(choice="no_request"),
+                    request_type=SimpleNamespace(choice="invoice_draft", confidence=0.9),
                 ))
             checked.append(questions)
             return response_model.model_validate({"answers": {

@@ -7,7 +7,7 @@ from pathlib import Path
 import httpx2
 import pytest
 
-import scripts.run_experiment as experiment
+import scripts.experiments.run_experiment as experiment
 from src.settings import DecisionModelSettings, LLMSettings, PipelineSettings
 from tests.test_paired_audit import case, label, proposal
 
@@ -60,12 +60,11 @@ def http_models(monkeypatch, request):
         calls["verifier"].append(body)
         if behavior.get("verifier_status") and len(calls["verifier"]) <= behavior.get("fail_count", 1):
             return httpx2.Response(behavior["verifier_status"], json={"error": "PRIVATE_SERVER_BODY"})
-        if "document_type" in body["questions"]:
+        if "request_type" in body["questions"]:
             answers = {
-                "document_type": {"type": "choice", "choice": "transfer_draft", "confidence": 1,
-                                  "probabilities": {"invoice_draft": 0, "transfer_draft": 1, "none": 0}},
-                "none_reason": {"type": "choice", "choice": "no_request", "confidence": 1,
-                                "probabilities": {"no_request": 1, "other_document": 0, "cancelled": 0}},
+                "request_type": {"type": "choice", "choice": "transfer_draft", "confidence": 1,
+                                 "probabilities": {"invoice_draft": 0, "transfer_draft": 1,
+                                                   "no_request": 0, "other_document": 0, "cancelled": 0}},
             }
         else:
             answers = {key: {"type": "noul", "noul": .99 if key == "amount_rub::superseded"
@@ -109,13 +108,14 @@ def test_two_rounds_compare_whole_modes_and_paired_seed_separately(prepared, htt
     assert report["paired_audit"]["field_changes"]["corrected"] == 2
     assert report["paired_audit"]["error_detection"]["tp"] == 2
     assert report["paired_audit"]["field_outcomes"]["corrected"] == 2
-    assert len(http_models["llm"]) == 14  # На раунд: 2 llm-only + 2 full + 3 paired.
+    # На раунд: 2 llm-only + 2 full + 1 paired (только ремонт: исходный ответ аудита — из llm-only).
+    assert len(http_models["llm"]) == 10
     assert len(http_models["verifier"]) == 10  # На раунд: 3 full + 2 paired.
-    assert report["calls"] == {"llm": 14, "verifier": 10}
-    assert report["costs"]["actual_total_usd"] == pytest.approx(.005565)
+    assert report["calls"] == {"llm": 10, "verifier": 10}
+    assert report["costs"]["actual_total_usd"] == pytest.approx(.004215)
     assert report["costs"]["llm-only_usd"] == pytest.approx(.00135)
     assert report["costs"]["full_usd"] == pytest.approx(.001854)
-    assert report["costs"]["paired_audit_usd"] == pytest.approx(.002361)
+    assert report["costs"]["paired_audit_usd"] == pytest.approx(.001011)
     config = json.loads((prepared.output_dir / "config.json").read_text())
     assert config["settings"]["llm"]["model"] == "fixture-llm"
     assert config["settings"]["pipeline"]["wrong_threshold"] == .8
@@ -123,6 +123,63 @@ def test_two_rounds_compare_whole_modes_and_paired_seed_separately(prepared, htt
     for path in prepared.output_dir.rglob("*.json"):
         text = path.read_text()
         assert "PRIVATE_LLM_KEY" not in text and "PRIVATE_DECISION_KEY" not in text
+
+
+def test_llm_only_and_full_overlap_and_the_audit_starts_after_llm_only(prepared, http_models, monkeypatch):
+    prepared.live = True
+    running, peak, events = set(), [], []
+
+    def tracked(original):
+        async def run(plan, phase, *args, **kwargs):
+            running.add(phase["mode"])
+            events.append(("start", phase["mode"]))
+            await asyncio.sleep(0.01)  # Фазы должны пересечься во времени, а не идти по очереди.
+            peak.append(len(running))
+            try:
+                return await original(plan, phase, *args, **kwargs)
+            finally:
+                running.discard(phase["mode"])
+                events.append(("end", phase["mode"]))
+        return run
+
+    monkeypatch.setattr(experiment, "run_mode", tracked(experiment.run_mode))
+    monkeypatch.setattr(experiment, "run_paired", tracked(experiment.run_paired))
+    report = json.loads(asyncio.run(experiment.run_experiment(prepared)).read_text())
+    assert report["status"] == "completed"
+    assert max(peak) == 2  # llm-only и full идут вместе
+    assert events.index(("start", "paired")) > events.index(("end", "llm-only"))
+    # Аудит не классифицирует и не извлекает заново: только ремонт после замечания Jev.
+    assert report["calls"] == {"llm": 5, "verifier": 5}
+
+
+def classification_requests(calls):
+    return [body for body in calls["llm"] if "document_type" not in json.loads(body["messages"][-1]["content"])]
+
+
+def test_paired_audit_reuses_the_llm_only_answer(prepared, http_models):
+    prepared.live = True
+    report = json.loads(asyncio.run(experiment.run_experiment(prepared)).read_text())
+    assert len(classification_requests(http_models)) == 1  # только llm-only; аудит взял её решение
+    paired = json.loads((prepared.output_dir / "round-001/paired/report.json").read_text())
+    assert paired["baseline_source"] == {"llm-only": 1, "own_extraction": 0}
+    assert report["paired_audit"]["field_changes"]["corrected"] == 1
+    assert report["paired_audit"]["error_detection"]["tp"] == 1
+
+
+def test_paired_audit_extracts_itself_when_llm_only_left_no_answer(prepared, http_models, monkeypatch):
+    prepared.live = True
+    process = experiment.process_document
+
+    async def failing_llm_only(*args, **kwargs):
+        if not kwargs["use_verifier"]:
+            raise experiment.PipelineError("fixture: llm-only failed before any answer")
+        return await process(*args, **kwargs)
+
+    monkeypatch.setattr(experiment, "process_document", failing_llm_only)
+    asyncio.run(experiment.run_experiment(prepared))
+    assert len(classification_requests(http_models)) == 1  # классифицировал сам аудит
+    paired = json.loads((prepared.output_dir / "round-001/paired/report.json").read_text())
+    assert paired["baseline_source"] == {"llm-only": 0, "own_extraction": 1}
 
 
 def test_budget_is_shared_across_modes_and_stops_before_extra_http(prepared, http_models):
@@ -133,7 +190,8 @@ def test_budget_is_shared_across_modes_and_stops_before_extra_http(prepared, htt
     assert len(http_models["llm"]) == 2
     assert report["mode_comparison"]["full"]["total_cases"] == 1
     assert report["mode_comparison"]["full"]["predicted_cases"] == 0
-    assert report["paired_audit"]["not_attempted"] == ["r001/C1"]
+    # Фазы идут одновременно: каждая упирается в общий бюджет сама.
+    assert all(phase["status"] == "stopped" for phase in report["phases"] if phase["mode"] != "llm-only")
 
 
 def test_existing_directory_and_invalid_selection_fail_before_http(prepared, http_models):
@@ -146,7 +204,7 @@ def test_existing_directory_and_invalid_selection_fail_before_http(prepared, htt
     assert sentinel.read_text() == "keep" and not http_models["llm"]
 
 
-def test_source_change_stops_the_next_phase_and_preserves_partial_results(prepared, http_models, monkeypatch):
+def test_source_change_stops_the_running_phases_and_preserves_partial_results(prepared, http_models, monkeypatch):
     prepared.live = True
     original = experiment.run_mode
 
@@ -160,8 +218,8 @@ def test_source_change_stops_the_next_phase_and_preserves_partial_results(prepar
     report = json.loads((prepared.output_dir / "report.json").read_text())
     assert report["status"] == "interrupted"
     assert report["stop_reason"] == "ExperimentChangedError"
-    assert report["phases"][0]["status"] == "completed"
-    assert report["phases"][1]["status"] == "not_started"
+    # llm-only закончился первым и изменил вход; одновременно идущие фазы остановлены.
+    assert [phase["status"] for phase in report["phases"]] == ["completed", "interrupted", "interrupted"]
     assert report["changed_files"] == failure.value.changed_files
     assert report["changed_files"] == [str(prepared.input.resolve())]
     assert failure.value.report_path == prepared.output_dir / "report.json"
@@ -173,16 +231,18 @@ def test_active_mode_has_a_running_checkpoint_and_a_visible_artifact_path(prepar
     observations = []
 
     async def inspect(*args, **kwargs):
+        mode = "full" if kwargs["use_verifier"] else "llm-only"
         report = json.loads((prepared.output_dir / "report.json").read_text())
-        phase, = [phase for phase in report["phases"] if phase["status"] == "running"]
+        phase, = [phase for phase in report["phases"] if phase["mode"] == mode]
+        assert phase["status"] == "running"
         manifest = json.loads((Path(phase["run_directory"]) / "run.json").read_text())
         assert manifest["status"] == "running"
-        observations.append(phase["mode"])
+        observations.append(mode)
         return await process(*args, **kwargs)
 
     monkeypatch.setattr(experiment, "process_document", inspect)
     asyncio.run(experiment.run_experiment(prepared))
-    assert observations == ["llm-only", "full"]
+    assert sorted(observations) == ["full", "llm-only"]
 
 
 def test_unknown_case_is_rejected_before_artifacts_or_http(prepared, http_models):
@@ -198,20 +258,22 @@ def test_transport_retry_is_counted_and_server_error_responses_keep_the_cost_exa
     prepared.live, prepared.api_retries = True, 1
     report = json.loads(asyncio.run(experiment.run_experiment(prepared)).read_text())
     assert report["status"] == "completed"
-    assert report["calls"] == {"llm": 7, "verifier": 6}
+    assert report["calls"] == {"llm": 5, "verifier": 6}
     assert report["mode_comparison"]["full"]["exact_document_correct"] == 1
     # HTTP 500 — ответ сервера с отказом, а не потерянный запрос: цена остаётся точной.
     assert report["costs"]["actual_total_usd"] > 0
     assert report["costs"]["is_lower_bound"] is False
 
 
-@pytest.mark.parametrize("http_models", [{"verifier_status": 401}], indirect=True)
-def test_auth_error_stops_other_phases_without_recording_server_body(prepared, http_models):
-    prepared.live = True
+@pytest.mark.parametrize("http_models", [{"verifier_status": 401, "fail_count": 99}], indirect=True)
+def test_auth_error_stops_the_experiment_without_recording_server_body(prepared, http_models):
+    prepared.live, prepared.rounds = True, 2
     report = json.loads(asyncio.run(experiment.run_experiment(prepared)).read_text())
     assert report["status"] == "stopped" and report["stop_reason"] == "service_error"
-    assert len(http_models["llm"]) == 2 and len(http_models["verifier"]) == 1
-    assert report["phases"][2]["status"] == "not_started"
+    # Каждая фаза с Jev останавливается на первом отказе без повторов; второй раунд не начинается.
+    assert len(http_models["verifier"]) == 2
+    assert [phase["status"] for phase in report["phases"][1:3]] == ["stopped", "stopped"]
+    assert all(phase["status"] == "not_started" for phase in report["phases"][3:])
     for path in prepared.output_dir.rglob("*.json*"):
         assert "PRIVATE_SERVER_BODY" not in path.read_text()
 

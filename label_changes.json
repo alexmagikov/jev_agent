@@ -1,0 +1,310 @@
+[
+  {
+    "case_id": "V030",
+    "field": "source_account_kind",
+    "before": {
+      "status": "fillable",
+      "value": "накопительный счёт",
+      "evidence": [
+        "m7"
+      ],
+      "derivation": null
+    },
+    "after": {
+      "status": "fillable",
+      "value": "накопительный",
+      "evidence": [
+        "m7"
+      ],
+      "derivation": null
+    }
+  },
+  {
+    "case_id": "V032",
+    "field": "source_account_kind",
+    "before": {
+      "status": "fillable",
+      "value": "накопительный счёт",
+      "evidence": [
+        "m1"
+      ],
+      "derivation": null
+    },
+    "after": {
+      "status": "fillable",
+      "value": "накопительный",
+      "evidence": [
+        "m1"
+      ],
+      "derivation": null
+    }
+  },
+  {
+    "case_id": "V033",
+    "field": "source_account_kind",
+    "before": {
+      "status": "fillable",
+      "value": "накопительный счёт",
+      "evidence": [
+        "m5"
+      ],
+      "derivation": null
+    },
+    "after": {
+      "status": "fillable",
+      "value": "накопительный",
+      "evidence": [
+        "m5"
+      ],
+      "derivation": null
+    }
+  },
+  {
+    "case_id": "V056",
+    "field": "source_account_kind",
+    "before": {
+      "status": "fillable",
+      "value": "текущий счёт",
+      "evidence": [
+        "m7"
+      ],
+      "derivation": null
+    },
+    "after": {
+      "status": "fillable",
+      "value": "текущий",
+      "evidence": [
+        "m7"
+      ],
+      "derivation": null
+    }
+  },
+  {
+    "case_id": "V025",
+    "field": "items",
+    "before": {
+      "status": "fillable",
+      "value": [
+        {
+          "description": "стеллаж металлический",
+          "quantity": 8,
+          "unit": "шт.",
+          "unit_price_rub": 4300
+        },
+        {
+          "description": "сборка",
+          "quantity": null,
+          "unit": null,
+          "unit_price_rub": null
+        }
+      ],
+      "evidence": [
+        "m1",
+        "m3"
+      ],
+      "derivation": null
+    },
+    "after": {
+      "status": "fillable",
+      "value": [
+        {
+          "description": "стеллаж металлический",
+          "quantity": 8,
+          "unit": "штук",
+          "unit_price_rub": 4300
+        },
+        {
+          "description": "сборка",
+          "quantity": null,
+          "unit": null,
+          "unit_price_rub": null
+        }
+      ],
+      "evidence": [
+        "m1",
+        "m3"
+      ],
+      "derivation": null
+    }
+  },
+  {
+    "case_id": "V058",
+    "field": "recipient_name",
+    "before": {
+      "status": "fillable",
+      "value": "ООО Мостовая мастерская",
+      "evidence": [
+        "m3"
+      ],
+      "derivation": null
+    },
+    "after": {
+      "status": "fillable",
+      "value": "ООО «Мостовая мастерская»",
+      "evidence": [
+        "m3"
+      ],
+      "derivation": null
+    }
+  },
+  {
+    "case_id": "V058",
+    "field": "items",
+    "before": {
+      "status": "fillable",
+      "value": [
+        {
+          "description": "Стойка напольная стальная усиленная с регулируемой опорой и защитными накладками",
+          "quantity": 3,
+          "unit": "шт.",
+          "unit_price_rub": null
+        }
+      ],
+      "evidence": [
+        "m5"
+      ],
+      "derivation": null
+    },
+    "after": {
+      "status": "fillable",
+      "value": [
+        {
+          "description": "Стойка напольная стальная усиленная с регулируемой опорой и защитными накладками",
+          "quantity": 3,
+          "unit": "шт.",
+          "unit_price_rub": 10400.0
+        }
+      ],
+      "evidence": [
+        "m5",
+        "m9"
+      ],
+      "derivation": "items[0].unit_price_rub = total / quantity; total=31200, quantity=3; result=10400"
+    }
+  },
+  {
+    "case_id": "V074",
+    "field": "items",
+    "before": {
+      "status": "fillable",
+      "value": [
+        {
+          "description": "приводные ремни",
+          "quantity": 1,
+          "unit": "комплект",
+          "unit_price_rub": null
+        }
+      ],
+      "evidence": [
+        "m2"
+      ],
+      "derivation": null
+    },
+    "after": {
+      "status": "fillable",
+      "value": [
+        {
+          "description": "приводные ремни",
+          "quantity": 1,
+          "unit": "комплект",
+          "unit_price_rub": 25200.0
+        }
+      ],
+      "evidence": [
+        "m2",
+        "m3"
+      ],
+      "derivation": "items[0].unit_price_rub = total / quantity; total=25200, quantity=1; result=25200"
+    }
+  },
+  {
+    "case_id": "V154",
+    "field": "items",
+    "before": {
+      "status": "fillable",
+      "value": [
+        {
+          "description": "настенная полка",
+          "quantity": 2.0,
+          "unit": "штуки",
+          "unit_price_rub": null
+        }
+      ],
+      "evidence": [
+        "m1",
+        "m3"
+      ],
+      "derivation": null
+    },
+    "after": {
+      "status": "fillable",
+      "value": [
+        {
+          "description": "настенная полка",
+          "quantity": 2.0,
+          "unit": "штуки",
+          "unit_price_rub": 3800.0
+        }
+      ],
+      "evidence": [
+        "m1",
+        "m3"
+      ],
+      "derivation": "items[0].unit_price_rub = total / quantity; total=7600, quantity=2; result=3800"
+    }
+  },
+  {
+    "case_id": "V153",
+    "field": "basis_date",
+    "before": {
+      "status": "fillable",
+      "value": "2025-12-18",
+      "evidence": [
+        "m1"
+      ],
+      "derivation": null
+    },
+    "after": {
+      "status": "invalid",
+      "value": null,
+      "evidence": [
+        "m1"
+      ],
+      "derivation": null
+    }
+  },
+  {
+    "case_id": "V153",
+    "field": "validation",
+    "before": {
+      "status": "needs_review",
+      "python_status": "needs_review",
+      "issues": [
+        {
+          "path": "basis_date",
+          "stage": "python",
+          "code": "basis_date_year_assumed",
+          "message": "Год даты основания подставлен по дате обработки."
+        },
+        {
+          "path": "recipient_email",
+          "stage": "python",
+          "code": "spoken_email",
+          "message": "Адрес электронной почты продиктован словами."
+        }
+      ]
+    },
+    "after": {
+      "status": "needs_review",
+      "python_status": "needs_review",
+      "issues": [
+        {
+          "path": "recipient_email",
+          "stage": "python",
+          "code": "spoken_email",
+          "message": "Адрес электронной почты продиктован словами."
+        }
+      ]
+    }
+  }
+]

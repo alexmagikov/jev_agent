@@ -1,0 +1,25 @@
+{
+  "ids": [
+    "V003",
+    "V025",
+    "V030",
+    "V058",
+    "V074",
+    "V081",
+    "V086",
+    "V090",
+    "V096",
+    "V100",
+    "V117",
+    "V127",
+    "V141",
+    "V154",
+    "V156",
+    "V157",
+    "V188"
+  ],
+  "source": "experiments/v32-network/final-profile-reasoning-04/full-low-schema/config.json",
+  "source_sha256": "a01bd08324f09e4cefb584de8d01a0bed81974c0e7ff9a80f34209bfaa849e6d",
+  "dialogues_sha256": "543aa69654da08ae145d349bed716394c1acb409e3fb894af07a8cbe9095b837",
+  "selection": "Same 17 previously used dev dialogues; no new selection by Qwen answers."
+}

@@ -7,8 +7,10 @@ from copy import deepcopy
 import pytest
 from typesafe_sdk import TypeSafeAPITimeoutError
 
-from scripts.audit_jev import APICallBudget, audit_cases, build_report
-from src.extraction import ExtractionError
+from scripts.shared.audit_jev import APICallBudget, audit_cases, build_report, validate_resume_records
+from src.extraction import ExtractionError, ExtractionProposal
+from src.main import InputCase
+from src.schemas.document_schemas import TransferFields
 from tests.test_paired_audit import case, proposal, label, Extractor, Jev
 
 
@@ -16,7 +18,7 @@ from tests.test_paired_audit import case, proposal, label, Extractor, Jev
 def no_retry_wait(monkeypatch):
     async def sleep(delay):
         assert 0 <= delay <= 60
-    monkeypatch.setattr("scripts.audit_jev.asyncio.sleep", sleep)
+    monkeypatch.setattr("scripts.shared.audit_jev.asyncio.sleep", sleep)
 
 
 def test_temporary_verifier_retry_uses_same_question_and_counts_each_request():
@@ -112,6 +114,24 @@ def test_resume_keeps_completed_pair_and_rechecks_last_candidate_without_llm():
     assert interrupted["after"] is None  # Source trace data is not mutated.
 
 
+def test_resume_accepts_a_saved_pair_whose_spelled_amount_was_marked_for_review():
+    # K045 coverage test: исходный ответ пайплайна несёт пометку needs_review (решение Р2),
+    # а проверка трассы при продолжении пересчитывала поля без неё и отказывалась продолжать.
+    spelled = InputCase.model_validate({"case_id": "C1", "split": "test", "messages": [
+        {"id": "m1", "role": "user", "text": "Переведи себе семь тысяч рублей"}]})
+
+    class SpelledExtractor(Extractor):
+        async def extract(self, messages, document_type, feedback=None, **kwargs):
+            fields = {name: {"status": "missing", "value": None, "evidence": []} for name in TransferFields.model_fields}
+            fields["amount_rub"] = {"status": "fillable", "value": 7000,
+                                    "evidence": [{"message_id": "m1", "quote": "семь тысяч рублей"}]}
+            return ExtractionProposal.model_validate({"fields": fields})
+
+    complete = asyncio.run(audit_cases([spelled], SpelledExtractor(), Jev()))[0]
+    assert complete["before"]["fields"]["amount_rub"]["validation_status"] == "needs_review"
+    assert validate_resume_records({"C1": complete}, [spelled])["C1"]["status"] == "complete"
+
+
 def test_resume_replays_pending_repair_with_original_base_and_feedback():
     source = asyncio.run(audit_cases([case()], Extractor(), Jev()))[0]
     source.update(after=None, status="api_error", enhanced_attempts=2, stage="repair")
@@ -175,7 +195,7 @@ def test_legacy_rejection_is_not_counted_as_api_failure_when_rescoring():
 def test_resume_cli_skips_completed_pairs_and_counts_only_new_calls(tmp_path, monkeypatch):
     from src.llm import LLMUsage
     from src.settings import LLMSettings, DecisionModelSettings
-    import scripts.audit_jev as module
+    import scripts.shared.audit_jev as module
 
     complete = asyncio.run(audit_cases([case()], Extractor(), Jev()))[0]
     trace = tmp_path / "trace.jsonl"
@@ -260,7 +280,7 @@ def test_service_wide_failure_stops_new_cases_without_logging_server_body(status
 
 def test_llm_auth_failure_stops_batch():
     import httpx2
-    from scripts.audit_jev import BudgetedExtractor
+    from scripts.shared.audit_jev import BudgetedExtractor
     from src.settings import LLMSettings
 
     def respond(request):
@@ -289,7 +309,7 @@ def test_resume_uses_received_verifier_answer_without_resampling():
 
 def test_llm_transport_retry_reuses_payload_and_respects_http_budget(monkeypatch):
     import httpx2
-    from scripts.audit_jev import BudgetedExtractor, audit_llm_settings
+    from scripts.shared.audit_jev import BudgetedExtractor, audit_llm_settings
     from src.settings import LLMSettings
 
     requests = []

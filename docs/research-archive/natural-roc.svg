@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="420" viewBox="0 0 760 420" role="img" aria-labelledby="title">
+<rect width="100%" height="100%" fill="white"/>
+<title id="title">Jev и Luna · ROC на естественных полях</title>
+<g font-family="sans-serif" fill="#192c40">
+<text x="64" y="30" font-size="19">Jev и Luna · ROC на естественных полях</text>
+<path d="M 65 65 V 330 M 65 330 H 665" stroke="#e0e5ea"/>
+<text x="65" y="350" text-anchor="middle" font-size="12">0</text>
+<text x="53" y="334" text-anchor="end" font-size="12">0</text>
+<path d="M 185 65 V 330 M 65 277 H 665" stroke="#e0e5ea"/>
+<text x="185" y="350" text-anchor="middle" font-size="12">0.2</text>
+<text x="53" y="281" text-anchor="end" font-size="12">0.2</text>
+<path d="M 305 65 V 330 M 65 224 H 665" stroke="#e0e5ea"/>
+<text x="305" y="350" text-anchor="middle" font-size="12">0.4</text>
+<text x="53" y="228" text-anchor="end" font-size="12">0.4</text>
+<path d="M 425 65 V 330 M 65 171 H 665" stroke="#e0e5ea"/>
+<text x="425" y="350" text-anchor="middle" font-size="12">0.6</text>
+<text x="53" y="175" text-anchor="end" font-size="12">0.6</text>
+<path d="M 545 65 V 330 M 65 118 H 665" stroke="#e0e5ea"/>
+<text x="545" y="350" text-anchor="middle" font-size="12">0.8</text>
+<text x="53" y="122" text-anchor="end" font-size="12">0.8</text>
+<path d="M 665 65 V 330 M 65 65 H 665" stroke="#e0e5ea"/>
+<text x="665" y="350" text-anchor="middle" font-size="12">1</text>
+<text x="53" y="69" text-anchor="end" font-size="12">1</text>
+<text x="365" y="374" text-anchor="middle">FPR</text>
+<text transform="translate(18 200) rotate(-90)" text-anchor="middle">Recall</text>
+<polyline points="65.00,330.00 65.00,263.75 65.00,197.50 65.00,131.25 65.00,65.00 67.67,65.00 69.00,65.00 71.67,65.00 73.00,65.00 75.67,65.00 77.00,65.00 78.33,65.00 79.67,65.00 82.33,65.00 85.00,65.00 87.67,65.00 91.67,65.00 93.00,65.00 94.33,65.00 95.67,65.00 99.67,65.00 102.33,65.00 107.67,65.00 111.67,65.00 115.67,65.00 119.67,65.00 123.67,65.00 125.00,65.00 134.33,65.00 146.33,65.00 157.00,65.00 163.67,65.00 171.67,65.00 175.67,65.00 186.33,65.00 199.67,65.00 209.00,65.00 234.33,65.00 251.67,65.00 279.67,65.00 314.33,65.00 375.67,65.00 502.33,65.00 658.33,65.00 665.00,65.00" fill="none" stroke="#2363a5" stroke-width="2.5"/>
+<text x="65" y="402" fill="#2363a5">Jev 1.14</text>
+<polyline points="65.00,330.00 67.67,330.00 74.33,263.75 75.67,263.75 77.00,263.75 79.67,263.75 82.33,263.75 269.00,197.50 665.00,65.00" fill="none" stroke="#b25232" stroke-width="2.5"/>
+<circle cx="65" cy="330" r="3" fill="#b25232"/>
+<circle cx="67.66666666666667" cy="330.0" r="3" fill="#b25232"/>
+<circle cx="74.33333333333333" cy="263.75" r="3" fill="#b25232"/>
+<circle cx="75.66666666666667" cy="263.75" r="3" fill="#b25232"/>
+<circle cx="77.0" cy="263.75" r="3" fill="#b25232"/>
+<circle cx="79.66666666666667" cy="263.75" r="3" fill="#b25232"/>
+<circle cx="82.33333333333333" cy="263.75" r="3" fill="#b25232"/>
+<circle cx="269.0" cy="197.5" r="3" fill="#b25232"/>
+<circle cx="665.0" cy="65.0" r="3" fill="#b25232"/>
+<text x="240" y="402" fill="#b25232">Luna</text>
+</g></svg>

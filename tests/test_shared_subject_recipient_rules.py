@@ -6,7 +6,7 @@ import json
 import pytest
 
 import src.field_rules as rules
-from scripts.measure_request_sizes import jev_body
+from scripts.shared.measure_request_sizes import jev_body
 from src.cases.document_type import DocumentMessage
 from src.extraction import ExtractionProposal, prepare_fields
 from src.llm import build_extraction_prompt

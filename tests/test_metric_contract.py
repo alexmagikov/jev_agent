@@ -181,7 +181,7 @@ def test_cli_explains_status_errors_and_names_rates_without_claiming_support(cap
 
 
 def test_audit_counters_and_loss_accounting_use_the_shared_metrics():
-    from scripts.audit_jev import build_report
+    from scripts.shared.audit_jev import build_report
 
     target = row({"recipient_inn": field("invalid"), "amount_rub": field("fillable", 1000)})
     before = row({"recipient_inn": field("missing"), "amount_rub": field("fillable", 1000)})
@@ -205,7 +205,7 @@ def test_rates_without_fillable_fields_are_undefined_not_zero(capsys):
     report = calculate_metrics([target], [deepcopy(target)])
     scores = report.fields
     assert scores.precision is None and scores.recall is None and scores.overfill_rate is None
-    assert report.model_dump(mode="json")["metrics_version"] == 6
+    assert report.model_dump(mode="json")["metrics_version"] == 8
     print_metrics(report)
     output = capsys.readouterr().out
     assert "precision=н/д" in output and "recall=н/д" in output and "лишние заполнения=н/д" in output

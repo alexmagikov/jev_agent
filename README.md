@@ -128,11 +128,15 @@ LLM_API_KEY=your-llm-key
 LLM_API_PROTOCOL=openai
 LLM_BASE_URL=https://your-provider.example/v1
 LLM_MODEL=your-model-name
+LLM_PROMPT_LANGUAGE=ru
 LLM_RESPONSE_FORMAT=json_schema
 ```
 
 Если сервер не поддерживает `json_schema`, используйте `json_object`.
 JSON и типы полей в любом случае проверяются локально.
+Основная конфигурация извлечения и ремонта — `LLM_PROMPT_LANGUAGE=ru`.
+Это также значение по умолчанию при отсутствии переменной. Для воспроизведения
+англоязычных прогонов явно задайте `LLM_PROMPT_LANGUAGE=en`.
 Для Messages-совместимого API задайте `LLM_API_PROTOCOL=anthropic` и
 `LLM_RESPONSE_FORMAT=text`.
 
@@ -143,6 +147,26 @@ uv run --locked python -m src.main \
   --mode llm-only --split dev --limit 1 --fail-fast \
   --output outputs/smoke-llm-only.jsonl
 ```
+
+#### Сравнение RU и EN на dev v3.1
+
+Шесть прогонов `gpt-6-luna` в режиме `llm-only` использовали одинаковые 50 dev-диалогов.
+В каждой ячейке с точностью указаны результаты для полей и документов.
+
+| Прогон | Строгая точность | Нормализованная точность | Семантическая точность |
+|---|---:|---:|---:|
+| RU1 | 98,24% / 86% | 98,68% / 90% | 99,34% / 94% |
+| RU2 | 98,68% / 90% | 98,90% / 90% | 99,56% / 96% |
+| RU3 | 98,90% / 92% | 99,12% / 92% | 99,78% / 98% |
+| EN1 | 98,90% / 90% | 98,90% / 90% | 99,56% / 96% |
+| EN2 | 98,24% / 86% | 98,68% / 88% | 99,34% / 94% |
+| EN3 | 98,46% / 86% | 98,46% / 86% | 99,12% / 92% |
+
+Устойчивого преимущества EN не обнаружено. Средняя семантическая точность
+документов составила **96% для RU** и **94% для EN**. Это средние по трём
+прогонам каждого языка на одной dev-выборке.
+[Первый прогон RU и EN](experiments/v3-prompt-language-20261204-retry/comparison.md) ·
+[Повторные прогоны и пересечение ошибок](experiments/v3-prompt-language-20261204-repeats.25ZbO3/report.md)
 
 ### 3. Подключить модель решений
 
@@ -234,17 +258,17 @@ DECISION_MODEL=typesafe/jev
 
 | Набор                                            | Диалоги                    | Эталоны                     | Кейсов |
 | ----------------------------------------------------- | --------------------------------- | ---------------------------------- | -----------: |
-| challenge (итоговый, по умолчанию) | `data/cases_challenge.jsonl`    | `data/labels_challenge.jsonl`    |          104 |
-| evaluation50 (итоговый)                       | `data/cases_evaluation50.jsonl` | `data/labels_evaluation50.jsonl` |           50 |
-| Исходный                                      | `data/cases.jsonl`              | `data/labels.jsonl`              |           41 |
-| Расширенный v2                             | `data/cases_v2.jsonl`           | `data/labels_v2.jsonl`           |           81 |
-| tricky35                                              | `data/cases_tricky35.jsonl`     | `data/labels_tricky35.jsonl`     |           35 |
+| challenge (итоговый, по умолчанию) | `data/challenge/cases_challenge.jsonl`    | `data/challenge/labels_challenge.jsonl`    |          104 |
+| evaluation50 (итоговый)                       | `data/evaluation50/cases_evaluation50.jsonl` | `data/evaluation50/labels_evaluation50.jsonl` |           50 |
+| Исходный                                      | `data/original/cases.jsonl`              | `data/original/labels.jsonl`              |           41 |
+| Расширенный v2                             | `data/v2/cases_v2.jsonl`           | `data/v2/labels_v2.jsonl`           |           81 |
+| tricky35                                              | `data/tricky35/cases_tricky35.jsonl`     | `data/tricky35/labels_tricky35.jsonl`     |           35 |
 
 Итоговые эксперименты выполнены на challenge и evaluation50. Остальные наборы
 использовались при разработке и остаются регрессионными данными для тестов.
 Описание сценариев и разметки — в [data/README.md](data/README.md),
-challenge — в [data/challenge.md](data/challenge.md), длинных диалогов —
-в [data/tricky35.md](data/tricky35.md).
+challenge — в [data/challenge/challenge.md](data/challenge/challenge.md), длинных диалогов —
+в [data/tricky35/tricky35.md](data/tricky35/tricky35.md).
 
 У каждого итогового поля есть:
 
@@ -312,7 +336,7 @@ print(snapshot["metrics"])
 ```bash
 uv run --locked python -m src.main \
   --mode full --verifier decision \
-  --input data/cases_v2.jsonl --labels data/labels_v2.jsonl \
+  --input data/v2/cases_v2.jsonl --labels data/v2/labels_v2.jsonl \
   --split all --case-id C010 --case-id C020 --limit 2 \
   --output outputs/v2-selected.jsonl
 ```
@@ -320,6 +344,18 @@ uv run --locked python -m src.main \
 Фильтры применяются в порядке `--split` → `--case-id` → `--limit`.
 Порядок кейсов остаётся как в датасете; повторение ID не запускает его повторно.
 Неизвестный ID обнаруживается до API-запросов.
+
+Для отдельной оценки типа документа на v3:
+
+```bash
+uv run --locked python -m src.main --mode classification --classifier llm \
+  --input data/v3/cases_v3.jsonl --labels data/v3/labels_v3.jsonl \
+  --split dev --output outputs/v3-types-llm.jsonl
+```
+
+Для Jev укажите `--classifier jev` и отдельное имя результата. Режим классификации
+сохраняет тип и уверенность по каждому кейсу, точность в `metrics.json`, время
+и оценку стоимости по данным API в `run.json`.
 
 Сравнение полного режима с базовым на dev-выборке:
 
@@ -338,11 +374,13 @@ uv run --locked python -m src.main --help
 ```
 
 Единый запуск двух экспериментов: сравнение режимов целиком и парный аудит общего
-кандидата. Сначала посмотреть план без API-запросов:
+кандидата. Парный аудит берёт классификацию и исходный кандидат из фазы `llm-only`
+того же раунда, а без них классифицирует и извлекает сам. Сначала посмотреть план
+без API-запросов:
 
 ```bash
-uv run --locked python -m scripts.run_experiment \
-  --input data/cases_tricky35.jsonl --labels data/labels_tricky35.jsonl \
+uv run --locked python -m scripts.experiments.run_experiment \
+  --input data/tricky35/cases_tricky35.jsonl --labels data/tricky35/labels_tricky35.jsonl \
   --split dev --limit 5 --rounds 1
 ```
 
@@ -353,15 +391,19 @@ uv run --locked python -m scripts.run_experiment \
 всех режимов, раундов и сетевых повторов. Денежный потолок ими не задаётся.
 Правила измерения и ограничения описаны в [протоколе](docs/experiment-protocol.md).
 
-Итоговые измерения выполнены на [evaluation50](data/evaluation50.md) (25 обычных
-и 25 сложных сценариев) и [challenge](data/challenge.md) (104 сложных диалога,
+Итоговые измерения выполнены на [evaluation50](data/evaluation50/evaluation50.md) (25 обычных
+и 25 сложных сценариев) и [challenge](data/challenge/challenge.md) (104 сложных диалога,
 итоговая test-часть — 70). Точные команды финальных прогонов, лимиты и порядок
 анализа зафиксированы в [протоколе](docs/experiment-protocol.md). Группы и
 объяснения сценариев моделям не передаются.
 
-Сводку по результатам прогона строит `scripts.analyze_experiment` (парный
+Действующая [предрегистрация финального test v3.1](docs/final-study-v3.md)
+содержит матрицу P0–P5, дополнительное first-verdict сравнение A0/A1/A3,
+бюджет и команды. Исследования HJ/HL и T-Decision-1 ведутся отдельно.
+
+Сводку по результатам прогона строит `scripts.experiments.analyze_experiment` (парный
 бутстреп, McNemar, тихие ошибки, подгруппы по семействам сценариев).
-`scripts.jev_injection` проверяет проверяющего отдельно: вносит в верные черновики
+`scripts.experiments.jev_injection` проверяет проверяющего отдельно: вносит в верные черновики
 известные ошибки и измеряет, находит ли их Jev или языковая модель в той же роли.
 
 Настройки таймаутов, интервалов и повторов описаны в
@@ -507,10 +549,12 @@ FP здесь означает замечание к правильному по
 раньше они получали `0`, что выглядело как худший результат. Средняя точность статусов может быть высокой из-за
 большого числа пустых полей: рассматривайте её вместе с матрицей и `value_recall`.
 
-Новые отчёты имеют `metrics_version=6`. В версии 3 к метрикам содержимого версии 2
+Новые отчёты имеют `metrics_version=7`. В версии 3 к метрикам содержимого версии 2
 добавлена отдельная оценка принятия, в версии 4 — `null` вместо `0` без знаменателя,
 в версии 5 «ё» и «е» при сравнении строк считаются одной буквой, в версии 6 это правило
-не применяется к реквизитам и идентификаторам: они сравниваются буквально. Прежние названия
+не применяется к реквизитам и идентификаторам: они сравниваются буквально. В версии 7
+регистр первой буквы описания позиции и назначения не учитывается («Стол» и «стол» —
+одно значение); остальные буквы и другие поля сравниваются строго. Прежние названия
 `unsupported_fill_rate` и `evidence_accuracy` заменены на `overfill_rate` и `evidence_id_exact_match`.
 Исторические файлы автоматически не переписываются: для новых метрик нужен
 пересчёт по предсказаниям и разметке либо по сохранённой трассе аудита.
@@ -525,7 +569,7 @@ FP здесь означает замечание к правильному по
 и ремонта с учётом ухудшений.
 
 ```bash
-uv run --locked python -m scripts.audit_jev \
+uv run --locked python -m scripts.shared.audit_jev \
   --live --verifier decision --split dev --limit 5 \
   --max-verifier-calls 10 --max-llm-calls 30
 ```
@@ -557,8 +601,8 @@ uv run --locked python -m scripts.audit_jev \
 Создать отчёт по сохранённой трассе **без обращения к API**:
 
 ```bash
-uv run --locked python -m scripts.audit_jev \
-  --report-trace PATH/trace.jsonl --labels data/labels_v2.jsonl
+uv run --locked python -m scripts.shared.audit_jev \
+  --report-trace PATH/trace.jsonl --labels data/v2/labels_v2.jsonl
 ```
 
 Укажите разметку, соответствующую исходному эксперименту. Отчёт создаётся
@@ -567,9 +611,9 @@ uv run --locked python -m scripts.audit_jev \
 Продолжить незавершённый аудит с реальными запросами:
 
 ```bash
-uv run --locked python -m scripts.audit_jev \
+uv run --locked python -m scripts.shared.audit_jev \
   --live --verifier decision \
-  --input data/cases_tricky35.jsonl --labels data/labels_tricky35.jsonl \
+  --input data/tricky35/cases_tricky35.jsonl --labels data/tricky35/labels_tricky35.jsonl \
   --split all --limit 35 --resume-trace PATH/trace.jsonl \
   --api-retries 2 --max-verifier-calls 70 --max-llm-calls 160
 ```
@@ -612,13 +656,14 @@ src/
 └── schemas/             # Схемы предложений LLM и итоговых документов
 
 scripts/
-├── run_experiment.py        # Итоговый эксперимент: раунды, режимы, парный аудит
-├── audit_jev.py             # Парный аудит одного кандидата до и после проверки
-├── analyze_experiment.py    # Статистика по результатам эксперимента
-├── jev_injection.py         # Внесённые и естественные ошибки для оценки проверяющего
-├── measure_request_sizes.py # Тела и размеры запросов без обращения к API
-└── build_*_dataset.py       # Генераторы датасетов
+├── dataset/       # Сборка, аудит и оценка датасетов
+├── experiments/   # Раннеры и анализаторы текущих протоколов
+├── analysis/      # Офлайн-анализ порогов и каскадов
+├── shared/        # Парный аудит, размеры запросов, пути и контроль SHA-256
+└── history/       # Раннеры и анализаторы исследований, сборка исторической копии
 ```
+
+[Команды запуска и воспроизведение зарегистрированных исследований](scripts/README.md).
 
 Отладочный вывод пайплайна идёт через `logging`: модули пишут в логгеры
 `src.*`, а уровень и вывод настраивает CLI (`--debug`).
@@ -663,6 +708,6 @@ uv run --locked python -m pytest -q
 ## Лицензия
 
 Код проекта распространяется по лицензии MIT, текст — в файле [LICENSE](LICENSE).
-Исходные кейсы курса (`data/cases.jsonl`) и их разметка (`data/labels.jsonl`)
+Исходные кейсы курса (`data/original/cases.jsonl`) и их разметка (`data/original/labels.jsonl`)
 взяты из материалов курса и под эту лицензию не подпадают; их первые 41 строка
-повторяются в `data/cases_v2.jsonl` и `data/labels_v2.jsonl`.
+повторяются в `data/v2/cases_v2.jsonl` и `data/v2/labels_v2.jsonl`.

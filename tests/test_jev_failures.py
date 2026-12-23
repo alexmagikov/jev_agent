@@ -41,7 +41,7 @@ def test_sdk_failures_have_safe_batch_semantics(monkeypatch, tmp_path, capsys, s
 
         async def system_one(self, *, state, questions):
             name = state["messages"][0]["text"]
-            current = "classification" if "document_type" in questions else "verification"
+            current = "classification" if "request_type" in questions else "verification"
             calls.append((name, current))
             if name == "C1" and current == stage:
                 if failure == "timeout":
@@ -53,10 +53,9 @@ def test_sdk_failures_have_safe_batch_semantics(monkeypatch, tmp_path, capsys, s
                             {"message": "PRIVATE_SERVER_BODY"}, httpx2.Headers())
             if current == "classification":
                 answers = {
-                    "document_type": {"type": "choice", "choice": "transfer_draft", "confidence": .9,
-                                      "probabilities": {"transfer_draft": .9, "invoice_draft": .05, "none": .05}},
-                    "none_reason": {"type": "choice", "choice": "no_request", "confidence": .9,
-                                    "probabilities": {"no_request": .9, "cancelled": .05, "other_document": .05}},
+                    "request_type": {"type": "choice", "choice": "transfer_draft", "confidence": .9,
+                                     "probabilities": {"transfer_draft": .9, "invoice_draft": .05,
+                                                       "no_request": .05, "cancelled": 0, "other_document": 0}},
                 }
             else:
                 answers = {key: {"type": "noul", "noul": .01} for key in questions}

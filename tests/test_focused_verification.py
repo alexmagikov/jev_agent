@@ -36,7 +36,7 @@ def test_verification_sends_structured_claim_and_shared_context_without_duplicat
 
 def test_structured_questions_pass_through_real_sdk_serializer():
     import json
-    from scripts.measure_request_sizes import jev_body
+    from scripts.shared.measure_request_sizes import jev_body
     from src.verification import VerificationResponse, VerificationState, _RULES, build_verification_questions
 
     messages, proposal, prepared = _inputs()

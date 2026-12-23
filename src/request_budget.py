@@ -7,6 +7,7 @@ from typesafe_sdk import TypeSafeAPIConnectionError, TypeSafeAPIError
 
 from src.client import DecisionModelClient, DecisionModelError, decision_sdk_options
 from src.llm import AsyncLLMExtractor
+from src.llm_verifier import LLMDecisionClient
 
 
 class APICallBudgetError(RuntimeError):
@@ -32,10 +33,17 @@ class BudgetedExtractor(AsyncLLMExtractor):
     def __init__(self, settings, budget, **kwargs):
         super().__init__(settings, **kwargs)
         self.budget = budget
+        self.sent = 0  # Запросы этого клиента: общий бюджет делят фазы, идущие одновременно.
 
     async def _send(self, payload):
         self.budget.spend()
+        self.sent += 1
         return await super()._send(payload)
+
+
+def budgeted_llm_verifier(settings, budget, *, retries):
+    settings = settings.model_copy(update={"max_retries": retries, "rate_limit_retries": retries})
+    return LLMDecisionClient(BudgetedExtractor(settings, budget), name=settings.model, capture_response=True)
 
 
 class BudgetedDecisionModel(DecisionModelClient):

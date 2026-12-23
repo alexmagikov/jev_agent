@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from scripts.audit_jev import build_report, recover_report
+from scripts.shared.audit_jev import build_report, recover_report
 from src.cases.document_type import DocumentMessage
 from src.main import print_metrics
 from src.metrics import calculate_metrics
@@ -42,8 +42,22 @@ def test_four_outcomes_and_missing_result_have_separate_counts_and_denominators(
     assert scores.accepted_error_rate == .5
     assert scores.correct_automatic_acceptance_rate == .2
     serialized = report.model_dump(mode="json")
-    assert serialized["metrics_version"] == 6
+    assert serialized["metrics_version"] == 8
     assert serialized["acceptance"] == scores.model_dump(mode="json")
+
+
+def test_expected_manual_review_counts_as_a_correct_outcome_even_with_unresolved_fields():
+    targets, predictions = matrix()
+    for index in (0, 3, 4):
+        targets[index]["validation"] = {"status": "needs_review"}
+
+    report = calculate_metrics(targets, predictions)
+
+    assert report.exact_document_correct == 2
+    assert report.acceptance.correct_outcomes == 1  # C3 отправлен на ожидаемую проверку.
+    assert report.acceptance.expected_review_cases == 3
+    assert report.acceptance.correct_review_cases == 1
+    assert report.acceptance.unexpected_review_cases == 1  # У C2 правильные поля, но ожидалось принятие.
 
 
 @pytest.mark.parametrize("metadata", [None, {}, {"status": "unknown"}])

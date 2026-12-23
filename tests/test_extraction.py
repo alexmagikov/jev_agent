@@ -292,6 +292,65 @@ def test_part_of_number_operand_keeps_its_own_feedback():
     assert error.value.code == "invalid_operand" and "частью числа" in str(error.value)
 
 
+def test_literal_equal_to_a_declared_operand_counts_as_that_operand():
+    # K001 coverage: операнд «32» объявлен с цитатой, но в expression вписано само число.
+    text = "Скинь себе 32 тыщ на карту ****4831 в ВТБ"
+    data = proposal("transfer_draft", amount_rub=filled(None, "32 тыщ"))
+    data["fields"]["amount_rub"]["calculation"] = {"expression": "32 * 1000", "operands": [
+        {"name": "total", "source": {"message_id": "m1", "quote": "32"}},
+    ]}
+    prepared = prepare(data, text, "transfer_draft")
+    assert prepared.amount_rub.value == 32000
+    assert "total=32" in prepared.amount_rub.derivation
+
+
+@pytest.mark.parametrize(("written", "number"), [("17к", "17"), ("17К", "17"), ("15k", "15"), ("17 к", "17")])
+def test_thousands_written_as_k_support_a_times_1000_formula(written, number):
+    # K043 coverage: «на 17к» — число вплотную к «к» не находилось, формула отклонялась, итог стал invalid.
+    text = f"Выставь счёт ООО Морской бриз за разработку сайта на {written}, без НДС."
+    data = proposal(amount_rub=filled(None, written))
+    data["fields"]["amount_rub"]["calculation"] = {"expression": "total * 1000", "operands": [
+        {"name": "total", "source": {"message_id": "m1", "quote": number}},
+    ]}
+    assert prepare(data, text).amount_rub.value == int(number) * 1000
+
+
+def test_k_after_a_number_is_not_mistaken_for_other_units():
+    # «кг», «км», «кв.» — свои единицы, не тысячи; «5кв» — не число с единицей.
+    from src.extraction import NUMBERS
+
+    assert [match.group() for match in NUMBERS.finditer("12кг и 3км, 5кв")] == ["12", "3"]
+
+
+def test_thousands_written_as_k_count_in_unused_number_hints():
+    from src.extraction import unaccounted_user_numbers
+
+    text = "Выставь счёт ООО Вектор на 17к за монтаж"
+    messages = [DocumentMessage(id="m1", role="user", text=text)]
+    missing = ExtractionProposal.model_validate(proposal())
+    hints = unaccounted_user_numbers(missing, prepare_fields(missing, messages, "invoice_draft"), messages)
+    assert [hint["number"] for hint in hints] == ["17"]
+    used = proposal(amount_rub=filled(None, "17к"))
+    used["fields"]["amount_rub"]["calculation"] = {"expression": "total * 1000", "operands": [
+        {"name": "total", "source": {"message_id": "m1", "quote": "17"}},
+    ]}
+    counted = ExtractionProposal.model_validate(used)
+    assert unaccounted_user_numbers(counted, prepare_fields(counted, messages, "invoice_draft"), messages) == []
+
+
+def test_literal_without_a_matching_operand_is_still_rejected():
+    # 15% записано как 0.15: такого операнда нет — число не подтверждено цитатой.
+    text = "мониторы — 2 шт. по 15 800 рублей, скидка 15%"
+    data = proposal(amount_rub=filled(None, text))
+    data["fields"]["amount_rub"]["calculation"] = {"expression": "q * p * (1 - 0.15)", "operands": [
+        {"name": "q", "source": {"message_id": "m1", "quote": "2"}},
+        {"name": "p", "source": {"message_id": "m1", "quote": "15 800"}},
+    ]}
+    with pytest.raises(ExtractionError) as error:
+        prepare(data, text)
+    assert error.value.code == "invalid_calculation"
+
+
 def test_literal_number_feedback_asks_to_move_it_into_an_operand():
     # Ремонт получает этот текст: процент скидки должен стать операндом с цитатой, а не числом в expression.
     text = "мониторы — 14 шт. по 15 800 рублей, скидка 5% в итоге"

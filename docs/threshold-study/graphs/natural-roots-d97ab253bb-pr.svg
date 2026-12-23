@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="420" viewBox="0 0 760 420" role="img" aria-labelledby="title">
+<rect width="100%" height="100%" fill="white"/>
+<title id="title">natural roots · legacy-5eeaf60e · d97ab253bb · PR</title>
+<g font-family="sans-serif" fill="#192c40">
+<text x="64" y="30" font-size="19">natural roots · legacy-5eeaf60e · d97ab253bb · PR</text>
+<path d="M 65 65 V 330 M 65 330 H 665" stroke="#e0e5ea"/>
+<text x="65" y="350" text-anchor="middle" font-size="12">0</text>
+<text x="53" y="334" text-anchor="end" font-size="12">0</text>
+<path d="M 185 65 V 330 M 65 277 H 665" stroke="#e0e5ea"/>
+<text x="185" y="350" text-anchor="middle" font-size="12">0.2</text>
+<text x="53" y="281" text-anchor="end" font-size="12">0.2</text>
+<path d="M 305 65 V 330 M 65 224 H 665" stroke="#e0e5ea"/>
+<text x="305" y="350" text-anchor="middle" font-size="12">0.4</text>
+<text x="53" y="228" text-anchor="end" font-size="12">0.4</text>
+<path d="M 425 65 V 330 M 65 171 H 665" stroke="#e0e5ea"/>
+<text x="425" y="350" text-anchor="middle" font-size="12">0.6</text>
+<text x="53" y="175" text-anchor="end" font-size="12">0.6</text>
+<path d="M 545 65 V 330 M 65 118 H 665" stroke="#e0e5ea"/>
+<text x="545" y="350" text-anchor="middle" font-size="12">0.8</text>
+<text x="53" y="122" text-anchor="end" font-size="12">0.8</text>
+<path d="M 665 65 V 330 M 65 65 H 665" stroke="#e0e5ea"/>
+<text x="665" y="350" text-anchor="middle" font-size="12">1</text>
+<text x="53" y="69" text-anchor="end" font-size="12">1</text>
+<text x="365" y="374" text-anchor="middle">Recall</text>
+<text transform="translate(18 200) rotate(-90)" text-anchor="middle">Precision</text>
+<polyline points="65.00,65.00" fill="none" stroke="#2363a5" stroke-width="2.5"/>
+<circle cx="65" cy="65" r="3" fill="#2363a5"/>
+<text x="65" y="402" fill="#2363a5">Jev 1.14</text>
+</g></svg>

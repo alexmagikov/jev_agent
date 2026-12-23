@@ -10,7 +10,7 @@ from pathlib import Path
 import httpx2
 import pytest
 
-from scripts.measure_request_sizes import jev_body
+from scripts.shared.measure_request_sizes import jev_body
 from src.cases.document_type import DocumentMessage
 from src.extraction import ExtractionProposal, prepare_fields
 from src.llm import AsyncLLMExtractor
@@ -24,7 +24,7 @@ from src.verification import (
 
 def inputs(value, quote=None, *, document_type="invoice_draft"):
     if document_type == "invoice_draft":
-        path = Path(__file__).resolve().parents[1] / "data/cases_v2.jsonl"
+        path = Path(__file__).resolve().parents[1] / "data/v2/cases_v2.jsonl"
         case = next(row for line in path.read_text().splitlines()
                     if (row := json.loads(line))["case_id"] == "C004")
         messages = [DocumentMessage.model_validate(m) for m in case["messages"]]

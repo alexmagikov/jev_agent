@@ -1,0 +1,16 @@
+{
+  "protocol_id": "final-study-v4-parallel",
+  "revises": "final-study-v3",
+  "contract_version": "3.1",
+  "threshold": 0.8,
+  "offline_threshold": 0.78,
+  "max_rounds": 3,
+  "default_round": 1,
+  "max_pipeline_attempts": 2,
+  "fresh_freeze_per_round": true,
+  "jev_answers": "independent across every task",
+  "luna_first_verdict_default": "replay initial end-to-end wire receipt P1–P4",
+  "transport_attempts_per_logical_call": 2,
+  "budget": "one approved shared USD cap per round across both backends",
+  "inference": "round 1 confirmatory P0 comparisons with Holm and registered contrast representatives; later rounds descriptive"
+}

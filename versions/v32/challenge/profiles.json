@@ -1,0 +1,220 @@
+{
+  "deepseek": {
+    "id": "deepseek",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "provider_expected": "BytePlus",
+    "catalog_tag": "byteplus",
+    "extra_body": {
+      "reasoning_effort": "low",
+      "provider": {
+        "only": [
+          "BytePlus"
+        ],
+        "allow_fallbacks": false,
+        "require_parameters": true
+      }
+    },
+    "prices_rub_per_token": {
+      "prompt": 3.59499855e-05,
+      "completion": 0.000143799942,
+      "input_cache_read": 7.1899971e-07
+    },
+    "variable_pricings": [
+      {
+        "type": "time-of-day",
+        "prompt": 1.797499275e-05,
+        "utc_end": 0,
+        "utc_days": [
+          "saturday",
+          "sunday"
+        ],
+        "utc_start": 0,
+        "completion": 7.1899971e-05,
+        "input_cache_read": 3.59499855e-07
+      },
+      {
+        "type": "time-of-day",
+        "prompt": 1.797499275e-05,
+        "utc_end": 100,
+        "utc_days": [
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday"
+        ],
+        "utc_start": 0,
+        "completion": 7.1899971e-05,
+        "input_cache_read": 3.59499855e-07
+      },
+      {
+        "type": "time-of-day",
+        "prompt": 3.59499855e-05,
+        "utc_end": 400,
+        "utc_days": [
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday"
+        ],
+        "utc_start": 100,
+        "completion": 0.000143799942,
+        "input_cache_read": 7.1899971e-07
+      },
+      {
+        "type": "time-of-day",
+        "prompt": 1.797499275e-05,
+        "utc_end": 600,
+        "utc_days": [
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday"
+        ],
+        "utc_start": 400,
+        "completion": 7.1899971e-05,
+        "input_cache_read": 3.59499855e-07
+      },
+      {
+        "type": "time-of-day",
+        "prompt": 3.59499855e-05,
+        "utc_end": 1000,
+        "utc_days": [
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday"
+        ],
+        "utc_start": 600,
+        "completion": 0.000143799942,
+        "input_cache_read": 7.1899971e-07
+      },
+      {
+        "type": "time-of-day",
+        "prompt": 1.797499275e-05,
+        "utc_end": 0,
+        "utc_days": [
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday"
+        ],
+        "utc_start": 1000,
+        "completion": 7.1899971e-05,
+        "input_cache_read": 3.59499855e-07
+      }
+    ],
+    "status": "historically_live_validated_profile"
+  },
+  "qwen": {
+    "id": "qwen",
+    "model": "qwen/qwen3.5-9b",
+    "provider_expected": "PrimeIntellect",
+    "catalog_tag": "primeintellect",
+    "extra_body": {
+      "reasoning": {
+        "effort": "low"
+      },
+      "provider": {
+        "only": [
+          "primeintellect"
+        ],
+        "order": [
+          "primeintellect"
+        ],
+        "allow_fallbacks": false,
+        "require_parameters": true
+      }
+    },
+    "prices_rub_per_token": {
+      "prompt": 9.25984475e-06,
+      "completion": 1.361741875e-05,
+      "input_cache_read": 8.333860275e-06
+    },
+    "variable_pricings": [],
+    "quantization_catalog": "bf16",
+    "context_length": 262144,
+    "max_completion_tokens_catalog": 40960,
+    "status": "catalog_and_mock_only_live_schema_and_reasoning_unverified"
+  },
+  "qwen-no-reasoning-param": {
+    "id": "qwen-no-reasoning-param",
+    "model": "qwen/qwen3.5-9b",
+    "provider_expected": "PrimeIntellect",
+    "catalog_tag": "primeintellect",
+    "extra_body": {
+      "provider": {
+        "only": [
+          "primeintellect"
+        ],
+        "order": [
+          "primeintellect"
+        ],
+        "allow_fallbacks": false,
+        "require_parameters": true
+      }
+    },
+    "prices_rub_per_token": {
+      "prompt": 9.25984475e-06,
+      "completion": 1.361741875e-05,
+      "input_cache_read": 8.333860275e-06
+    },
+    "variable_pricings": [],
+    "quantization_catalog": "bf16",
+    "context_length": 262144,
+    "max_completion_tokens_catalog": 40960,
+    "status": "experimental_omit_reasoning_effort_use_prime_catalog_default"
+  },
+  "qwen27": {
+    "id": "qwen27",
+    "model": "qwen/qwen3.5-27b",
+    "provider_expected": "Chutes",
+    "catalog_tag": "chutes",
+    "extra_body": {
+      "reasoning": {
+        "enabled": false
+      },
+      "provider": {
+        "only": [
+          "chutes"
+        ],
+        "allow_fallbacks": false,
+        "require_parameters": true
+      }
+    },
+    "prices_rub_per_token": {
+      "prompt": 1.9609083e-05,
+      "completion": 0.000163409025,
+      "input_cache_read": 1.9609083e-06
+    },
+    "status": "catalog_verified_live_pending"
+  },
+  "qwen38-27b-chutes": {
+    "id": "qwen38-27b-chutes",
+    "model": "qwen/qwen3.8-27b",
+    "provider_expected": "Chutes",
+    "catalog_tag": "chutes",
+    "extra_body": {
+      "reasoning": {
+        "enabled": false
+      },
+      "provider": {
+        "only": [
+          "chutes"
+        ],
+        "allow_fallbacks": false,
+        "require_parameters": true
+      }
+    },
+    "prices_rub_per_token": {
+      "prompt": 3.7039379e-06,
+      "completion": 0.0001361741875,
+      "input_cache_read": 1.777890192e-06
+    },
+    "status": "catalog_verified_live_pending"
+  }
+}

@@ -33,7 +33,7 @@ def public_settings(settings) -> dict | None:
         return None
     names = (
         "model", "api_protocol", "timeout_seconds", "max_retries", "max_output_tokens",
-        "json_mode", "response_format", "temperature", "token_limit_parameter",
+        "json_mode", "response_format", "temperature", "token_limit_parameter", "prompt_language",
         "min_request_interval_seconds", "rate_limit_retries", "rate_limit_backoff_seconds",
         "input_price_per_million", "output_price_per_million", "max_len", "head_max_len",
     )

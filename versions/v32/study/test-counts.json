@@ -1,0 +1,27 @@
+{
+  "transitions": {
+    "passed:passed": 1460,
+    "failed:failed": 405,
+    "passed:failed": 60,
+    "failed:passed": 1
+  },
+  "signature_groups": {
+    "failed:failed": {
+      "legacy_verification_wire_prompt_or_polarity_fixture": 285,
+      "changed_contract_or_validation_expectation": 46,
+      "legacy_audit_fixture_or_interface": 29,
+      "legacy_generator_artifact_drift": 3,
+      "fixture_missing_polarity": 32,
+      "legacy_metrics_shape_or_fixture": 9,
+      "legacy_parser_malformed_trace": 1
+    },
+    "passed:failed": {
+      "historical_snapshot_incompatible": 5,
+      "new_profile_tariff_guard": 48,
+      "new_prompt_scope_or_text_assertion": 7
+    },
+    "failed:passed": {
+      "legacy_verification_wire_prompt_or_polarity_fixture": 1
+    }
+  }
+}

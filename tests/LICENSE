@@ -1,0 +1,27 @@
+"""One-template ablation; no live API calls."""
+import asyncio
+from test_c_split_refined import candidates, capture_candidate
+from scripts.run_refined_first_verdict import assert_text_only
+from src.verification import VERIFIER_ARCHITECTURES, VERIFIER_VARIANT
+
+def test_value_refined_controlled():
+    assert VERIFIER_VARIANT == 'c-split'
+    assert 'c-split-value-refined' in VERIFIER_ARCHITECTURES
+    async def check():
+        rows = candidates()
+        assert len(rows) == 30
+        total = changed = 0
+        for c in rows:
+            base, _ = await capture_candidate(c, 'c-split')
+            refined, _ = await capture_candidate(c, 'c-split-refined')
+            value, _ = await capture_candidate(c, 'c-split-value-refined')
+            assert base['state'] == refined['state'] == value['state']
+            total += len(base['questions'])
+            changed += assert_text_only(base['questions'], value['questions'])
+            for key, question in value['questions'].items():
+                path, kind = key.split('::')
+                eligible = kind == 'value_wrong' and path != 'items' and not path.startswith('items[')
+                assert question == (refined if eligible else base)['questions'][key], key
+        assert total == 716 and changed > 0
+        print(f'{len(rows)} candidates, {total} questions, {changed} changed')
+    asyncio.run(check())

@@ -1,0 +1,66 @@
+{
+  "id": "jev-v32-first-verdict-draft-2",
+  "approval": "offline_only",
+  "contract": "3.2",
+  "candidate_origin": "registered E4 DeepSeek V4.1 Flash freeze",
+  "algorithms": [
+    "A0",
+    "A1",
+    "A2",
+    "A3",
+    "B1",
+    "B2"
+  ],
+  "threshold": 0.8,
+  "repair": false,
+  "fresh_jev_by_job": true,
+  "cohorts": {
+    "natural": {
+      "planned_dialogues": 50,
+      "nominal_eligible_documents": 46,
+      "scope": "dev"
+    },
+    "controlled": {
+      "planned_pairs": 15,
+      "variants_per_pair": 2,
+      "scope": "dev"
+    },
+    "clean": {
+      "planned_documents": 5,
+      "scope": "dev prospective"
+    }
+  },
+  "method_trial_nominal": 486,
+  "request_bound_without_retries_nominal_eligible": [
+    486,
+    567
+  ],
+  "test_cohort": null,
+  "execution_prerequisites": [
+    "Independent v3.2 labels reviewed and locked",
+    "Frozen E4 and independent controlled and clean manifests locked",
+    "Jev route, billing units, funding and study cap approved"
+  ],
+  "context_profiles": {
+    "primary": "native",
+    "secondary": "matched",
+    "matched_methods": [
+      "A0",
+      "A1",
+      "A3",
+      "B1",
+      "B2"
+    ],
+    "secondary_nominal_logical_requests": 405
+  },
+  "binding": [
+    "candidate_id",
+    "method",
+    "context_profile",
+    "candidate_sha256",
+    "state_sha256",
+    "questions_sha256",
+    "response_sha256"
+  ],
+  "unavailable_policy": "coverage_only"
+}

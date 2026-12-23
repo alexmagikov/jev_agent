@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="420" viewBox="0 0 760 420" role="img" aria-labelledby="title">
+<rect width="100%" height="100%" fill="white"/>
+<title id="title">controlled targets · jev-contrastive-scope-r1/contrastive-both · 25ad18e634 · ROC</title>
+<g font-family="sans-serif" fill="#192c40">
+<text x="64" y="30" font-size="19">controlled targets · jev-contrastive-scope-r1/contrastive-both · 25ad18e634 · ROC</text>
+<path d="M 65 65 V 330 M 65 330 H 665" stroke="#e0e5ea"/>
+<text x="65" y="350" text-anchor="middle" font-size="12">0</text>
+<text x="53" y="334" text-anchor="end" font-size="12">0</text>
+<path d="M 185 65 V 330 M 65 277 H 665" stroke="#e0e5ea"/>
+<text x="185" y="350" text-anchor="middle" font-size="12">0.2</text>
+<text x="53" y="281" text-anchor="end" font-size="12">0.2</text>
+<path d="M 305 65 V 330 M 65 224 H 665" stroke="#e0e5ea"/>
+<text x="305" y="350" text-anchor="middle" font-size="12">0.4</text>
+<text x="53" y="228" text-anchor="end" font-size="12">0.4</text>
+<path d="M 425 65 V 330 M 65 171 H 665" stroke="#e0e5ea"/>
+<text x="425" y="350" text-anchor="middle" font-size="12">0.6</text>
+<text x="53" y="175" text-anchor="end" font-size="12">0.6</text>
+<path d="M 545 65 V 330 M 65 118 H 665" stroke="#e0e5ea"/>
+<text x="545" y="350" text-anchor="middle" font-size="12">0.8</text>
+<text x="53" y="122" text-anchor="end" font-size="12">0.8</text>
+<path d="M 665 65 V 330 M 65 65 H 665" stroke="#e0e5ea"/>
+<text x="665" y="350" text-anchor="middle" font-size="12">1</text>
+<text x="53" y="69" text-anchor="end" font-size="12">1</text>
+<text x="365" y="374" text-anchor="middle">FPR</text>
+<text transform="translate(18 200) rotate(-90)" text-anchor="middle">Recall</text>
+<polyline points="65.00,330.00 65.00,312.33 65.00,294.67 65.00,241.67 65.00,241.67 65.00,171.00 65.00,135.67 65.00,135.67 65.00,135.67 65.00,135.67 65.00,135.67 65.00,118.00 65.00,100.33 65.00,100.33 65.00,100.33 65.00,82.67 65.00,82.67 65.00,82.67 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 65.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 105.00,65.00 145.00,65.00 145.00,65.00 145.00,65.00 145.00,65.00 145.00,65.00 145.00,65.00 145.00,65.00 145.00,65.00 145.00,65.00 145.00,65.00 145.00,65.00 185.00,65.00 185.00,65.00 185.00,65.00 185.00,65.00 225.00,65.00 225.00,65.00 265.00,65.00 265.00,65.00 265.00,65.00 305.00,65.00 345.00,65.00 345.00,65.00 345.00,65.00 385.00,65.00 385.00,65.00 425.00,65.00 425.00,65.00 425.00,65.00 425.00,65.00 625.00,65.00 665.00,65.00 665.00,65.00" fill="none" stroke="#2363a5" stroke-width="2.5"/>
+<text x="65" y="402" fill="#2363a5">Jev 1.14</text>
+</g></svg>

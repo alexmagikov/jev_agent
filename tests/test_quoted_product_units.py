@@ -2,13 +2,12 @@
 
 import asyncio
 import json
-from pathlib import Path
 
 import httpx2
 import pytest
 
-from scripts.build_dataset_v2 import build_contents, new_examples
-from scripts.measure_request_sizes import jev_body
+from scripts.dataset.build_dataset_v2 import DATA, build_contents, new_examples
+from scripts.shared.measure_request_sizes import jev_body
 from src.cases.document_type import DocumentMessage
 from src.extraction import ExtractionError, ExtractionProposal, prepare_fields
 from src.field_rules import INVOICE_SUBJECT_RULE, ITEM_UNIT_RULE, QUOTED_PRODUCT_NAME_RULE, ITEM_DESCRIPTION_SEMANTIC_RULE
@@ -53,7 +52,7 @@ def test_c063_source_and_generated_json_have_real_quotes_not_literal_backslashes
     assert label["fields"]["items"]["value"][0]["description"] == name
     assert label["fields"]["items"]["value"][0]["unit"] == "комплекта"
     for filename, generated in build_contents().items():
-        saved = (Path(__file__).resolve().parents[1] / "data" / filename).read_text()
+        saved = (DATA / filename).read_text()
         assert saved == generated
         row = next(row for line in saved.splitlines()
                    if (row := json.loads(line))["case_id"] == "C063")

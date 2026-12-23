@@ -1,0 +1,1385 @@
+{
+  "retrieved_at_utc": "2026-12-09T13:16:09.088811+00:00",
+  "source": "https://routerai.ru/api/v1/models/deepseek/deepseek-v4.1-flash/endpoints",
+  "http_method": "GET",
+  "authentication": false,
+  "response": {
+    "data": {
+      "id": "deepseek/deepseek-v4.1-flash",
+      "name": "DeepSeek: DeepSeek V4.1 Flash",
+      "created": 1789021285,
+      "description": "DeepSeek V4.1 Flash — это разреженная модель смеси экспертов от DeepSeek, представляющая экономичный уровень семейства V4.1. DeepSeek сообщает, что она превосходит V4 Pro по производительности, скорости и времени выполнения задач, поэтому она находится выше предыдущего флагмана, а не ниже.\n\nОна подходит для кодирования, рассуждений и агентных рабочих процессов, и особенно сильна в задачах с длинным горизонтом, которые должны выполняться до завершения на протяжении многих шагов.",
+      "architecture": {
+        "modality": "text+image->text",
+        "tokenizer": "DeepSeek",
+        "instruct_type": null,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ]
+      },
+      "endpoints": [
+        {
+          "name": "BytePlus | deepseek/deepseek-v4.1-flash",
+          "provider_name": "BytePlus",
+          "tag": "byteplus",
+          "country": "sg",
+          "countries": [
+            "sg"
+          ],
+          "context_length": 1048576,
+          "max_completion_tokens": 393216,
+          "supported_parameters": [
+            "frequency_penalty",
+            "include_reasoning",
+            "logit_bias",
+            "logprobs",
+            "max_tokens",
+            "min_p",
+            "parallel_tool_calls",
+            "presence_penalty",
+            "reasoning",
+            "reasoning_effort",
+            "repetition_penalty",
+            "response_format",
+            "seed",
+            "stop",
+            "structured_outputs",
+            "temperature",
+            "tool_choice",
+            "tools",
+            "top_k",
+            "top_logprobs",
+            "top_p"
+          ],
+          "status": 0,
+          "preferred": true,
+          "pricing": {
+            "prompt": 3.59499855e-05,
+            "completion": 0.000143799942,
+            "input_cache_read": 7.1899971e-07
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": [
+            {
+              "type": "time-of-day",
+              "prompt": 1.797499275e-05,
+              "utc_end": 0,
+              "utc_days": [
+                "saturday",
+                "sunday"
+              ],
+              "utc_start": 0,
+              "completion": 7.1899971e-05,
+              "input_cache_read": 3.59499855e-07
+            },
+            {
+              "type": "time-of-day",
+              "prompt": 1.797499275e-05,
+              "utc_end": 100,
+              "utc_days": [
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday"
+              ],
+              "utc_start": 0,
+              "completion": 7.1899971e-05,
+              "input_cache_read": 3.59499855e-07
+            },
+            {
+              "type": "time-of-day",
+              "prompt": 3.59499855e-05,
+              "utc_end": 400,
+              "utc_days": [
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday"
+              ],
+              "utc_start": 100,
+              "completion": 0.000143799942,
+              "input_cache_read": 7.1899971e-07
+            },
+            {
+              "type": "time-of-day",
+              "prompt": 1.797499275e-05,
+              "utc_end": 600,
+              "utc_days": [
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday"
+              ],
+              "utc_start": 400,
+              "completion": 7.1899971e-05,
+              "input_cache_read": 3.59499855e-07
+            },
+            {
+              "type": "time-of-day",
+              "prompt": 3.59499855e-05,
+              "utc_end": 1000,
+              "utc_days": [
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday"
+              ],
+              "utc_start": 600,
+              "completion": 0.000143799942,
+              "input_cache_read": 7.1899971e-07
+            },
+            {
+              "type": "time-of-day",
+              "prompt": 1.797499275e-05,
+              "utc_end": 0,
+              "utc_days": [
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday"
+              ],
+              "utc_start": 1000,
+              "completion": 7.1899971e-05,
+              "input_cache_read": 3.59499855e-07
+            }
+          ]
+        },
+        {
+          "name": "Baidu | deepseek/deepseek-v4.1-flash",
+          "provider_name": "Baidu",
+          "tag": "baidu",
+          "country": "cn",
+          "countries": [
+            "cn"
+          ],
+          "context_length": 1048576,
+          "quantization": "fp8",
+          "max_completion_tokens": 393216,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "temperature",
+            "top_p",
+            "max_tokens",
+            "stop",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 7.595251482e-06,
+            "completion": 3.0381005928e-05,
+            "input_cache_read": 1.5190502964e-07
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "DeepInfra | deepseek/deepseek-v4.1-flash",
+          "provider_name": "DeepInfra",
+          "tag": "deepinfra",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 1048576,
+          "quantization": "fp8",
+          "max_completion_tokens": 393216,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "stop",
+            "frequency_penalty",
+            "presence_penalty",
+            "repetition_penalty",
+            "top_k",
+            "seed",
+            "min_p",
+            "logit_bias",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "response_format"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 1.67766599e-05,
+            "completion": 5.03299797e-05,
+            "input_cache_read": 5.03299797e-07
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "DeepInfra | deepseek/deepseek-v4.1-flash",
+          "provider_name": "DeepInfra",
+          "tag": "deepinfra/flex",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 1048576,
+          "quantization": "fp8",
+          "max_completion_tokens": 393216,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "stop",
+            "frequency_penalty",
+            "presence_penalty",
+            "repetition_penalty",
+            "top_k",
+            "seed",
+            "min_p",
+            "logit_bias",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "response_format"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 1.342132792e-05,
+            "completion": 4.026398376e-05,
+            "input_cache_read": 4.026398376e-07
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "DeepInfra | deepseek/deepseek-v4.1-flash",
+          "provider_name": "DeepInfra",
+          "tag": "deepinfra/priority",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 1048576,
+          "quantization": "fp8",
+          "max_completion_tokens": 393216,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "stop",
+            "frequency_penalty",
+            "presence_penalty",
+            "repetition_penalty",
+            "top_k",
+            "seed",
+            "min_p",
+            "logit_bias",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "response_format"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 2.516498985e-05,
+            "completion": 7.549496955e-05,
+            "input_cache_read": 7.549496955e-07
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "Wafer | deepseek/deepseek-v4.1-flash",
+          "provider_name": "Wafer",
+          "tag": "wafer",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 1048576,
+          "quantization": "mxfp4",
+          "max_completion_tokens": 1048576,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "temperature",
+            "top_p",
+            "top_k",
+            "min_p",
+            "frequency_penalty",
+            "presence_penalty",
+            "repetition_penalty",
+            "stop",
+            "seed",
+            "max_tokens",
+            "logit_bias",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 7.6257545e-06,
+            "completion": 7.32072432e-05,
+            "input_cache_read": 2.74527162e-06
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "InferenceNet | deepseek/deepseek-v4.1-flash",
+          "provider_name": "InferenceNet",
+          "tag": "inference-net",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 1040000,
+          "quantization": "fp8",
+          "max_completion_tokens": 393216,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "stop",
+            "frequency_penalty",
+            "presence_penalty",
+            "seed",
+            "top_k",
+            "min_p",
+            "logit_bias",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "repetition_penalty"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 1.2342828355e-05,
+            "completion": 7.1899971e-05,
+            "input_cache_read": 9.5866628e-07
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "River | deepseek/deepseek-v4.1-flash",
+          "provider_name": "River",
+          "tag": "river",
+          "country": "fi",
+          "countries": [
+            "fi",
+            "is"
+          ],
+          "context_length": 1048576,
+          "quantization": "unknown",
+          "max_completion_tokens": 393216,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "logprobs",
+            "top_logprobs",
+            "temperature",
+            "top_p",
+            "top_k",
+            "seed",
+            "max_tokens",
+            "stop",
+            "reasoning_effort"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 1.83018108e-05,
+            "completion": 7.32072432e-05,
+            "input_cache_read": 3.66036216e-07
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "Relace | deepseek/deepseek-v4.1-flash",
+          "provider_name": "Relace",
+          "tag": "relace",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 1048576,
+          "quantization": "fp4",
+          "max_completion_tokens": 1048576,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "temperature",
+            "top_p",
+            "top_k",
+            "min_p",
+            "stop",
+            "max_tokens",
+            "logit_bias",
+            "frequency_penalty",
+            "presence_penalty",
+            "repetition_penalty",
+            "tools",
+            "tool_choice",
+            "response_format",
+            "structured_outputs"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 1.83018108e-05,
+            "completion": 7.6257545e-05,
+            "input_cache_read": 4.5754527e-07
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "Alibaba | deepseek/deepseek-v4.1-flash",
+          "provider_name": "Alibaba",
+          "tag": "alibaba",
+          "country": "sg",
+          "countries": [
+            "sg",
+            "cn"
+          ],
+          "context_length": 1000000,
+          "quantization": "unknown",
+          "max_completion_tokens": 393216,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "seed",
+            "presence_penalty",
+            "response_format",
+            "top_k",
+            "frequency_penalty",
+            "stop",
+            "tools",
+            "tool_choice"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 2.15699913e-05,
+            "completion": 8.62799652e-05,
+            "input_cache_read": 4.31399826e-07
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": [
+            {
+              "type": "time-of-day",
+              "prompt": 2.15699913e-05,
+              "utc_end": 1400,
+              "utc_start": 0,
+              "completion": 8.62799652e-05,
+              "input_cache_read": 4.31399826e-07
+            },
+            {
+              "type": "time-of-day",
+              "prompt": 1.078499565e-05,
+              "utc_end": 0,
+              "utc_start": 1400,
+              "completion": 4.31399826e-05,
+              "input_cache_read": 2.15699913e-07
+            }
+          ]
+        },
+        {
+          "name": "CoreWeave | deepseek/deepseek-v4.1-flash",
+          "provider_name": "CoreWeave",
+          "tag": "coreweave",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 1048576,
+          "quantization": "fp8",
+          "max_completion_tokens": 1048576,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "top_k",
+            "repetition_penalty",
+            "frequency_penalty",
+            "presence_penalty",
+            "stop",
+            "seed",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "logprobs",
+            "top_logprobs"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 1.98269617e-05,
+            "completion": 8.99839031e-05,
+            "input_cache_read": 3.0503018e-07
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "Reka | deepseek/deepseek-v4.1-flash",
+          "provider_name": "Reka",
+          "tag": "reka",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 1048576,
+          "quantization": "unknown",
+          "max_completion_tokens": 393216,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "logprobs",
+            "top_logprobs",
+            "temperature",
+            "top_p",
+            "top_k",
+            "max_tokens",
+            "stop",
+            "seed",
+            "frequency_penalty",
+            "presence_penalty",
+            "reasoning_effort"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 1.83018108e-05,
+            "completion": 9.76096576e-05,
+            "input_cache_read": 1.22012072e-06
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "Cohere | deepseek/deepseek-v4.1-flash",
+          "provider_name": "Cohere",
+          "tag": "cohere",
+          "country": "ca",
+          "countries": [
+            "ca"
+          ],
+          "context_length": 1048576,
+          "quantization": "fp8",
+          "max_completion_tokens": 384000,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "stop",
+            "frequency_penalty",
+            "presence_penalty",
+            "top_k",
+            "seed",
+            "structured_outputs",
+            "response_format",
+            "tools",
+            "tool_choice",
+            "logprobs",
+            "top_logprobs",
+            "parallel_tool_calls",
+            "reasoning_effort",
+            "repetition_penalty"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 2.974044255e-05,
+            "completion": 0.0001006599594,
+            "input_cache_read": 4.5754527e-07
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "Ionstream | deepseek/deepseek-v4.1-flash",
+          "provider_name": "Ionstream",
+          "tag": "ionstream",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 1048576,
+          "quantization": "unknown",
+          "max_completion_tokens": 943718,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "frequency_penalty",
+            "logit_bias",
+            "presence_penalty",
+            "seed",
+            "stop",
+            "top_k",
+            "top_p",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "logprobs",
+            "top_logprobs"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 3.0503018e-05,
+            "completion": 0.000106760563,
+            "input_cache_read": 2.28772635e-06
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "Crusoe | deepseek/deepseek-v4.1-flash",
+          "provider_name": "Crusoe",
+          "tag": "crusoe",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 1048576,
+          "quantization": "fp8",
+          "max_completion_tokens": 393216,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "stop",
+            "frequency_penalty",
+            "presence_penalty",
+            "seed",
+            "min_p",
+            "repetition_penalty",
+            "top_k",
+            "logit_bias",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 3.2287444553e-05,
+            "completion": 0.00013360321884,
+            "input_cache_read": 7.793521099e-07
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "Crusoe | deepseek/deepseek-v4.1-flash",
+          "provider_name": "Crusoe",
+          "tag": "crusoe/priority",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 1048576,
+          "quantization": "fp8",
+          "max_completion_tokens": 393216,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "stop",
+            "frequency_penalty",
+            "presence_penalty",
+            "seed",
+            "min_p",
+            "repetition_penalty",
+            "top_k",
+            "logit_bias",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 8.84579118418541e-05,
+            "completion": 0.000366032738655948,
+            "input_cache_read": 2.13519097549303e-06
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "DigitalOcean | deepseek/deepseek-v4.1-flash",
+          "provider_name": "DigitalOcean",
+          "tag": "digitalocean",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 1048576,
+          "quantization": "unknown",
+          "max_completion_tokens": 1048576,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "temperature",
+            "top_p",
+            "max_tokens",
+            "response_format",
+            "logprobs",
+            "top_logprobs",
+            "structured_outputs",
+            "tools",
+            "tool_choice"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 3.431589525e-05,
+            "completion": 0.000137263581,
+            "input_cache_read": 6.86317905e-07
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "Makora | deepseek/deepseek-v4.1-flash",
+          "provider_name": "Makora",
+          "tag": "makora",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 1048576,
+          "quantization": "fp8",
+          "max_completion_tokens": 943718,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "temperature",
+            "top_p",
+            "top_k",
+            "frequency_penalty",
+            "presence_penalty",
+            "repetition_penalty",
+            "stop",
+            "max_tokens",
+            "seed",
+            "min_p",
+            "logit_bias",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "logprobs",
+            "top_logprobs"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 3.96539234e-05,
+            "completion": 0.0001784426553,
+            "input_cache_read": 8.84587522e-07
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "Fireworks | deepseek/deepseek-v4.1-flash",
+          "provider_name": "Fireworks",
+          "tag": "fireworks",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 1048576,
+          "quantization": "unknown",
+          "max_completion_tokens": 393216,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "stop",
+            "frequency_penalty",
+            "presence_penalty",
+            "top_k",
+            "repetition_penalty",
+            "logit_bias",
+            "logprobs",
+            "top_logprobs",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 4.5754527e-05,
+            "completion": 0.000183018108,
+            "input_cache_read": 9.1509054e-07
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "SiliconFlow | deepseek/deepseek-v4.1-flash",
+          "provider_name": "SiliconFlow",
+          "tag": "siliconflow",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 1048576,
+          "quantization": "fp8",
+          "max_completion_tokens": 393216,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "temperature",
+            "top_p",
+            "top_k",
+            "frequency_penalty",
+            "max_tokens",
+            "response_format",
+            "tools",
+            "tool_choice"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 4.5754527e-05,
+            "completion": 0.000183018108,
+            "input_cache_read": 9.1509054e-07
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "Venice | deepseek/deepseek-v4.1-flash",
+          "provider_name": "Venice",
+          "tag": "venice",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 1000000,
+          "quantization": "fp8",
+          "max_completion_tokens": 262144,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "stop",
+            "frequency_penalty",
+            "presence_penalty",
+            "top_k",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 4.5754527e-05,
+            "completion": 0.000183018108,
+            "input_cache_read": 1.143863175e-06
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "Parasail | deepseek/deepseek-v4.1-flash",
+          "provider_name": "Parasail",
+          "tag": "parasail",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 1048576,
+          "quantization": "fp8",
+          "max_completion_tokens": 1048576,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "frequency_penalty",
+            "presence_penalty",
+            "repetition_penalty",
+            "seed",
+            "stop",
+            "top_k",
+            "logit_bias",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 4.5754527e-05,
+            "completion": 0.000183018108,
+            "input_cache_read": 9.1509054e-07
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "Parasail | deepseek/deepseek-v4.1-flash",
+          "provider_name": "Parasail",
+          "tag": "parasail/priority",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 1048576,
+          "quantization": "fp8",
+          "max_completion_tokens": 1048576,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "frequency_penalty",
+            "presence_penalty",
+            "repetition_penalty",
+            "seed",
+            "stop",
+            "top_k",
+            "logit_bias",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 6.86317905e-05,
+            "completion": 0.000274527162,
+            "input_cache_read": 1.37263581e-06
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "Together | deepseek/deepseek-v4.1-flash",
+          "provider_name": "Together",
+          "tag": "together",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 1048576,
+          "quantization": "unknown",
+          "max_completion_tokens": 393216,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "stop",
+            "frequency_penalty",
+            "presence_penalty",
+            "top_k",
+            "repetition_penalty",
+            "logit_bias",
+            "min_p",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "logprobs",
+            "top_logprobs",
+            "reasoning_effort"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 4.5754527e-05,
+            "completion": 0.000183018108,
+            "input_cache_read": 9.1509054e-07
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "BaseTen | deepseek/deepseek-v4.1-flash",
+          "provider_name": "BaseTen",
+          "tag": "baseten",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 1048576,
+          "quantization": "unknown",
+          "max_completion_tokens": 262144,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "stop",
+            "frequency_penalty",
+            "presence_penalty",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "parallel_tool_calls"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 4.5754527e-05,
+            "completion": 0.000183018108,
+            "input_cache_read": 1.06760563e-06
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "Modal | deepseek/deepseek-v4.1-flash",
+          "provider_name": "Modal",
+          "tag": "modal",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 1048576,
+          "quantization": "unknown",
+          "max_completion_tokens": 1048576,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "temperature",
+            "top_p",
+            "stop",
+            "max_tokens",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 4.5754527e-05,
+            "completion": 0.000183018108,
+            "input_cache_read": 4.5754527e-06
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "Google Vertex | deepseek/deepseek-v4.1-flash",
+          "provider_name": "Google Vertex",
+          "tag": "google-vertex",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 1048576,
+          "quantization": "unknown",
+          "max_completion_tokens": 1048576,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "seed",
+            "response_format",
+            "top_k",
+            "repetition_penalty",
+            "frequency_penalty",
+            "presence_penalty",
+            "stop",
+            "tools",
+            "tool_choice",
+            "structured_outputs",
+            "logprobs",
+            "top_logprobs"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 4.5754527e-05,
+            "completion": 0.000183018108,
+            "input_cache_read": 4.5754527e-06
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "Featherless | deepseek/deepseek-v4.1-flash",
+          "provider_name": "Featherless",
+          "tag": "featherless",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 262144,
+          "quantization": "fp8",
+          "max_completion_tokens": 32768,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "stop",
+            "frequency_penalty",
+            "presence_penalty",
+            "repetition_penalty",
+            "top_k",
+            "min_p",
+            "seed",
+            "tools",
+            "tool_choice"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 4.5754527e-05,
+            "completion": 0.000183018108,
+            "input_cache_read": 4.5754527e-06
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "Yandex | deepseek/deepseek-v4.1-flash",
+          "provider_name": "Yandex",
+          "tag": "yandex",
+          "country": "ru",
+          "countries": [
+            "ru"
+          ],
+          "context_length": 1048576,
+          "max_completion_tokens": 393216,
+          "supported_parameters": [
+            "frequency_penalty",
+            "include_reasoning",
+            "logit_bias",
+            "logprobs",
+            "max_tokens",
+            "min_p",
+            "parallel_tool_calls",
+            "presence_penalty",
+            "reasoning",
+            "reasoning_effort",
+            "repetition_penalty",
+            "response_format",
+            "seed",
+            "stop",
+            "structured_outputs",
+            "temperature",
+            "tool_choice",
+            "tools",
+            "top_k",
+            "top_logprobs",
+            "top_p"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "image": 0.0,
+            "prompt": 0.00039,
+            "request": 0.0,
+            "completion": 0.00065,
+            "web_search": 0.0,
+            "image_output": 0.0,
+            "input_cache_read": 9.75e-05,
+            "internal_reasoning": 0.0
+          },
+          "pricing_units": {
+            "image": "token",
+            "prompt": "token",
+            "request": "request",
+            "completion": "token",
+            "web_search": "request",
+            "image_output": "token",
+            "input_cache_read": "token",
+            "internal_reasoning": "token"
+          },
+          "variable_pricings": []
+        }
+      ]
+    }
+  }
+}

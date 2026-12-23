@@ -12,6 +12,7 @@ from pathlib import Path
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from src.cases.document_type import DocumentMessage
+from src.field_rules import UNIT_ALIASES, complete_basis_date, exact_count_word_operand
 from src.schemas.document_schemas import (
     DocumentValidation,
     ValidationIssue,
@@ -97,13 +98,41 @@ def message_index(messages: list[DocumentMessage]) -> dict[str, DocumentMessage]
     return {message.id: message for message in messages}
 
 
-def _check_source(source: SourceQuote, indexed: dict[str, DocumentMessage], *, path: str) -> None:
+# Подтверждение предложения ассистента (Р34): «да», «верно», «всё так» в начале следующей реплики.
+_CONFIRMATION = re.compile(
+    r"\s*(?:да|верно|все верно|всё верно|все так|всё так|правильно|подтверждаю|точно|ок|ага|угу)(?![а-яёa-z])",
+    re.IGNORECASE,
+)
+
+
+def _confirmed_proposals(proposal: ExtractionProposal, messages: list[DocumentMessage]) -> dict[str, set[str]]:
+    """Реплики ассистента, подтверждённые следующей репликой пользователя, — по полям.
+
+    Реплика ассистента становится источником поля, только если в цитатах того же поля есть
+    и само подтверждение (Р34).
+    """
+    following = {message.id: after for message, after in zip(messages, messages[1:])}
+    confirmed = {}
+    for name, field in proposal.fields.items():
+        cited = {source.message_id for source in field.evidence}
+        confirmed[name] = {
+            message.id for message in messages
+            if message.role == "assistant" and message.id in cited
+            and (after := following.get(message.id)) is not None and after.role == "user"
+            and after.id in cited and _CONFIRMATION.match(after.text)
+        }
+    return confirmed
+
+
+def _check_source(
+    source: SourceQuote, indexed: dict[str, DocumentMessage], *, path: str, confirmed: set[str] = frozenset(),
+) -> None:
     """Путь состоит из имён полей схемы и индексов, без цитат или модельных ID в ошибке."""
     message = indexed.get(source.message_id)
 
-    if message is None or message.role != "user":
+    if message is None or (message.role != "user" and source.message_id not in confirmed):
         raise ExtractionError(
-            f"{path}.message_id: Источник должен ссылаться на существующую реплику user",
+            f"{path}.message_id: Источник должен ссылаться на реплику user или подтверждённое предложение assistant",
             code="invalid_source", repair_paths=(f"{path}.message_id", f"{path}.quote"),
         )
 
@@ -128,13 +157,24 @@ def _has_whole_numeric_source(
     pattern = re.compile(rf"(?<!\d){re.escape(value)}(?!\d)")
     for source in sources:
         text = indexed[source.message_id].text
-        for quote_match in re.finditer(re.escape(source.quote), text):
-            # Не ограничиваем поиск концом цитаты: lookahead должен видеть
-            # следующую цифру в исходном тексте, даже если цитата обрезана.
-            value_match = pattern.search(text, quote_match.start())
-            if value_match is not None and value_match.end() <= quote_match.end():
-                return True
+        # Сначала дословно, затем с группами цифр, сведёнными в цифры подряд (решение Р3).
+        for quote, body in ((source.quote, text), (join_digit_groups(source.quote), join_digit_groups(text))):
+            for quote_match in re.finditer(re.escape(quote), body):
+                # Не ограничиваем поиск концом цитаты: lookahead должен видеть
+                # следующую цифру в исходном тексте, даже если цитата обрезана.
+                value_match = pattern.search(body, quote_match.start())
+                if value_match is not None and value_match.end() <= quote_match.end():
+                    return True
     return False
+
+
+# Группы цифр через пробел или дефис: «4070 2810 …», «044-525-225».
+_DIGIT_GROUPS = re.compile(r"\d+(?:[   \-‐‑–]\d+)+")
+
+
+def join_digit_groups(text: str) -> str:
+    """Сводит группы цифр через пробел или дефис в цифры подряд; остальной текст не меняется."""
+    return _DIGIT_GROUPS.sub(lambda match: re.sub(r"\D", "", match.group()), text)
 
 
 _EMAIL_PARTS = re.compile(r'''[^\s<>()\[\]{}«»“”‘’",;:!?]+''')
@@ -151,6 +191,11 @@ _CARD_PARTS = re.compile(
     rf"(?:(?<=[{_CARD_MASK_CHARS}]){_CARD_SEPARATOR}[0-9]+(?:{_CARD_SEPARATOR}[0-9]{{4}}){{0,2}})?"
     rf"|[0-9]+(?:{_CARD_SEPARATOR}[0-9]+)*)(?![\w{_CARD_MASK_CHARS}])"
 )
+
+
+# Полный номер карты — 13–19 цифр подряд или группами; в поле пишется только маска ****NNNN (Р25).
+_FULL_CARD = re.compile(r"(?<![0-9*])[0-9](?:[\s\-‐‑–]?[0-9]){12,18}(?![0-9*])")
+_FULL_CARD_MASK = re.compile(r"\*{4}([0-9]{4})")
 
 
 def _has_whole_contact_source(
@@ -211,11 +256,21 @@ def _has_whole_unit_source(
     return any(pattern.search(indexed[source.message_id].text) for source in sources)
 
 
+def _has_equivalent_unit_source(unit: str, sources: list[SourceQuote], indexed: dict[str, DocumentMessage]) -> bool:
+    """Accept only existing unit spelling or a finite same-unit alias, never scale conversion."""
+    options = {unit}
+    for group in UNIT_ALIASES:
+        if unit in group:
+            options.update(group)
+    return any(_has_whole_unit_source(option, sources, indexed) for option in options)
+
+
 _NUMBER = r"[+-]?(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[.,]\d+)?"
 # Число может примыкать к известной единице, но не к произвольному слову/артикулу.
 _ATTACHED_UNIT = (
     r"(?:руб(?:лей|ля|ль)?|р|коп(?:еек|ейки|ейку|ейка)?|шт(?:ук(?:а|и|у)?)?|"
-    r"кг|гр|мг|г|т|мл|л|км|см|мм|м[²³23]?|ч(?:ас(?:а|ов)?)?|мин|сек|"
+    # «17к», «15k» — тысячи: итог считается формулой «17 * 1000» с операндом из цитаты.
+    r"кг|гр|мг|г|т|мл|л|км|см|мм|м[²³23]?|ч(?:ас(?:а|ов)?)?|мин|сек|к|k|"
     r"уп(?:ак(?:ов(?:ка|ки|ок))?)?|короб(?:ка|ки|ок)|комплект(?:а|ов)?)"
 )
 NUMBERS = re.compile(
@@ -254,28 +309,58 @@ def _numbers_in(quotes: list[str]) -> set[Decimal]:
     return numbers
 
 
+def _count_word_value(quote: str, message: str) -> Decimal | None:
+    word = quote.strip()
+    count = exact_count_word_operand(word)
+    if count is None:
+        return None
+    occurrences = list(re.finditer(rf"(?<!\w){re.escape(word)}(?!\w)", message))
+    # A one-word quote cannot distinguish identical occurrences in the same message.
+    if not occurrences or any(
+        re.search(r"(?:\bпримерно|\bприблизительно|\bоколо|\bпорядка|\bгде[ -]то)\s+$",
+                  message[:match.start()], re.IGNORECASE)
+        for match in occurrences
+    ):
+        return None
+    return Decimal(str(count))
+
+
+def _cited_word_counts(field: ProposedField, indexed: dict[str, DocumentMessage]) -> set[Decimal]:
+    """Lexical numeric support only: role, approximation and chronology remain semantic."""
+    counts = set()
+    for source in field.evidence:
+        for match in re.finditer(r"[^\W\d_]+", source.quote):
+            value = _count_word_value(match.group(), indexed[source.message_id].text)
+            if value is not None:
+                counts.add(value)
+    return counts
+
+
 def _calculate(
     plan: Calculation, indexed: dict[str, DocumentMessage], target: str, *, source_path: str,
+    confirmed: set[str] = frozenset(), allow_word_counts: bool = False,
 ) -> tuple[float, str]:
     values: dict[str, Decimal] = {}
     for index, operand in enumerate(plan.operands):
-        _check_source(operand.source, indexed, path=f"{source_path}.operands[{index}].source")
-
-        if not any(
-            match.group() == operand.source.quote.strip()
-            for match in NUMBERS.finditer(indexed[operand.source.message_id].text)
-        ):
-            if re.fullmatch(_NUMBER, operand.source.quote.strip()):
-                raise ExtractionError("Операнд должен быть целым числовым фрагментом, а не частью числа", code="invalid_operand")
-            # Текст уходит в ремонт: фраза вместо числа требует иной подсказки, чем часть числа.
-            raise ExtractionError(
-                "quote операнда — ровно одно число без слов и единиц ('8700', а не '5 шт. по 8700 рублей'). "
-                "Для итога по строкам дай каждому количеству и цене свой операнд: q1 * p1 + q2 * p2.",
-                code="invalid_operand",
-            )
+        _check_source(operand.source, indexed, path=f"{source_path}.operands[{index}].source", confirmed=confirmed)
+        text = indexed[operand.source.message_id].text
+        quote = operand.source.quote.strip()
+        if any(match.group() == quote for match in NUMBERS.finditer(text)):
+            value = _decimal(quote)
+        else:
+            # Exact lexical quantities can participate in item calculations. Do not treat
+            # an arbitrary word as a monetary operand. Role and precision are semantic.
+            value = (_count_word_value(quote, text)
+                     if allow_word_counts or (target.startswith("items[") and target.endswith((".quantity", ".unit_price_rub")))
+                     else None)
+            if value is None:
+                raise ExtractionError(
+                    "Операнд — полный числовой фрагмент из источника без единиц или точное словесное количество позиции. "
+                    "Не используй обрезанное число или приблизительное количество.", code="invalid_operand",
+                )
         if operand.name in values:
             raise ExtractionError("Повторяющееся имя операнда", code="invalid_calculation")
-        values[operand.name] = _decimal(operand.source.quote)
+        values[operand.name] = value
     try:
         tree = ast.parse(plan.expression, mode="eval")
         if len(list(ast.walk(tree))) > 64:
@@ -286,9 +371,15 @@ def _calculate(
             if isinstance(node, ast.Name) and node.id in values:
                 used.add(node.id)
                 return values[node.id]
-            # Константы — только для процентов и перевода единиц (кг↔г, ч↔мин).
+            # Константы — только для процентов, перевода единиц (кг↔г, ч↔мин) и сокращённых тысяч («17к»).
             if isinstance(node, ast.Constant) and type(node.value) is int and node.value in (0, 1, 60, 100, 1000):
                 return Decimal(node.value)
+            # Число, равное объявленному операнду, — тот же операнд: его цитата уже проверена («32 * 1000»).
+            if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+                same = [name for name, value in values.items() if value == Decimal(str(node.value))]
+                if same:
+                    used.update(same)
+                    return values[same[0]]
             if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
                 value = evaluate(node.operand)
                 return value if isinstance(node.op, ast.UAdd) else -value
@@ -395,13 +486,152 @@ def requisite_source_candidates(name: str, messages: list[DocumentMessage]) -> l
         if message.role != "user":
             continue
 
-        for match in re.finditer(pattern, message.text):
-            value = match.group()
-            identity = (message.id, value)
+        matches = [(match.group(), match.group()) for match in re.finditer(pattern, message.text)
+                   if name != "recipient_email" or not _split_email(message.text, match.start())]
+        if name != "recipient_email":
+            # Группы цифр через пробел или дефис: цитата дословная, формат — по цифрам подряд.
+            matches += [(match.group(), join_digit_groups(match.group())) for match in _DIGIT_GROUPS.finditer(message.text)]
+        for quote, value in matches:
+            identity = (message.id, quote)
             if identity not in seen and not invalid_format(name, value):
-                candidates.append({"message_id": message.id, "quote": value})
+                candidates.append({"message_id": message.id, "quote": quote})
                 seen.add(identity)
     return candidates
+
+
+def literal_requisite_facts(
+    name: str, messages: list[DocumentMessage], field: ProposedField | None = None,
+) -> dict | None:
+    """Python facts, not semantic verdicts, for the three literal digit fields.
+
+    Scan a conservative superset of the sources accepted by _check_source and
+    _has_whole_numeric_source: user text and potentially confirmed assistant text,
+    both contiguous digits and joined digit groups. A nonempty inventory is only
+    a set of possible values, not evidence of role, selection or confirmation.
+    An empty inventory excludes a fillable value under this literal-copy contract.
+    Do not use this closed-world inference for email, dates, amounts or names.
+    """
+    if name not in ("recipient_inn", "recipient_account", "recipient_bik"):
+        return None
+    eligible = []
+    for i, message in enumerate(messages):
+        if message.role == "user":
+            eligible.append((message, None))
+        elif i + 1 < len(messages):
+            after = messages[i + 1]
+            if after.role == "user" and _CONFIRMATION.match(after.text):
+                # Potential confirmation only. Jev still resolves which proposal
+                # was actually accepted, including corrections and alternatives.
+                eligible.append((message, after.id))
+    pattern = _REQUISITE_FORMATS[name][0]
+    candidates = []
+    seen = set()
+    for message, confirmation in eligible:
+        fragments = [(m.group(), m.group()) for m in re.finditer(rf"(?<!\d){pattern}(?!\d)", message.text)]
+        fragments += [(m.group(), join_digit_groups(m.group())) for m in _DIGIT_GROUPS.finditer(message.text)]
+        for quote, value in fragments:
+            if invalid_format(name, value) or (message.id, quote) in seen:
+                continue
+            seen.add((message.id, quote))
+            item = {"message_id": message.id, "quote": quote, "value": value}
+            if confirmation is not None:
+                item["potential_confirmation_message_id"] = confirmation
+            candidates.append(item)
+    # Report shape of cited fragments, even for an LLM-supplied invalid/null.
+    # Never assert that the fragment belongs to this field or buyer.
+    indexed = message_index(messages)
+    cited = []
+    for source in field.evidence if field is not None else ():
+        message = indexed.get(source.message_id)
+        if message is None or source.quote not in message.text:
+            continue
+        # Complete grouped spans, or complete contiguous ASCII digit runs. Do
+        # not treat a clipped substring of a longer source number as evidence.
+        for match in re.finditer(r"[0-9]+(?:[ \u00a0\u202f\-‐‑–][0-9]+)*", message.text):
+            if not any(start <= match.start() and match.end() <= start + len(source.quote)
+                       for start in (m.start() for m in re.finditer(re.escape(source.quote), message.text))):
+                continue
+            value = join_digit_groups(match.group())
+            cited.append({"message_id": message.id, "quote": match.group(),
+                          "digit_count": len(value), "matches_format": not invalid_format(name, value)})
+    return {"scope": "literal_digit_copy_only", "format_rule": _REQUISITE_FORMATS[name][1],
+            "format_valid_candidates": candidates,
+            "fillable_format_possible": bool(candidates),
+            "cited_numeric_fragments": cited}
+
+
+# Латинский фрагмент через один пробел перед адресом: «buh client35@mail.example».
+_EMAIL_FRAGMENT = re.compile(r"(?:^|\s)([A-Za-z0-9._%+-]+) $")
+_EMAIL_CUES = frozenset({"email", "e-mail", "mail", "mailto"})
+
+
+def _split_email(text: str, start: int) -> bool:
+    """Адрес с пробелом внутри: корректная на вид часть — не отдельный вариант для Jev."""
+    fragment = _EMAIL_FRAGMENT.search(text, 0, start)
+    return fragment is not None and fragment[1].casefold() not in _EMAIL_CUES
+
+
+# Число с процентом, денежной или счётной единицей: «скидка 10%», «2 шт.», «2200 рублей».
+_COUNTED_UNIT = re.compile(
+    r"\s?(?:%|процент|руб|р\.|₽|коп|тыс|т\.\s?р|тыщ|шт|штук|ед\.|кг|упак|компл|короб|пач|рул|час|ч\.|"
+    r"к(?![а-яёa-z])|k(?![a-z]))",
+    re.IGNORECASE,
+)
+# «27,5 тыс. рублей», «32 тыщ» и «17к» используются как 27 500, 32 000 и 17 000.
+_THOUSANDS = re.compile(r"\s?(?:тыс|тыщ|т\.\s?р|к(?![а-яёa-z])|k(?![a-z]))", re.IGNORECASE)
+
+
+def unaccounted_user_numbers(
+    proposal: ExtractionProposal, fields: PreparedFields, messages: list[DocumentMessage],
+) -> list[dict]:
+    """Числа пользователя с единицей или процентом, которых нет ни в значениях полей, ни в операндах.
+
+    Факт Python для Jev: подсказка о пропущенной скидке, исправлении или позиции, а не доказательство.
+    """
+    used: set[Decimal] = set()
+    prepared = fields.model_dump(mode="json")
+    numbers = [prepared[name]["value"] for name in ("amount_rub", "vat_rate_percent") if name in prepared]
+    lines = []
+    for item in prepared.get("items", {}).get("value") or []:
+        numbers += [item["quantity"], item["unit_price_rub"]]
+        if item["quantity"] is not None and item["unit_price_rub"] is not None:
+            lines.append(Decimal(str(item["quantity"])) * Decimal(str(item["unit_price_rub"])))
+    used.update(Decimal(str(number)) for number in numbers if isinstance(number, (int, float)))
+    used.update(lines)
+    if lines:
+        used.add(sum(lines))  # итог строк таблицы
+    for field in proposal.fields.values():
+        plans = [field.calculation]
+        if isinstance(field.value, list):
+            plans += [getattr(item, name, None) for item in field.value
+                      for name in ("quantity_calculation", "unit_price_calculation")]
+        for operand in (operand for plan in plans if plan is not None for operand in plan.operands):
+            try:
+                used.add(_decimal(operand.source.quote))
+            except ExtractionError:
+                continue
+
+    hints, seen = [], set()
+    for message in messages:
+        if message.role != "user":
+            continue
+        text = message.text
+        kopecks = [(match.start(), match.end(), abs(_decimal(match[1])) + Decimal(match[2]) / 100)
+                   for match in _RUB_KOP.finditer(text)]
+        for match in NUMBERS.finditer(text):
+            # «1500 руб. 50 коп.» — одно число 1500.5, а не два.
+            start, end, value = next(((s, e, v) for s, e, v in kopecks if s <= match.start() < e), (None, None, None))
+            if start is None:
+                if not _COUNTED_UNIT.match(text, match.end()):
+                    continue
+                start, end, value = match.start(), match.end(), _decimal(match.group())
+            values = {value, value * 1000} if _THOUSANDS.match(text, end) else {value}
+            if values & used or (message.id, value) in seen:
+                continue
+            seen.add((message.id, value))
+            hints.append({"message_id": message.id, "number": text[start:end],
+                          "context": text[max(0, start - 40):end + 25]})
+    return hints[:12]
 
 
 def _proposal_sources(proposal: ExtractionProposal) -> list[tuple[SourceQuote, str]]:
@@ -439,18 +669,20 @@ _VERBATIM_FIELDS = frozenset({
     "recipient_inn", "recipient_email", "recipient_account", "recipient_bik",
     "destination_card_masked", "basis_number",
 })
+# Цифровые реквизиты: могут быть записаны группами цифр, value — цифры подряд.
+_DIGIT_REQUISITES = frozenset({"recipient_inn", "recipient_account", "recipient_bik"})
 
 
 def _apply_calculation(
     plan: Calculation, target: str, checked_field: dict, indexed: dict[str, DocumentMessage],
-    calculated: set[str], *, source_path: str,
+    calculated: set[str], *, source_path: str, confirmed: set[str] = frozenset(), allow_word_counts: bool = False,
 ) -> float:
     """Выполняет одну формулу и дописывает её запись и источники в checked_field."""
     if len(calculated) >= 32:
         raise ExtractionError("Допустимо не больше 32 вычислений на предложение", repair_paths=(target,))
 
     try:
-        value, formula = _calculate(plan, indexed, target, source_path=source_path)
+        value, formula = _calculate(plan, indexed, target, source_path=source_path, confirmed=confirmed, allow_word_counts=allow_word_counts)
     except ExtractionError as error:
         if not error.repair_paths:
             error.repair_paths = (target,)
@@ -465,6 +697,7 @@ def _apply_calculation(
 
 def _calculate_field(
     name: str, field: ProposedField, checked_field: dict, indexed: dict[str, DocumentMessage], calculated: set[str],
+    *, confirmed: set[str] = frozenset(), allow_word_counts: bool = False,
 ) -> None:
     """Выполняет формулы поля: общую сумму и количество или цену позиций счёта."""
     if field.calculation is not None:
@@ -476,7 +709,7 @@ def _calculate_field(
             raise ExtractionError(f"{name}: при calculation значение должно быть null", code="conflicting_calculation_value", repair_paths=(name,))
 
         checked_field["value"] = _apply_calculation(
-            field.calculation, name, checked_field, indexed, calculated, source_path=f"{name}.calculation",
+            field.calculation, name, checked_field, indexed, calculated, source_path=f"{name}.calculation", confirmed=confirmed, allow_word_counts=allow_word_counts,
         )
 
     if name == "items" and isinstance(field.value, list):
@@ -491,13 +724,28 @@ def _calculate_field(
                 if getattr(item, key) is not None:
                     raise ExtractionError(f"{target}: при расчёте значение должно быть null", code="conflicting_calculation_value", repair_paths=(target,))
                 checked_field["value"][index][key] = _apply_calculation(
-                    plan, target, checked_field, indexed, calculated, source_path=f"items[{index}].{plan_name}",
+                    plan, target, checked_field, indexed, calculated, source_path=f"items[{index}].{plan_name}", confirmed=confirmed,
                 )
 
 
 def _check_requisite_copy(name: str, value: object, field: ProposedField, indexed: dict[str, DocumentMessage]) -> None:
     """Реквизит скопирован из цитаты дословно и целиком, без обрезанных цифр или адреса."""
+    if name == "recipient_email" and _spoken_email(field):
+        return  # Адрес словами пишет модель: Python проверяет только формат, адрес подтверждает человек (Р24).
     quotes = [source.quote for source in field.evidence]
+    if name == "destination_card_masked" and isinstance(value, str):
+        if _FULL_CARD.fullmatch(value.strip()):
+            raise ExtractionError(
+                "destination_card_masked: полный номер карты не записывается; запиши маску "
+                f"****{re.sub(r'[^0-9]', '', value)[-4:]} из последних 4 цифр, цитата — сам номер",
+                code="invalid_source", repair_paths=(name,),
+            )
+        mask = _FULL_CARD_MASK.fullmatch(value)
+        if mask and any(re.sub(r"[^0-9]", "", match.group()).endswith(mask[1])
+                        for quote in quotes for match in _FULL_CARD.finditer(quote)):
+            return  # Маска полного номера (Р25): последние 4 цифры сверены с номером в цитате.
+    if name in _DIGIT_REQUISITES:
+        quotes += [join_digit_groups(quote) for quote in quotes]
     if name in _VERBATIM_FIELDS and (not isinstance(value, str) or not any(value in q for q in quotes)):
         raise ExtractionError(f"{name}: реквизит должен дословно присутствовать в источнике", repair_paths=(name,))
     if name in {"recipient_email", "destination_card_masked"} and not _has_whole_contact_source(
@@ -510,7 +758,7 @@ def _check_requisite_copy(name: str, value: object, field: ProposedField, indexe
             "и дословную цитату проблемного реквизита.",
             code="invalid_source", repair_paths=(name,),
         )
-    if name in {"recipient_inn", "recipient_account", "recipient_bik"} and not _has_whole_numeric_source(
+    if name in _DIGIT_REQUISITES and not _has_whole_numeric_source(
         value, field.evidence, indexed,
     ):
         raise ExtractionError(
@@ -540,6 +788,7 @@ def _check_items(
     if not isinstance(value, list) or not value:
         raise ExtractionError("items: ожидается непустой список позиций", repair_paths=("items",))
 
+    word_counts = _cited_word_counts(field, indexed)
     for index, item in enumerate(value):
         if item["description"] is not None and not item["description"].strip():
             raise ExtractionError(
@@ -547,19 +796,19 @@ def _check_items(
                 "если товар или услуга не названы, верни description=null.",
                 code="missing_value", repair_paths=(f"items[{index}].description",),
             )
-        if item["unit"] is not None and not _has_whole_unit_source(
+        if item["unit"] is not None and not _has_equivalent_unit_source(
             item["unit"], field.evidence, indexed,
         ):
             raise ExtractionError(
                 f"items[{index}].unit: единица измерения не найдена целиком в указанных репликах user. "
-                "Скопируй исходную форму без изменения окончания или обозначения; "
+                "Предпочти исходную форму или разрешённое сокращение той же единицы; "
                 "если единица не указана, верни unit=null.",
                 code="invalid_source", repair_paths=(f"items[{index}].unit",),
             )
         for key in ("quantity", "unit_price_rub"):
             number = item[key]
             if number is not None and f"items[{index}].{key}" not in calculated:
-                if Decimal(str(number)) not in numbers:
+                if Decimal(str(number)) not in (numbers | word_counts if key == "quantity" else numbers):
                     raise ExtractionError(f"items[{index}].{key}: неподтверждённое число",
                                           repair_paths=(f"items[{index}].{key}",))
             if number is not None and number < 0:
@@ -568,6 +817,7 @@ def _check_items(
 
 def _prepare_field(
     name: str, field: ProposedField, indexed: dict[str, DocumentMessage], calculated: set[str],
+    *, confirmed: set[str] = frozenset(), allow_word_counts: bool = False,
 ) -> dict:
     """Проверяет одно поле; общие ограничения проверяются вызывающим методом."""
     if field.status != "fillable" and field.value is not None:
@@ -577,7 +827,7 @@ def _prepare_field(
                               repair_paths=(f"{name}.evidence",))
 
     checked_field = _raw_field(field)
-    _calculate_field(name, field, checked_field, indexed, calculated)
+    _calculate_field(name, field, checked_field, indexed, calculated, confirmed=confirmed, allow_word_counts=allow_word_counts)
     if checked_field["status"] != "fillable":
         return checked_field
 
@@ -592,13 +842,162 @@ def _prepare_field(
     numbers = _cited_numbers(field, indexed)
     if name in ("amount_rub", "vat_rate_percent") and name not in calculated:
         if not isinstance(value, (int, float)) or Decimal(str(value)) not in numbers:
-            raise ExtractionError(f"{name}: число не подтверждено источником или формулой", code="unsupported_numeric_value", repair_paths=(name,))
+            # Сумму словами Python не разбирает и не отклоняет: её проверяет человек (spelled_amount_issue).
+            if not (name == "amount_rub" and isinstance(value, (int, float)) and _spelled_only(field)):
+                raise ExtractionError(f"{name}: число не подтверждено источником или формулой", code="unsupported_numeric_value", repair_paths=(name,))
     if name == "items":
         _check_items(value, field, indexed, numbers, calculated)
 
+    if name == "basis_date" and not invalid_format(name, value):
+        if not _has_supported_basis_date(value, field, indexed):
+            raise ExtractionError(
+                "basis_date: полная дата YYYY-MM-DD должна подтверждаться цитатами; "
+                "не подставляй отсутствующий год. Неполная дата — invalid/null.",
+                code="invalid_source", repair_paths=(name,),
+            )
     if invalid_format(name, value):
         checked_field.update(status="invalid", value=None, derivation=None)
     return checked_field
+
+
+def _spelled_only(field: ProposedField) -> bool:
+    """В цитатах поля нет ни одной цифры: число названо только словами."""
+    return bool(field.evidence) and not any(re.search(r"\d", source.quote) for source in field.evidence)
+
+
+def spelled_amount_issue(proposal: ExtractionProposal) -> ValidationIssue | None:
+    """Итог, названный только словами: значение сохраняется, но его подтверждает человек.
+
+    Числительные Python не разбирает: способов назвать сумму слишком много,
+    а угадывание ослабило бы детерминированную проверку чисел.
+    """
+    field = proposal.fields.get("amount_rub")
+    if field is None or field.status != "fillable" or field.calculation is not None or not _spelled_only(field):
+        return None
+    return ValidationIssue(
+        path="amount_rub", stage="python", code="spelled_amount",
+        message="Сумма названа словами: Python не подтверждает число, его нужно проверить.",
+    )
+
+
+# Правовая форма в начале названия: аббревиатура (ООО, ИП, АНО, ГБПОУ; латинские двойники букв —
+# «OOO» — тоже; частые формы и строчными, как в голосовом вводе) или полная форма словами.
+# ФИО узнаётся по отчеству.
+_LEGAL_FORM_ABBREVIATION = re.compile(r"[A-ZА-ЯЁ]{2,6}")
+_LOWERCASE_LEGAL_FORMS = frozenset({"ооо", "ао", "пао", "зао", "оао", "нао", "ип", "ано", "нко"})
+_LEGAL_FORM_WORDS = ("общество", "акционерное", "публичное", "индивидуальный предприниматель", "автономная",
+                     "некоммерческ", "государственн", "муниципальн", "федеральн", "товарищество")
+_PATRONYMIC = re.compile(r"(?:ович|евич|овна|евна|ична)$")
+
+
+def recipient_legal_form_issue(proposal: ExtractionProposal) -> ValidationIssue | None:
+    """Покупатель без правовой формы и не ФИО с отчеством: значение сохраняется, его уточняет человек.
+
+    Правовую форму модель не дописывает (решение Р29), поэтому «Ромашка» — верное значение,
+    но для счёта неполное. Организацию от человека Python отличает приблизительно: это просьба
+    уточнить, а не отказ.
+    """
+    field = proposal.fields.get("recipient_name")
+    if field is None or field.status != "fillable" or not isinstance(field.value, str):
+        return None
+    name = field.value.strip().lstrip("«\"'„“ ")
+    words = name.split()
+    if (not words or _LEGAL_FORM_ABBREVIATION.fullmatch(words[0]) or words[0] in _LOWERCASE_LEGAL_FORMS
+            or name.casefold().startswith(_LEGAL_FORM_WORDS)):
+        return None
+    if any(_PATRONYMIC.search(word.casefold()) for word in words[1:]):
+        return None
+    return ValidationIssue(
+        path="recipient_name", stage="python", code="recipient_legal_form_missing",
+        message="У покупателя не указана правовая форма: уточните её (ООО, АО, ИП), если это организация, "
+                "или проверьте ФИО, если это физлицо.",
+    )
+
+
+# Почта словами: «собака» вместо @ (решение Р24 в редакции 2026-11-24).
+_SPOKEN_AT = re.compile(r"собак|собачк", re.IGNORECASE)
+
+
+def _spoken_email(field: ProposedField) -> bool:
+    """Адрес продиктован словами: в цитатах нет @, но есть «собака»."""
+    quotes = [source.quote for source in field.evidence]
+    return bool(quotes) and not any("@" in quote for quote in quotes) and any(_SPOKEN_AT.search(quote) for quote in quotes)
+
+
+def spoken_email_issue(proposal: ExtractionProposal) -> ValidationIssue | None:
+    """Почта, продиктованная словами: Python не сверяет адрес с цитатой, адрес подтверждает человек."""
+    field = proposal.fields.get("recipient_email")
+    if field is None or field.status != "fillable" or not _spoken_email(field):
+        return None
+    return ValidationIssue(
+        path="recipient_email", stage="python", code="spoken_email",
+        message="Почта продиктована словами: Python не сверяет адрес с цитатой, его нужно проверить.",
+    )
+
+
+_MONTHS = {"января": 1, "февраля": 2, "марта": 3, "апреля": 4, "мая": 5, "июня": 6, "июля": 7,
+           "августа": 8, "сентября": 9, "октября": 10, "ноября": 11, "декабря": 12}
+# Full date forms and an explicit year in a separate evidence fragment.
+_MONTH_PATTERN = "|".join(_MONTHS)
+_DMY_DATE = re.compile(r"(?<![\w./-])([0-9]{1,2})([./-])([0-9]{1,2})\2([0-9]{4}|[0-9]{2})(?![\w]|[./-][0-9])")
+_ISO_DATE = re.compile(r"(?<![\w-])([0-9]{4})-([0-9]{2})-([0-9]{2})(?![\w-])")
+_WORD_DATE = re.compile(rf"(?<!\w)([0-9]{{1,2}})\s+({_MONTH_PATTERN})\s+([0-9]{{4}}|[0-9]{{2}})(?!\w)", re.IGNORECASE)
+_DAY_MONTH = re.compile(rf"(?<![\w./-])([0-9]{{1,2}})(?:\s+({_MONTH_PATTERN})|[./-]([0-9]{{1,2}}))(?![\w]|[./-][0-9]|\s+[0-9]{{2,4}}(?![0-9]))", re.IGNORECASE)
+_EXPLICIT_YEAR = re.compile(r"(?<![\w./-])([0-9]{4}|[0-9]{2})\s*(?:год(?:а|у|ом)?|г\.)(?!\w)", re.IGNORECASE)
+
+
+def _complete_dates(text: str) -> set[str]:
+    values = set()
+    for match in _DMY_DATE.finditer(text):
+        values.add(complete_basis_date(int(match[1]), int(match[3]), int(match[4]), year_digits=len(match[4])))
+    for match in _ISO_DATE.finditer(text):
+        values.add(complete_basis_date(int(match[3]), int(match[2]), int(match[1]), year_digits=4))
+    for match in _WORD_DATE.finditer(text):
+        values.add(complete_basis_date(int(match[1]), _MONTHS[match[2].lower()], int(match[3]), year_digits=len(match[3])))
+    return values - {None}
+
+
+def _has_supported_basis_date(value: str, field: ProposedField, indexed: dict[str, DocumentMessage]) -> bool:
+    """Check lexical date support. Which date belongs to the current basis is semantic."""
+    quotes = [source.quote for source in field.evidence]
+    texts = [indexed[source.message_id].text for source in field.evidence]
+    for quote, text in zip(quotes, texts):
+        if value in _complete_dates(quote) and value in _complete_dates(text):
+            return True
+    # Permit the year explicitly supplied in a separate message; no current-year fallback.
+    def day_months(text):
+        return {(int(m[1]), _MONTHS[m[2].lower()] if m[2] else int(m[3]))
+                for m in _DAY_MONTH.finditer(text)}
+    days = set().union(*(day_months(q) & day_months(t) for q, t in zip(quotes, texts)))
+    def explicit_years(text):
+        return {(int(m[1]), len(m[1])) for m in _EXPLICIT_YEAR.finditer(text)}
+    years = set().union(*(explicit_years(q) & explicit_years(t) for q, t in zip(quotes, texts)))
+    # A standalone year response (e.g. "2026") is also a possible lexical source.
+    years.update((int(quote.strip()), len(quote.strip())) for quote, text in zip(quotes, texts)
+                 if quote.strip() == text.strip() and re.fullmatch(r"[0-9]{4}", quote.strip()))
+    return any(complete_basis_date(d, m, y, year_digits=n) == value for d, m in days for y, n in years)
+
+
+def assumed_basis_date(proposal: ExtractionProposal, reference_date: date | None) -> str | None:
+    """Deprecated compatibility hook: contract v3.1 never supplies an absent year."""
+    return None
+
+
+def apply_python_review(
+    proposal: ExtractionProposal, fields: PreparedFields, reference_date: date | None = None,
+) -> list[ValidationIssue]:
+    """Human-review markers; reference_date retained for callers, not used to infer dates."""
+    issues = python_review_issues(proposal)
+    for issue in issues:
+        getattr(fields, issue.path).validation_status = "needs_review"
+    return issues
+
+
+def python_review_issues(proposal: ExtractionProposal) -> list[ValidationIssue]:
+    """Значения, которые Python принимает, но отдаёт человеку: сумма словами (Р2), покупатель без правовой
+    формы (Р29), почта словами (Р24)."""
+    return [issue for issue in (spelled_amount_issue(proposal), recipient_legal_form_issue(proposal),
+                                spoken_email_issue(proposal)) if issue is not None]
 
 
 def prepare_fields(
@@ -614,11 +1013,12 @@ def prepare_fields(
         raise ExtractionError("Предложение должно содержать ровно все поля выбранного шаблона")
 
     sources = _proposal_sources(proposal)
+    confirmed = _confirmed_proposals(proposal, messages)
 
     source_errors = []
     for source, path in sources:
         try:
-            _check_source(source, indexed, path=path)
+            _check_source(source, indexed, path=path, confirmed=confirmed.get(field_root(path), set()))
         except ExtractionError as error:
             source_errors.append(error)
     if source_errors:
@@ -628,7 +1028,8 @@ def prepare_fields(
         )
 
     calculated: set[str] = set()
-    fields = {name: _prepare_field(name, field, indexed, calculated)
+    fields = {name: _prepare_field(name, field, indexed, calculated, confirmed=confirmed.get(name, set()),
+                                         allow_word_counts=document_type == "invoice_draft")
               for name, field in proposal.fields.items()}
 
     if "vat_mode" in fields:
@@ -690,9 +1091,10 @@ def prepare_partial_fields(
                 path=path, stage="python", code=error.code, message=str(error),
             ))
 
+    confirmed = _confirmed_proposals(proposal, messages)
     for source, path in _proposal_sources(proposal):
         try:
-            _check_source(source, indexed, path=path)
+            _check_source(source, indexed, path=path, confirmed=confirmed.get(field_root(path), set()))
         except ExtractionError as error:
             record(error)
             bad_sources.add(field_root(path))
@@ -702,7 +1104,8 @@ def prepare_partial_fields(
         before = calculated.copy()
         if name not in bad_sources:
             try:
-                checked = _prepare_field(name, field, indexed, calculated)
+                checked = _prepare_field(name, field, indexed, calculated, confirmed=confirmed.get(name, set()),
+                                         allow_word_counts=document_type == "invoice_draft")
                 TypeAdapter(model.model_fields[name].annotation).validate_python(checked)
             except ExtractionError as error:
                 if not error.repair_paths:

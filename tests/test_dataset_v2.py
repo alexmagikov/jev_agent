@@ -11,11 +11,11 @@ from src.metrics import calculate_metrics
 from src.extraction import invalid_format
 
 
-DATA = Path(__file__).resolve().parents[1] / "data"
+DATA = Path(__file__).resolve().parents[1] / "data/v2"
 
 
-def rows(name):
-    return [json.loads(line) for line in (DATA / name).read_text().splitlines() if line.strip()]
+def rows(path):
+    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
 
 @pytest.fixture(scope="module")
@@ -28,7 +28,7 @@ def dataset():
 def test_v2_preserves_every_original_record_and_adds_exactly_forty():
     for original, extended in (("cases.jsonl", "cases_v2.jsonl"),
                                ("labels.jsonl", "labels_v2.jsonl")):
-        before, after = rows(original), rows(extended)
+        before, after = rows(DATA.parent / "original" / original), rows(DATA / extended)
         assert len(before) == 41 and len(after) == 81
         assert after[:len(before)] == before
         assert len({row["case_id"] for row in after}) == len(after)
@@ -36,11 +36,11 @@ def test_v2_preserves_every_original_record_and_adds_exactly_forty():
 
 
 def test_v2_is_reproducible_and_inputs_do_not_contain_answers():
-    from scripts.build_dataset_v2 import build_contents
+    from scripts.dataset.build_dataset_v2 import build_contents
 
     for name, contents in build_contents().items():
         assert (DATA / name).read_text(encoding="utf-8") == contents
-    for case in rows("cases_v2.jsonl"):
+    for case in rows(DATA / "cases_v2.jsonl"):
         assert set(case) == {"case_id", "split", "messages"}
         assert all(set(message) == {"id", "role", "text"} for message in case["messages"])
 

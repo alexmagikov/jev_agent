@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-import scripts.analyze_experiment as analysis
+import scripts.experiments.analyze_experiment as analysis
 from tests.test_experiment import experiment, http_models, prepared  # noqa: F401
 
 

@@ -9,7 +9,7 @@ import json
 import httpx2
 import pytest
 
-from scripts.measure_request_sizes import jev_body
+from scripts.shared.measure_request_sizes import jev_body
 from src.cases.document_type import DocumentMessage
 from src.extraction import ExtractionProposal, prepare_fields
 from src.field_rules import INVOICE_AMOUNT_RULE, LINE_CHARGES_RULE

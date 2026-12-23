@@ -1,0 +1,452 @@
+{
+  "retrieved_at_utc": "2026-12-09T13:16:03.831368+00:00",
+  "source": "https://routerai.ru/api/v1/models/qwen/qwen3.5-9b/endpoints",
+  "http_method": "GET",
+  "authentication": false,
+  "response": {
+    "data": {
+      "id": "qwen/qwen3.5-9b",
+      "name": "Qwen: Qwen3.5-9B",
+      "created": 1773152396,
+      "description": "Qwen3.5-9B — это мультимодальная базовая модель из семейства Qwen3.5, разработанная для обеспечения мощных возможностей в области рассуждений, программирования и визуального понимания в эффективной архитектуре с 9 миллиардами параметров. Она использует унифицированный дизайн для работы с визуальной и языковой информацией с ранним объединением мультимодальных токенов, что позволяет модели обрабатывать и анализировать текст и изображения в одном контексте.",
+      "architecture": {
+        "modality": "text+image+video->text",
+        "tokenizer": "Qwen3",
+        "instruct_type": null,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output_modalities": [
+          "text"
+        ]
+      },
+      "endpoints": [
+        {
+          "name": "Darkbloom | qwen/qwen3.5-9b",
+          "provider_name": "Darkbloom",
+          "tag": "darkbloom",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 262144,
+          "quantization": "fp4",
+          "max_completion_tokens": 65536,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "temperature",
+            "top_p",
+            "top_k",
+            "frequency_penalty",
+            "presence_penalty",
+            "repetition_penalty",
+            "stop",
+            "seed",
+            "max_tokens",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "logprobs",
+            "top_logprobs"
+          ],
+          "status": -2,
+          "preferred": false,
+          "pricing": {
+            "prompt": 8.327323914e-06,
+            "completion": 1.2170704182e-05,
+            "input_cache_read": 4.357574e-06
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "PrimeIntellect | qwen/qwen3.5-9b",
+          "provider_name": "PrimeIntellect",
+          "tag": "primeintellect",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 262144,
+          "quantization": "bf16",
+          "max_completion_tokens": 40960,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "temperature",
+            "top_p",
+            "top_k",
+            "min_p",
+            "presence_penalty",
+            "repetition_penalty",
+            "stop",
+            "max_tokens",
+            "max_completion_tokens",
+            "logprobs",
+            "top_logprobs"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 9.25984475e-06,
+            "completion": 1.361741875e-05,
+            "input_cache_read": 8.333860275e-06
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "PrimeIntellect | qwen/qwen3.5-9b",
+          "provider_name": "PrimeIntellect",
+          "tag": "primeintellect/flex",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 262144,
+          "quantization": "bf16",
+          "max_completion_tokens": 40960,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "temperature",
+            "top_p",
+            "top_k",
+            "min_p",
+            "presence_penalty",
+            "repetition_penalty",
+            "stop",
+            "max_tokens",
+            "max_completion_tokens",
+            "logprobs",
+            "top_logprobs"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 4.629922375e-06,
+            "completion": 6.808709375e-06,
+            "input_cache_read": 4.1669301375e-06
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "PrimeIntellect | qwen/qwen3.5-9b",
+          "provider_name": "PrimeIntellect",
+          "tag": "primeintellect/priority",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 262144,
+          "quantization": "bf16",
+          "max_completion_tokens": 40960,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "temperature",
+            "top_p",
+            "top_k",
+            "min_p",
+            "presence_penalty",
+            "repetition_penalty",
+            "stop",
+            "max_tokens",
+            "max_completion_tokens",
+            "logprobs",
+            "top_logprobs"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 1.85196895e-05,
+            "completion": 2.72348375e-05,
+            "input_cache_read": 1.666772055e-05
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token",
+            "input_cache_read": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "DeepInfra | qwen/qwen3.5-9b",
+          "provider_name": "DeepInfra",
+          "tag": "deepinfra",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 262144,
+          "quantization": "bf16",
+          "max_completion_tokens": 81920,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "stop",
+            "frequency_penalty",
+            "presence_penalty",
+            "repetition_penalty",
+            "top_k",
+            "seed",
+            "min_p",
+            "logit_bias",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "response_format"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 1.0893935e-05,
+            "completion": 1.63409025e-05
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "DeepInfra | qwen/qwen3.5-9b",
+          "provider_name": "DeepInfra",
+          "tag": "deepinfra/flex",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 262144,
+          "quantization": "bf16",
+          "max_completion_tokens": 81920,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "stop",
+            "frequency_penalty",
+            "presence_penalty",
+            "repetition_penalty",
+            "top_k",
+            "seed",
+            "min_p",
+            "logit_bias",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "response_format"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 8.715148e-06,
+            "completion": 1.3072722e-05
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "DeepInfra | qwen/qwen3.5-9b",
+          "provider_name": "DeepInfra",
+          "tag": "deepinfra/priority",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 262144,
+          "quantization": "bf16",
+          "max_completion_tokens": 81920,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "stop",
+            "frequency_penalty",
+            "presence_penalty",
+            "repetition_penalty",
+            "top_k",
+            "seed",
+            "min_p",
+            "logit_bias",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "response_format"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 1.63409025e-05,
+            "completion": 2.451135375e-05
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "SiliconFlow | qwen/qwen3.5-9b",
+          "provider_name": "SiliconFlow",
+          "tag": "siliconflow",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 262144,
+          "quantization": "fp8",
+          "max_completion_tokens": 262144,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "temperature",
+            "top_p",
+            "top_k",
+            "frequency_penalty",
+            "repetition_penalty",
+            "presence_penalty",
+            "max_tokens",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 1.0893935e-05,
+            "completion": 1.63409025e-05
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "Parasail | qwen/qwen3.5-9b",
+          "provider_name": "Parasail",
+          "tag": "parasail",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 262144,
+          "quantization": "bf16",
+          "max_completion_tokens": 262144,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "frequency_penalty",
+            "presence_penalty",
+            "repetition_penalty",
+            "seed",
+            "stop",
+            "top_k",
+            "logit_bias",
+            "response_format",
+            "structured_outputs",
+            "logprobs",
+            "top_logprobs"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 1.0893935e-05,
+            "completion": 2.72348375e-05
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token"
+          },
+          "variable_pricings": []
+        },
+        {
+          "name": "Together | qwen/qwen3.5-9b",
+          "provider_name": "Together",
+          "tag": "together",
+          "country": "us",
+          "countries": [
+            "us"
+          ],
+          "context_length": 262144,
+          "quantization": "unknown",
+          "max_completion_tokens": 40960,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "stop",
+            "frequency_penalty",
+            "presence_penalty",
+            "top_k",
+            "repetition_penalty",
+            "logit_bias",
+            "min_p",
+            "tools",
+            "tool_choice",
+            "structured_outputs",
+            "response_format",
+            "reasoning_effort"
+          ],
+          "status": 0,
+          "preferred": false,
+          "pricing": {
+            "prompt": 1.85196895e-05,
+            "completion": 2.72348375e-05
+          },
+          "pricing_units": {
+            "prompt": "token",
+            "completion": "token"
+          },
+          "variable_pricings": []
+        }
+      ]
+    }
+  }
+}

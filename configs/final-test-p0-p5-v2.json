@@ -1,0 +1,28 @@
+{
+  "protocol_id": "final-test-p0-p5-v2",
+  "contract_version": "3.1",
+  "methods": ["P0", "P1", "P2", "P3", "P4", "P5"],
+  "baseline_architecture": "c-split",
+  "supplementary_only": ["HJ", "HL", "T-Decision-1"],
+  "models": {"luna": "gpt-6-luna", "jev": "typesafe/jev-1.14"},
+  "luna_settings": {
+    "api_protocol": "openai",
+    "response_format": "json_object",
+    "token_limit_parameter": "max_completion_tokens",
+    "max_output_tokens": 20480,
+    "temperature": null,
+    "timeout_seconds": 120,
+    "input_price_per_million": 0.1,
+    "output_price_per_million": 0.5
+  },
+  "jev_timeout_seconds": 300,
+  "jev_prices_per_million": {"input_price_per_million": 0.052, "output_price_per_million": 0.0},
+  "thresholds": {"primary": 0.80, "secondary_offline": 0.78},
+  "baseline_polarity": "correctness",
+  "aggregation": "max",
+  "prompt_language": "ru",
+  "max_attempts": 2,
+  "api_retries": 0,
+  "test_repeats": 3,
+  "samples": {"freeze": 150, "natural": 150, "controlled": 80, "clean": 5}
+}

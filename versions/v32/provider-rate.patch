@@ -1,0 +1,91 @@
+--- a/scripts/final_study_transport.py
++++ b/scripts/final_study_transport.py
+@@ -1,5 +1,8 @@
+ """Per-task HTTP receipts and shared monetary admission for the final study."""
+ import asyncio
++import math
++from datetime import datetime, timezone
++from email.utils import parsedate_to_datetime
+ import base64
+ import hashlib
+ import json
+@@ -143,6 +146,15 @@
+                                "stop": self.stop})
+ 
+ 
++def spend_limit(receipt):
++    if not receipt or receipt["status_code"] != 429:
++        return False
++    try:
++        return json.loads(receipt["body"])["error"]["code"] == "project_spend_limit_exceeded"
++    except (ValueError, KeyError, TypeError):
++        return False
++
++
+ def restored_response(request, receipt):
+     raw = base64.b64decode(receipt["base64"]) if "base64" in receipt else receipt["body"].encode()
+     return httpx2.Response(receipt["status_code"], content=raw, headers=receipt["headers"], request=request)
+@@ -175,8 +187,8 @@
+                     digest, url, task["phase"], self.backend):
+                 raise ValueError("Archived request differs within the same task")
+             reply = old["response"]
+-            provider_stop = reply and reply["status_code"] in PROVIDER_STOP
+-            if provider_stop and (task.get("offline") or len(previous) == 2):
++            provider_stop = reply and (reply["status_code"] in PROVIDER_STOP or spend_limit(reply))
++            if provider_stop:
+                 raise ProviderStop(f"{self.backend} rejected credentials or payment ({reply['status_code']})")
+             if reply and not provider_stop and (reply["status_code"] not in TRANSIENT or len(previous) == 2):
+                 task["reused_calls"] += 1
+@@ -212,6 +224,8 @@
+                     async with self.pace:
+                         while (pause := self.next_request - perf_counter()) > 0:
+                             await asyncio.sleep(pause)
++                        if self.budget.stop is not None:
++                            raise ProviderStop(self.budget.stop)
+                         self.next_request = perf_counter() + self.min_interval
+                     if self.budget.stop is not None:
+                         raise APICallBudgetError(self.budget.stop)
+@@ -235,7 +249,7 @@
+                         saved = record
+                         if receipt["status_code"] == 429 and (pause := retry_delay(receipt)) is not None:
+                             self.next_request = max(self.next_request, perf_counter() + pause)
+-                        if receipt["status_code"] in PROVIDER_STOP:
++                        if receipt["status_code"] in PROVIDER_STOP or spend_limit(receipt):
+                             self.budget.stop = f"{self.backend} rejected credentials or payment ({receipt['status_code']})"
+                             raise ProviderStop(self.budget.stop)
+                     finally:
+@@ -264,12 +278,18 @@
+         return None
+     value = receipt["headers"].get("retry-after")
+     if value is None:
+-        return 2. if receipt["status_code"] == 429 else .5
++        return 60. if receipt["status_code"] == 429 else .5
+     try:
+         result = float(value)
+-        return result if 0 <= result <= 30 else None
++        return max(result, 0.) if math.isfinite(result) else None
+     except ValueError:
+-        return None
++        try:
++            date = parsedate_to_datetime(value)
++            if date.tzinfo is None:
++                date = date.replace(tzinfo=timezone.utc)
++            return max(0., (date - datetime.now(timezone.utc)).total_seconds())
++        except (ValueError, TypeError, OverflowError):
++            return 60. if receipt["status_code"] == 429 else None
+ 
+ 
+ def read_attempt(path):
+--- a/scripts/run_final_study.py
++++ b/scripts/run_final_study.py
+@@ -299,7 +299,9 @@
+     llm_cfg, jev_cfg = settings
+     execution = root / "execution.json"
+     previous = read_json(execution) if execution.exists() else {"sessions": []}
+-    workflow = [Task(args.round, "natural", "freeze", "P0", j) for j in cohorts.get("natural", [])]
++    workflow = [] if getattr(args, "frozen_input", False) else [
++        Task(args.round, "natural", "freeze", "P0", job) for job in cohorts.get("natural", [])
++    ]
+     prices = {name: tuple(Decimal(str(value)) if (value := getattr(cfg, k)) is not None else None for k in ("input_price_per_million", "output_price_per_million"))
+               for name, cfg in zip(("luna", "jev"), settings, strict=True)}
+     cap = getattr(args, "budget_usd", None)

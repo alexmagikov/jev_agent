@@ -64,7 +64,7 @@ def test_saved_metrics_separate_content_acceptance_review_and_processing_failure
     actual = asyncio.run(runner.main(inputs, output, labels, mode=mode, verifier="decision"))
     saved = load_run(actual.parent)
     metrics = saved["metrics"]
-    assert metrics["metrics_version"] == 6
+    assert metrics["metrics_version"] == 8
     assert metrics["exact_document_correct"] == 2
     assert metrics["missing_predictions"] == ["C5"]
     assert len(saved["predictions"]) == 4 and len(saved["errors"]) == 1

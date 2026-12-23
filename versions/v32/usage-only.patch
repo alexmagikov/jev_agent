@@ -1,0 +1,115 @@
+--- a/scripts/final_study_transport.py
++++ b/scripts/final_study_transport.py
+@@ -43,7 +43,7 @@
+                 if type(count) is not int or count != 0:
+                     return None
+         values = [usage[k] for k in keys]
+-        if all(type(n) is int and n >= 0 for n in values):
++        if all(type(n) is int and n >= 0 for n in values) and None not in prices[record["backend"]]:
+             return sum(n * p for n, p in zip(values, prices[record["backend"]], strict=True)) / MILLION
+     except (ValueError, KeyError, TypeError):
+         if reply["status_code"] in UNBILLED and not record.get("url", "").endswith("/messages"):
+@@ -115,6 +115,32 @@
+                 self.account(record)
+             self.save()
+             self.condition.notify_all()
++
++
++class UsageLedger:
++    """Track usage from receipts without conditioning requests on cost."""
++
++    def __init__(self, path, prices, previous=()):
++        self.path, self.prices = path, prices
++        self.stop = None
++        self.priced = Decimal(0)
++        self.attempts = self.unpriced = 0
++        for row in previous:
++            self.account(row)
++        self.save()
++
++    def account(self, row):
++        self.attempts += 1
++        actual = receipt_cost(row, self.prices)
++        if actual is None:
++            self.unpriced += 1
++        else:
++            self.priced += actual
++
++    def save(self):
++        write_json(self.path, {"attempts": self.attempts, "unpriced_attempts": self.unpriced,
++                               "usage_priced_usd": str(self.priced) if self.attempts > self.unpriced else None,
++                               "stop": self.stop})
+ 
+ 
+ def restored_response(request, receipt):
+@@ -166,15 +192,19 @@
+                 await asyncio.sleep(delay)
+         if task.get("offline"):
+             raise ReplayMissing("First request was not saved")
+-        estimate = reservation(self.backend, body, len(raw), self.budget.prices)
++        metered = not isinstance(self.budget, UsageLedger)
++        estimate = reservation(self.backend, body, len(raw), self.budget.prices) if metered else None
+         for attempt in range(len(previous) + 1, 3):
+             queued = perf_counter()
+             async with self.slots:
+-                await self.budget.admit(estimate)
++                if metered:
++                    await self.budget.admit(estimate)
+                 record = {"trial": task["id"], "phase": task["phase"], "backend": self.backend,
+                           "task_id": task.get("task_id", task["id"]),
+                           "ordinal": seq, "attempt": attempt, "url": url, "request_body": raw.decode(),
+-                          "body_sha256": digest, "reserve_usd": str(estimate), "response": None}
++                          "body_sha256": digest, "response": None}
++                if metered:
++                    record["reserve_usd"] = str(estimate)
+                 destination = path / f"{seq:03d}-{attempt}.json"
+                 saved = None
+                 error = None
+@@ -213,7 +243,11 @@
+                 except httpx2.TransportError as exc:
+                     error = exc
+                 finally:
+-                    await self.budget.settle(estimate, saved)
++                    if metered:
++                        await self.budget.settle(estimate, saved)
++                    elif saved is not None:
++                        self.budget.account(saved)
++                        self.budget.save()
+             if error is not None:
+                 if attempt == 2 or saved is not None and saved["response"]:
+                     raise error
+--- a/scripts/run_final_study.py
++++ b/scripts/run_final_study.py
+@@ -21,7 +21,7 @@
+ 
+ from scripts import audit_dataset_v3_test, run_final_architectures, run_final_test
+ from scripts.audit_jev import AuditDecisionModel
+-from scripts.final_study_transport import Budget, CURRENT, JournalTransport, ProviderStop, ReplayMissing, receipts
++from scripts.final_study_transport import Budget, UsageLedger, CURRENT, JournalTransport, ProviderStop, ReplayMissing, receipts
+ from scripts.run_final_verifier import FILES, MANIFEST, load_job_inputs, pinned_settings
+ from scripts.run_research import ROOT
+ from src.client import decision_sdk_options
+@@ -300,9 +300,12 @@
+     execution = root / "execution.json"
+     previous = read_json(execution) if execution.exists() else {"sessions": []}
+     workflow = [Task(args.round, "natural", "freeze", "P0", j) for j in cohorts.get("natural", [])]
+-    prices = {name: tuple(Decimal(str(getattr(cfg, k))) for k in ("input_price_per_million", "output_price_per_million"))
++    prices = {name: tuple(Decimal(str(value)) if (value := getattr(cfg, k)) is not None else None for k in ("input_price_per_million", "output_price_per_million"))
+               for name, cfg in zip(("luna", "jev"), settings, strict=True)}
+-    budget = Budget(root / "usage.json", args.budget_usd, prices, receipts(root / "traces"))
++    cap = getattr(args, "budget_usd", None)
++    previous_receipts = receipts(root / "traces")
++    ledger_path = root / "usage.json"
++    budget = UsageLedger(ledger_path, prices, previous_receipts) if cap is None else Budget(ledger_path, cap, prices, previous_receipts)
+     transports = delegates or {name: httpx2.AsyncHTTPTransport(retries=0) for name in prices}
+     start = perf_counter()
+     state = "interrupted"
+@@ -331,7 +334,7 @@
+     finally:
+         previous["sessions"].append({"wall_seconds": perf_counter() - start, "status": state,
+                                      "global": args.concurrency, "luna": args.luna_concurrency,
+-                                     "jev": args.jev_concurrency, "budget_usd": args.budget_usd})
++                                     "jev": args.jev_concurrency, **({"budget_usd": cap} if cap is not None else {})})
+         previous["status"] = state
+         write_json(execution, previous)
+     return state

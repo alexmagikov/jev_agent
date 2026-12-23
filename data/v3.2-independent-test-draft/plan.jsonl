@@ -1,0 +1,150 @@
+{"case_id": "I32-001", "family": "F01", "surface_variant": 1, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-002", "family": "F01", "surface_variant": 2, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-003", "family": "F01", "surface_variant": 3, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-004", "family": "F01", "surface_variant": 4, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-005", "family": "F01", "surface_variant": 5, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-006", "family": "F02", "surface_variant": 1, "document_type": "invoice_draft", "split": "test", "controlled": "wrong_unit"}
+{"case_id": "I32-007", "family": "F02", "surface_variant": 2, "document_type": "invoice_draft", "split": "test", "controlled": "wrong_unit"}
+{"case_id": "I32-008", "family": "F02", "surface_variant": 3, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-009", "family": "F02", "surface_variant": 4, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-010", "family": "F02", "surface_variant": 5, "document_type": "invoice_draft", "split": "test", "clean": true}
+{"case_id": "I32-011", "family": "F03", "surface_variant": 1, "document_type": "invoice_draft", "split": "test", "controlled": "subject_omission"}
+{"case_id": "I32-012", "family": "F03", "surface_variant": 2, "document_type": "invoice_draft", "split": "test", "controlled": "subject_omission"}
+{"case_id": "I32-013", "family": "F03", "surface_variant": 3, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-014", "family": "F03", "surface_variant": 4, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-015", "family": "F03", "surface_variant": 5, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-016", "family": "F04", "surface_variant": 1, "document_type": "invoice_draft", "split": "test", "controlled": "free_service_omission"}
+{"case_id": "I32-017", "family": "F04", "surface_variant": 2, "document_type": "invoice_draft", "split": "test", "controlled": "free_service_omission"}
+{"case_id": "I32-018", "family": "F04", "surface_variant": 3, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-019", "family": "F04", "surface_variant": 4, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-020", "family": "F04", "surface_variant": 5, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-021", "family": "F05", "surface_variant": 1, "document_type": "invoice_draft", "split": "test", "controlled": "stale"}
+{"case_id": "I32-022", "family": "F05", "surface_variant": 2, "document_type": "invoice_draft", "split": "test", "controlled": "stale"}
+{"case_id": "I32-023", "family": "F05", "surface_variant": 3, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-024", "family": "F05", "surface_variant": 4, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-025", "family": "F05", "surface_variant": 5, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-026", "family": "F06", "surface_variant": 1, "document_type": "invoice_draft", "split": "test", "controlled": "wrong_role"}
+{"case_id": "I32-027", "family": "F06", "surface_variant": 2, "document_type": "invoice_draft", "split": "test", "controlled": "wrong_role"}
+{"case_id": "I32-028", "family": "F06", "surface_variant": 3, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-029", "family": "F06", "surface_variant": 4, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-030", "family": "F06", "surface_variant": 5, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-031", "family": "F07", "surface_variant": 1, "document_type": "invoice_draft", "split": "test", "controlled": "wrong_account_role"}
+{"case_id": "I32-032", "family": "F07", "surface_variant": 2, "document_type": "invoice_draft", "split": "test", "controlled": "wrong_account_role"}
+{"case_id": "I32-033", "family": "F07", "surface_variant": 3, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-034", "family": "F07", "surface_variant": 4, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-035", "family": "F07", "surface_variant": 5, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-036", "family": "F08", "surface_variant": 1, "document_type": "invoice_draft", "split": "test", "controlled": "confirmation_scope"}
+{"case_id": "I32-037", "family": "F08", "surface_variant": 2, "document_type": "invoice_draft", "split": "test", "controlled": "confirmation_scope"}
+{"case_id": "I32-038", "family": "F08", "surface_variant": 3, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-039", "family": "F08", "surface_variant": 4, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-040", "family": "F08", "surface_variant": 5, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-041", "family": "F09", "surface_variant": 1, "document_type": "invoice_draft", "split": "test", "controlled": "confirmation_scope"}
+{"case_id": "I32-042", "family": "F09", "surface_variant": 2, "document_type": "invoice_draft", "split": "test", "controlled": "confirmation_scope"}
+{"case_id": "I32-043", "family": "F09", "surface_variant": 3, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-044", "family": "F09", "surface_variant": 4, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-045", "family": "F09", "surface_variant": 5, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-046", "family": "F10", "surface_variant": 1, "document_type": "invoice_draft", "split": "test", "controlled": "price_basis"}
+{"case_id": "I32-047", "family": "F10", "surface_variant": 2, "document_type": "invoice_draft", "split": "test", "controlled": "price_basis"}
+{"case_id": "I32-048", "family": "F10", "surface_variant": 3, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-049", "family": "F10", "surface_variant": 4, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-050", "family": "F10", "surface_variant": 5, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-051", "family": "F11", "surface_variant": 1, "document_type": "invoice_draft", "split": "test", "controlled": "calculation"}
+{"case_id": "I32-052", "family": "F11", "surface_variant": 2, "document_type": "invoice_draft", "split": "test", "controlled": "calculation"}
+{"case_id": "I32-053", "family": "F11", "surface_variant": 3, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-054", "family": "F11", "surface_variant": 4, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-055", "family": "F11", "surface_variant": 5, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-056", "family": "F12", "surface_variant": 1, "document_type": "invoice_draft", "split": "test", "controlled": "overfill"}
+{"case_id": "I32-057", "family": "F12", "surface_variant": 2, "document_type": "invoice_draft", "split": "test", "controlled": "overfill"}
+{"case_id": "I32-058", "family": "F12", "surface_variant": 3, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-059", "family": "F12", "surface_variant": 4, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-060", "family": "F12", "surface_variant": 5, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-061", "family": "F13", "surface_variant": 1, "document_type": "invoice_draft", "split": "test", "controlled": "omission"}
+{"case_id": "I32-062", "family": "F13", "surface_variant": 2, "document_type": "invoice_draft", "split": "test", "controlled": "omission"}
+{"case_id": "I32-063", "family": "F13", "surface_variant": 3, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-064", "family": "F13", "surface_variant": 4, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-065", "family": "F13", "surface_variant": 5, "document_type": "invoice_draft", "split": "test", "clean": true}
+{"case_id": "I32-066", "family": "F14", "surface_variant": 1, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-067", "family": "F14", "surface_variant": 2, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-068", "family": "F14", "surface_variant": 3, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-069", "family": "F14", "surface_variant": 4, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-070", "family": "F14", "surface_variant": 5, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-071", "family": "F15", "surface_variant": 1, "document_type": "invoice_draft", "split": "test", "controlled": "omission"}
+{"case_id": "I32-072", "family": "F15", "surface_variant": 2, "document_type": "invoice_draft", "split": "test", "controlled": "omission"}
+{"case_id": "I32-073", "family": "F15", "surface_variant": 3, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-074", "family": "F15", "surface_variant": 4, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-075", "family": "F15", "surface_variant": 5, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-076", "family": "F16", "surface_variant": 1, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-077", "family": "F16", "surface_variant": 2, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-078", "family": "F16", "surface_variant": 3, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-079", "family": "F16", "surface_variant": 4, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-080", "family": "F16", "surface_variant": 5, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-081", "family": "F17", "surface_variant": 1, "document_type": "invoice_draft", "split": "test", "controlled": "explicit_purpose"}
+{"case_id": "I32-082", "family": "F17", "surface_variant": 2, "document_type": "invoice_draft", "split": "test", "controlled": "explicit_purpose"}
+{"case_id": "I32-083", "family": "F17", "surface_variant": 3, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-084", "family": "F17", "surface_variant": 4, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-085", "family": "F17", "surface_variant": 5, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-086", "family": "F18", "surface_variant": 1, "document_type": "invoice_draft", "split": "test", "controlled": "unjustified_grouping"}
+{"case_id": "I32-087", "family": "F18", "surface_variant": 2, "document_type": "invoice_draft", "split": "test", "controlled": "unjustified_grouping"}
+{"case_id": "I32-088", "family": "F18", "surface_variant": 3, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-089", "family": "F18", "surface_variant": 4, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-090", "family": "F18", "surface_variant": 5, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-091", "family": "F19", "surface_variant": 1, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-092", "family": "F19", "surface_variant": 2, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-093", "family": "F19", "surface_variant": 3, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-094", "family": "F19", "surface_variant": 4, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-095", "family": "F19", "surface_variant": 5, "document_type": "invoice_draft", "split": "test", "clean": true}
+{"case_id": "I32-096", "family": "F20", "surface_variant": 1, "document_type": "invoice_draft", "split": "test", "controlled": "overfill"}
+{"case_id": "I32-097", "family": "F20", "surface_variant": 2, "document_type": "invoice_draft", "split": "test", "controlled": "overfill"}
+{"case_id": "I32-098", "family": "F20", "surface_variant": 3, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-099", "family": "F20", "surface_variant": 4, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-100", "family": "F20", "surface_variant": 5, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-101", "family": "F21", "surface_variant": 1, "document_type": "invoice_draft", "split": "test", "controlled": "stale"}
+{"case_id": "I32-102", "family": "F21", "surface_variant": 2, "document_type": "invoice_draft", "split": "test", "controlled": "stale"}
+{"case_id": "I32-103", "family": "F21", "surface_variant": 3, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-104", "family": "F21", "surface_variant": 4, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-105", "family": "F21", "surface_variant": 5, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-106", "family": "F22", "surface_variant": 1, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-107", "family": "F22", "surface_variant": 2, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-108", "family": "F22", "surface_variant": 3, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-109", "family": "F22", "surface_variant": 4, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-110", "family": "F22", "surface_variant": 5, "document_type": "invoice_draft", "split": "test"}
+{"case_id": "I32-111", "family": "F23", "surface_variant": 1, "document_type": "transfer_draft", "split": "test", "controlled": "omission"}
+{"case_id": "I32-112", "family": "F23", "surface_variant": 2, "document_type": "transfer_draft", "split": "test", "controlled": "omission"}
+{"case_id": "I32-113", "family": "F23", "surface_variant": 3, "document_type": "transfer_draft", "split": "test"}
+{"case_id": "I32-114", "family": "F23", "surface_variant": 4, "document_type": "transfer_draft", "split": "test"}
+{"case_id": "I32-115", "family": "F23", "surface_variant": 5, "document_type": "transfer_draft", "split": "test", "clean": true}
+{"case_id": "I32-116", "family": "F24", "surface_variant": 1, "document_type": "transfer_draft", "split": "test", "controlled": "stale"}
+{"case_id": "I32-117", "family": "F24", "surface_variant": 2, "document_type": "transfer_draft", "split": "test", "controlled": "stale"}
+{"case_id": "I32-118", "family": "F24", "surface_variant": 3, "document_type": "transfer_draft", "split": "test"}
+{"case_id": "I32-119", "family": "F24", "surface_variant": 4, "document_type": "transfer_draft", "split": "test"}
+{"case_id": "I32-120", "family": "F24", "surface_variant": 5, "document_type": "transfer_draft", "split": "test"}
+{"case_id": "I32-121", "family": "F25", "surface_variant": 1, "document_type": "transfer_draft", "split": "test"}
+{"case_id": "I32-122", "family": "F25", "surface_variant": 2, "document_type": "transfer_draft", "split": "test"}
+{"case_id": "I32-123", "family": "F25", "surface_variant": 3, "document_type": "transfer_draft", "split": "test"}
+{"case_id": "I32-124", "family": "F25", "surface_variant": 4, "document_type": "transfer_draft", "split": "test"}
+{"case_id": "I32-125", "family": "F25", "surface_variant": 5, "document_type": "transfer_draft", "split": "test"}
+{"case_id": "I32-126", "family": "F26", "surface_variant": 1, "document_type": "transfer_draft", "split": "test", "controlled": "overfill"}
+{"case_id": "I32-127", "family": "F26", "surface_variant": 2, "document_type": "transfer_draft", "split": "test", "controlled": "overfill"}
+{"case_id": "I32-128", "family": "F26", "surface_variant": 3, "document_type": "transfer_draft", "split": "test"}
+{"case_id": "I32-129", "family": "F26", "surface_variant": 4, "document_type": "transfer_draft", "split": "test"}
+{"case_id": "I32-130", "family": "F26", "surface_variant": 5, "document_type": "transfer_draft", "split": "test", "clean": true}
+{"case_id": "I32-131", "family": "F27", "surface_variant": 1, "document_type": "transfer_draft", "split": "test"}
+{"case_id": "I32-132", "family": "F27", "surface_variant": 2, "document_type": "transfer_draft", "split": "test"}
+{"case_id": "I32-133", "family": "F27", "surface_variant": 3, "document_type": "transfer_draft", "split": "test"}
+{"case_id": "I32-134", "family": "F27", "surface_variant": 4, "document_type": "transfer_draft", "split": "test"}
+{"case_id": "I32-135", "family": "F27", "surface_variant": 5, "document_type": "transfer_draft", "split": "test"}
+{"case_id": "I32-136", "family": "F28", "surface_variant": 1, "document_type": "transfer_draft", "split": "test"}
+{"case_id": "I32-137", "family": "F28", "surface_variant": 2, "document_type": "transfer_draft", "split": "test"}
+{"case_id": "I32-138", "family": "F28", "surface_variant": 3, "document_type": "transfer_draft", "split": "test"}
+{"case_id": "I32-139", "family": "F28", "surface_variant": 4, "document_type": "transfer_draft", "split": "test"}
+{"case_id": "I32-140", "family": "F28", "surface_variant": 5, "document_type": "transfer_draft", "split": "test"}
+{"case_id": "I32-141", "family": "F29", "surface_variant": 1, "document_type": "none", "split": "test"}
+{"case_id": "I32-142", "family": "F29", "surface_variant": 2, "document_type": "none", "split": "test"}
+{"case_id": "I32-143", "family": "F29", "surface_variant": 3, "document_type": "none", "split": "test"}
+{"case_id": "I32-144", "family": "F29", "surface_variant": 4, "document_type": "none", "split": "test"}
+{"case_id": "I32-145", "family": "F29", "surface_variant": 5, "document_type": "none", "split": "test"}
+{"case_id": "I32-146", "family": "F30", "surface_variant": 1, "document_type": "none", "split": "test"}
+{"case_id": "I32-147", "family": "F30", "surface_variant": 2, "document_type": "none", "split": "test"}
+{"case_id": "I32-148", "family": "F30", "surface_variant": 3, "document_type": "none", "split": "test"}
+{"case_id": "I32-149", "family": "F30", "surface_variant": 4, "document_type": "none", "split": "test"}
+{"case_id": "I32-150", "family": "F30", "surface_variant": 5, "document_type": "none", "split": "test"}

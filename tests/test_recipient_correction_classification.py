@@ -9,7 +9,7 @@ import json
 import httpx2
 import pytest
 
-from src.cases.document_type import DocumentMessage, DocumentTypeCase, DocumentTypeState, NONE_REASON_TEXT
+from src.cases.document_type import DocumentMessage, DocumentTypeRequest, NONE_REASON_TEXT
 from src.client import DecisionModelClient
 from src.llm import AsyncLLMExtractor, CLASSIFICATION_PROMPT
 from src.pipeline import process_document
@@ -17,24 +17,24 @@ from src.schemas.document_schemas import InvoiceFields, TransferFields
 from src.settings import LLMSettings
 
 
-def test_both_independent_questions_apply_corrections_before_support_checks():
-    questions = DocumentTypeCase(state=DocumentTypeState(messages=[
-        DocumentMessage(id="m1", role="user", text="Переведи себе"),
-        DocumentMessage(id="m2", role="user", text="Нет, переведи маме"),
-    ])).questions.model_dump(mode="json")
-    instructions = questions["document_type"]["instructions"]
-    assert "before checking the supported-draft criteria" in instructions["precedence_rule"]
-    assert "only if the updated request still satisfies" in instructions["precedence_rule"]
-    assert "changes details, not the document type" not in json.dumps(questions)
-    assert "support evaluated after those updates" in instructions["request_rule"]
-    transfer = questions["document_type"]["criteria"]["transfer_draft"]
-    assert "latest applicable request after corrections" in transfer
-    reason = questions["none_reason"]
-    assert "Apply all later corrections before checking" in reason["instructions"]
-    assert "another person's card" in reason["criteria"]["other_document"]
-    assert "recipient/card correction" in reason["criteria"]["other_document"]
-    assert instructions["precedence_rule"] in CLASSIFICATION_PROMPT
-    assert reason["criteria"]["other_document"] in CLASSIFICATION_PROMPT
+def test_shared_question_applies_corrections_before_support_checks():
+    question = DocumentTypeRequest().request_type
+    instructions = question.instructions
+    assert "before checking whether the current request is supported" in instructions.precedence_rule
+    assert "Transfers to another person's card" in instructions.eligibility_rule
+    assert "себе, карту скажу позже" in instructions.eligibility_rule
+    assert "Мне бы 23к себе на карту перекинуть" in instructions.request_rule
+    assert "Asking how or where to prepare a document" in instructions.information_rule
+    assert question.model_dump_json() in CLASSIFICATION_PROMPT
+
+
+def test_postponement_rules_distinguish_draft_preparation_from_the_later_action():
+    request = DocumentTypeRequest()
+    scope = request.request_type.instructions.preparation_scope
+    assert "postponing preparation deactivates the request" in scope
+    assert "postponing only invoice delivery or transfer execution leaves preparation active" in scope
+    assert scope in CLASSIFICATION_PROMPT
+    assert request.request_type.criteria.cancelled in CLASSIFICATION_PROMPT
 
 
 SCENARIOS = [
@@ -44,8 +44,16 @@ SCENARIOS = [
     (["Переведи себе 5000 рублей", "Сумму исправь на 6000 рублей"], "transfer_draft", None, 0),
     (["Переведи себе", "Номер карты и банк сообщу позже"], "transfer_draft", None, 0),
     (["Выставь счёт покупателю А", "Покупателя исправь на покупателя Б"], "invoice_draft", None, None),
+    (["Подготовь счёт за регулировку приводов", "Отправку отложим, черновик оставь"], "invoice_draft", None, None),
+    (["Подготовь счёт за регулировку приводов", "Счёт пока не готовь"], "none", "cancelled", None),
+    (["Подготовь перевод себе", "Деньги пока не отправляй, черновик оставь"], "transfer_draft", None, 0),
     (["Переведи себе", "Отмени подготовку перевода"], "none", "cancelled", None),
     (["Переведи себе", "Нет, маме", "Всё-таки себе, на мою карту"], "transfer_draft", None, 2),
+    (["Подготовь перевод 23 500 ₽ на карту моего подрядчика. Это за выезд и замеры."],
+     "none", "other_document", None),
+    (["Мне бы 23к себе на карту перекинуть"], "transfer_draft", None, 0),
+    (["Где в приложении выставить счёт за аренду? Не могу найти кнопку."],
+     "none", "no_request", None),
 ]
 
 
@@ -65,14 +73,12 @@ def test_mock_classification_routes_updated_dialogue_without_an_extra_classifica
         body = json.loads(request.content)
         jev_calls.append(body)
         assert body["state"]["messages"] == serialized
-        if "document_type" in body["questions"]:
-            assert "only if the updated request still satisfies" in body["questions"]["document_type"]["instructions"]["precedence_rule"]
-            assert "Apply all later corrections before checking" in body["questions"]["none_reason"]["instructions"]
-            options = {"document_type": (["invoice_draft", "transfer_draft", "none"], kind),
-                       "none_reason": (["no_request", "other_document", "cancelled"], reason or "no_request")}
-            answers = {name: {"type": "choice", "choice": chosen, "confidence": 1,
-                              "probabilities": {value: int(value == chosen) for value in values}}
-                       for name, (values, chosen) in options.items()}
+        if "request_type" in body["questions"]:
+            assert body["questions"] == DocumentTypeRequest().model_dump(mode="json")
+            chosen = reason if kind == "none" else kind
+            answers = {"request_type": {"type": "choice", "choice": chosen, "confidence": 1,
+                       "probabilities": {value: int(value == chosen)
+                                         for value in body["questions"]["request_type"]["criteria"]}}}
         else:
             answers = {key: {"type": "noul", "noul": .01} for key in body["questions"]}
         return httpx2.Response(200, json={"model": "fixture", "usage": {"input_tokens": 10, "output_tokens": 10},
@@ -85,8 +91,7 @@ def test_mock_classification_routes_updated_dialogue_without_an_extra_classifica
         assert user["messages"] == serialized
         if "document_type" not in user:
             system = body["system"] if protocol == "anthropic" else body["messages"][0]["content"]
-            assert "only if the updated request still satisfies" in system
-            assert "recipient/card correction" in system
+            assert system == CLASSIFICATION_PROMPT
             reply = {"document_type": kind, "confidence": 1, "none_reason": reason}
         else:
             assert kind != "none" and user["document_type"] == kind

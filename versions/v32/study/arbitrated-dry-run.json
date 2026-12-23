@@ -1,0 +1,552 @@
+{
+  "status": "offline",
+  "nominal_requests": 384,
+  "model_requests_sent": 0,
+  "cells": {
+    "E1": {
+      "design": {
+        "cell": "E1",
+        "provider": "luna",
+        "contract": "3.1",
+        "methods": [
+          "P0"
+        ],
+        "architectures": [],
+        "luna_first_verdict": "reuse",
+        "threshold": 0.8,
+        "dialogues_sha256": "543aa69654da08ae145d349bed716394c1acb409e3fb894af07a8cbe9095b837",
+        "protocol_sha256": "42846d6a12d56d2894a022adf96ecb893757adf775b83665b76c4da6f7ef50b8",
+        "source_sha256": "66662fca31d9409a092fa0198d6fae5a49f4dc520cd3c59a6f83cc74723109b4",
+        "release_sha256": "7673a4ba7d00664453d7372244a13ae461ed0fdb62554a70c6e3cfc0cb4f0931",
+        "llm": null,
+        "decision": null
+      },
+      "nominal_wire": {
+        "by_stage": {
+          "classification": {
+            "requests": 50,
+            "body_bytes_total": 287422,
+            "max_body_bytes": 6721
+          },
+          "extraction": {
+            "requests": 46,
+            "body_bytes_total": 1451250,
+            "max_body_bytes": 38627
+          }
+        },
+        "input_token_upper": 4263776,
+        "output_token_upper": 393216,
+        "scope": "Nominal local reservation proxy, excluding retries. No API tokenizer was called."
+      },
+      "extraction_estimate": {
+        "provider": "luna",
+        "contract": "3.1",
+        "dialogues": 50,
+        "classifications_nominal": 50,
+        "extractions_nominal": 46,
+        "absolute_logical_call_cap": 200,
+        "cost_usd_upper_estimate": null,
+        "input_token_upper": 4263776,
+        "output_token_upper": 393216
+      }
+    },
+    "E2": {
+      "design": {
+        "cell": "E2",
+        "provider": "deepseek",
+        "contract": "3.1",
+        "methods": [
+          "P0"
+        ],
+        "architectures": [],
+        "luna_first_verdict": "reuse",
+        "threshold": 0.8,
+        "dialogues_sha256": "543aa69654da08ae145d349bed716394c1acb409e3fb894af07a8cbe9095b837",
+        "protocol_sha256": "42846d6a12d56d2894a022adf96ecb893757adf775b83665b76c4da6f7ef50b8",
+        "source_sha256": "66662fca31d9409a092fa0198d6fae5a49f4dc520cd3c59a6f83cc74723109b4",
+        "release_sha256": "7673a4ba7d00664453d7372244a13ae461ed0fdb62554a70c6e3cfc0cb4f0931",
+        "llm": null,
+        "decision": null
+      },
+      "nominal_wire": {
+        "by_stage": {
+          "classification": {
+            "requests": 50,
+            "body_bytes_total": 284922,
+            "max_body_bytes": 6671
+          },
+          "extraction": {
+            "requests": 46,
+            "body_bytes_total": 1448950,
+            "max_body_bytes": 38577
+          }
+        },
+        "input_token_upper": 4254176,
+        "output_token_upper": 393216,
+        "scope": "Nominal local reservation proxy, excluding retries. No API tokenizer was called."
+      },
+      "extraction_estimate": {
+        "provider": "deepseek",
+        "contract": "3.1",
+        "dialogues": 50,
+        "classifications_nominal": 50,
+        "extractions_nominal": 46,
+        "absolute_logical_call_cap": 200,
+        "cost_usd_upper_estimate": null,
+        "input_token_upper": 4254176,
+        "output_token_upper": 393216
+      }
+    },
+    "E3": {
+      "design": {
+        "cell": "E3",
+        "provider": "luna",
+        "contract": "3.2",
+        "methods": [
+          "P0"
+        ],
+        "architectures": [],
+        "luna_first_verdict": "reuse",
+        "threshold": 0.8,
+        "dialogues_sha256": "543aa69654da08ae145d349bed716394c1acb409e3fb894af07a8cbe9095b837",
+        "protocol_sha256": "42846d6a12d56d2894a022adf96ecb893757adf775b83665b76c4da6f7ef50b8",
+        "source_sha256": "66662fca31d9409a092fa0198d6fae5a49f4dc520cd3c59a6f83cc74723109b4",
+        "release_sha256": "7673a4ba7d00664453d7372244a13ae461ed0fdb62554a70c6e3cfc0cb4f0931",
+        "llm": null,
+        "decision": null
+      },
+      "nominal_wire": {
+        "by_stage": {
+          "classification": {
+            "requests": 50,
+            "body_bytes_total": 287422,
+            "max_body_bytes": 6721
+          },
+          "extraction": {
+            "requests": 46,
+            "body_bytes_total": 1517080,
+            "max_body_bytes": 40731
+          }
+        },
+        "input_token_upper": 4395436,
+        "output_token_upper": 393216,
+        "scope": "Nominal local reservation proxy, excluding retries. No API tokenizer was called."
+      },
+      "extraction_estimate": {
+        "provider": "luna",
+        "contract": "3.2",
+        "dialogues": 50,
+        "classifications_nominal": 50,
+        "extractions_nominal": 46,
+        "absolute_logical_call_cap": 200,
+        "cost_usd_upper_estimate": null,
+        "input_token_upper": 4395436,
+        "output_token_upper": 393216
+      }
+    },
+    "E4": {
+      "design": {
+        "cell": "E4",
+        "provider": "deepseek",
+        "contract": "3.2",
+        "methods": [
+          "P0"
+        ],
+        "architectures": [],
+        "luna_first_verdict": "reuse",
+        "threshold": 0.8,
+        "dialogues_sha256": "543aa69654da08ae145d349bed716394c1acb409e3fb894af07a8cbe9095b837",
+        "protocol_sha256": "42846d6a12d56d2894a022adf96ecb893757adf775b83665b76c4da6f7ef50b8",
+        "source_sha256": "66662fca31d9409a092fa0198d6fae5a49f4dc520cd3c59a6f83cc74723109b4",
+        "release_sha256": "7673a4ba7d00664453d7372244a13ae461ed0fdb62554a70c6e3cfc0cb4f0931",
+        "llm": null,
+        "decision": null
+      },
+      "nominal_wire": {
+        "by_stage": {
+          "classification": {
+            "requests": 50,
+            "body_bytes_total": 284922,
+            "max_body_bytes": 6671
+          },
+          "extraction": {
+            "requests": 46,
+            "body_bytes_total": 1514780,
+            "max_body_bytes": 40681
+          }
+        },
+        "input_token_upper": 4385836,
+        "output_token_upper": 393216,
+        "scope": "Nominal local reservation proxy, excluding retries. No API tokenizer was called."
+      },
+      "extraction_estimate": {
+        "provider": "deepseek",
+        "contract": "3.2",
+        "dialogues": 50,
+        "classifications_nominal": 50,
+        "extractions_nominal": 46,
+        "absolute_logical_call_cap": 200,
+        "cost_usd_upper_estimate": null,
+        "input_token_upper": 4385836,
+        "output_token_upper": 393216
+      }
+    }
+  },
+  "architecture_fixture_scope": "30 historical controlled dev variants for local payload sizing, not a DeepSeek freeze",
+  "architecture_workload": {
+    "native": {
+      "A0": {
+        "planned": 30,
+        "minimum_calls": 30,
+        "maximum_calls": 30,
+        "questions_upper": 446,
+        "input_reservation_estimate": 10163956
+      },
+      "A1": {
+        "planned": 30,
+        "minimum_calls": 30,
+        "maximum_calls": 30,
+        "questions_upper": 716,
+        "input_reservation_estimate": 15059936
+      },
+      "A2": {
+        "planned": 30,
+        "minimum_calls": 30,
+        "maximum_calls": 60,
+        "questions_upper": 617,
+        "input_reservation_estimate": 13011068
+      },
+      "A3": {
+        "planned": 30,
+        "minimum_calls": 30,
+        "maximum_calls": 30,
+        "questions_upper": 446,
+        "input_reservation_estimate": 10162384
+      },
+      "B1": {
+        "planned": 30,
+        "minimum_calls": 30,
+        "maximum_calls": 30,
+        "questions_upper": 446,
+        "input_reservation_estimate": 10105014
+      },
+      "B2": {
+        "planned": 30,
+        "minimum_calls": 30,
+        "maximum_calls": 30,
+        "questions_upper": 892,
+        "input_reservation_estimate": 20381008
+      }
+    },
+    "matched": {
+      "A0": {
+        "planned": 30,
+        "minimum_calls": 30,
+        "maximum_calls": 30,
+        "questions_upper": 446,
+        "input_reservation_estimate": 10163956
+      },
+      "A1": {
+        "planned": 30,
+        "minimum_calls": 30,
+        "maximum_calls": 30,
+        "questions_upper": 716,
+        "input_reservation_estimate": 15059936
+      },
+      "A3": {
+        "planned": 30,
+        "minimum_calls": 30,
+        "maximum_calls": 30,
+        "questions_upper": 446,
+        "input_reservation_estimate": 10162384
+      },
+      "B1": {
+        "planned": 30,
+        "minimum_calls": 30,
+        "maximum_calls": 30,
+        "questions_upper": 446,
+        "input_reservation_estimate": 10050888
+      },
+      "B2": {
+        "planned": 30,
+        "minimum_calls": 30,
+        "maximum_calls": 30,
+        "questions_upper": 892,
+        "input_reservation_estimate": 20254628
+      }
+    }
+  },
+  "data_audit": {
+    "dev": {
+      "cases": 50,
+      "pairs": 15,
+      "journal_evidence_checked": 8,
+      "invoice_fields_by_status": {
+        "recipient_account": {
+          "missing": 26,
+          "fillable": 4,
+          "invalid": 1,
+          "ambiguous": 1
+        },
+        "basis_number": {
+          "missing": 25,
+          "fillable": 7
+        },
+        "basis_date": {
+          "missing": 27,
+          "invalid": 2,
+          "fillable": 3
+        }
+      },
+      "mechanisms": {
+        "wrong_role": 3,
+        "omission": 3,
+        "stale": 3,
+        "calculation": 3,
+        "overfill": 3
+      },
+      "planned_class_coverage_excluding_second_contrasts": {
+        "Д1": 3,
+        "Д10": 1,
+        "Д11": 1,
+        "Д12": 3,
+        "Д13": 1,
+        "Д15": 1,
+        "Д17": 1,
+        "Д18": 1,
+        "Д19": 1,
+        "Д2": 2,
+        "Д22": 1,
+        "Д23": 2,
+        "Д24": 2,
+        "Д25": 1,
+        "Д3": 1,
+        "Д4": 1,
+        "Д5": 1,
+        "Д9": 3,
+        "П1.1": 1,
+        "П1.10": 1,
+        "П1.11": 1,
+        "П1.12": 1,
+        "П1.13": 1,
+        "П1.2": 1,
+        "П1.3": 1,
+        "П1.4": 1,
+        "П1.5": 1,
+        "П1.6": 1,
+        "П1.7": 1,
+        "П1.8": 1,
+        "П2.1": 1,
+        "П2.2": 1,
+        "П2.3": 2,
+        "П2.4": 1,
+        "П2.5": 1,
+        "П2.7": 2,
+        "П3.1": 1,
+        "П3.2": 1,
+        "П3.3": 1,
+        "П3.4": 1,
+        "П3.5": 1,
+        "П3.7": 1,
+        "П3.8": 2,
+        "П4.1": 1,
+        "П4.2": 1,
+        "П4.3": 1,
+        "П5.1": 1,
+        "П5.10": 1,
+        "П5.11": 1,
+        "П5.12": 1,
+        "П5.13": 1,
+        "П5.14": 1,
+        "П5.16": 2,
+        "П5.19": 1,
+        "П5.2": 1,
+        "П5.20": 1,
+        "П5.3": 1,
+        "П5.5": 1,
+        "П5.6": 1,
+        "П5.7": 1,
+        "П5.8": 1,
+        "П5.9": 1,
+        "П6.1": 1,
+        "П6.12": 1,
+        "П6.13": 1,
+        "П6.14": 2,
+        "П6.15": 1,
+        "П6.16": 1,
+        "П6.17": 1,
+        "П6.2": 3,
+        "П6.3": 1,
+        "П6.4": 1,
+        "П6.5": 1,
+        "П6.6": 1,
+        "П6.7": 1,
+        "П7.1": 1,
+        "П7.10": 1,
+        "П7.2": 1,
+        "П7.3": 1,
+        "П7.4": 1,
+        "П7.5": 1,
+        "П7.6": 1,
+        "П7.7": 1,
+        "П7.8": 1,
+        "П7.9": 1,
+        "П8.1": 1,
+        "П8.2": 1,
+        "П8.3": 1,
+        "П8.4": 1,
+        "П8.5": 1,
+        "П8.6": 1,
+        "П9.1": 1,
+        "П9.2": 1,
+        "П9.3": 1,
+        "П9.5": 2,
+        "П9.6": 2,
+        "П9.7": 2
+      }
+    },
+    "diagnostic": {
+      "cases": 150,
+      "pairs": 40,
+      "journal_evidence_checked": 51,
+      "invoice_fields_by_status": {
+        "recipient_account": {
+          "missing": 97,
+          "invalid": 3,
+          "fillable": 16,
+          "ambiguous": 1
+        },
+        "basis_number": {
+          "missing": 102,
+          "fillable": 15
+        },
+        "basis_date": {
+          "missing": 100,
+          "fillable": 10,
+          "invalid": 7
+        }
+      },
+      "mechanisms": {
+        "omission": 8,
+        "wrong_role": 8,
+        "stale": 8,
+        "calculation": 8,
+        "overfill": 8
+      },
+      "planned_class_coverage_excluding_second_contrasts": {
+        "Д1": 6,
+        "Д10": 4,
+        "Д11": 3,
+        "Д12": 3,
+        "Д13": 3,
+        "Д15": 3,
+        "Д16": 5,
+        "Д17": 3,
+        "Д18": 3,
+        "Д19": 3,
+        "Д2": 4,
+        "Д20": 3,
+        "Д21": 4,
+        "Д22": 3,
+        "Д23": 3,
+        "Д24": 4,
+        "Д25": 3,
+        "Д3": 6,
+        "Д4": 5,
+        "Д5": 5,
+        "Д9": 4,
+        "П1.1": 3,
+        "П1.10": 3,
+        "П1.11": 3,
+        "П1.12": 3,
+        "П1.13": 3,
+        "П1.2": 3,
+        "П1.3": 3,
+        "П1.4": 3,
+        "П1.5": 3,
+        "П1.6": 3,
+        "П1.7": 5,
+        "П1.8": 4,
+        "П2.1": 3,
+        "П2.2": 3,
+        "П2.3": 3,
+        "П2.4": 3,
+        "П2.5": 3,
+        "П2.7": 3,
+        "П2.8": 3,
+        "П3.1": 3,
+        "П3.2": 3,
+        "П3.3": 3,
+        "П3.4": 3,
+        "П3.5": 3,
+        "П3.7": 3,
+        "П3.8": 4,
+        "П3.9": 3,
+        "П4.1": 3,
+        "П4.2": 4,
+        "П4.3": 4,
+        "П4.4": 4,
+        "П5.1": 4,
+        "П5.10": 4,
+        "П5.11": 3,
+        "П5.12": 3,
+        "П5.13": 4,
+        "П5.14": 3,
+        "П5.16": 3,
+        "П5.17": 4,
+        "П5.18": 3,
+        "П5.19": 3,
+        "П5.2": 3,
+        "П5.20": 3,
+        "П5.3": 3,
+        "П5.5": 3,
+        "П5.6": 4,
+        "П5.7": 4,
+        "П5.8": 4,
+        "П5.9": 4,
+        "П6.1": 3,
+        "П6.12": 6,
+        "П6.13": 5,
+        "П6.14": 4,
+        "П6.15": 3,
+        "П6.16": 3,
+        "П6.17": 3,
+        "П6.2": 3,
+        "П6.3": 3,
+        "П6.4": 3,
+        "П6.5": 3,
+        "П6.6": 3,
+        "П6.7": 3,
+        "П7.1": 3,
+        "П7.10": 3,
+        "П7.2": 3,
+        "П7.3": 3,
+        "П7.4": 3,
+        "П7.5": 3,
+        "П7.6": 3,
+        "П7.7": 4,
+        "П7.8": 3,
+        "П7.9": 3,
+        "П8.1": 3,
+        "П8.2": 3,
+        "П8.3": 3,
+        "П8.4": 4,
+        "П8.5": 3,
+        "П8.6": 4,
+        "П8.7": 3,
+        "П9.1": 4,
+        "П9.2": 3,
+        "П9.3": 3,
+        "П9.5": 4,
+        "П9.6": 4,
+        "П9.7": 3,
+        "П9.8": 3
+      },
+      "contrasts": 10
+    }
+  },
+  "tests": {
+    "passed": 30,
+    "deselected": 4
+  }
+}

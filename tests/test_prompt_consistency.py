@@ -91,15 +91,14 @@ def test_item_description_note_is_sent_to_jev_only_for_invoices(document_type, h
     assert captured[0].startswith(_RULES[:40])
 
 
-def test_none_reason_placeholder_is_only_for_jev_not_for_llm():
-    from src.cases.document_type import NoneReasonQuestion
+def test_classification_uses_the_same_categories_and_maps_to_the_llm_schema():
+    from src.cases.document_type import DocumentTypeRequest
     from src.llm import CLASSIFICATION_PROMPT
 
-    jev_criterion = NoneReasonQuestion().criteria.no_request
-    assert jev_criterion.endswith("Also the ignored placeholder when a supported request is active.")
-    assert "placeholder" not in CLASSIFICATION_PROMPT
-    assert "merely discusses a past operation." in CLASSIFICATION_PROMPT
-    assert "For invoice_draft and transfer_draft, none_reason must be null." in CLASSIFICATION_PROMPT
+    request = DocumentTypeRequest()
+    assert request.request_type.model_dump_json() in CLASSIFICATION_PROMPT
+    assert "set none_reason to null" in CLASSIFICATION_PROMPT
+    assert "return document_type='none' and set none_reason to the chosen category" in CLASSIFICATION_PROMPT
 
 
 def invoice_with_description(description):
@@ -145,10 +144,12 @@ def test_metrics_treat_yo_and_ye_as_the_same_letter(name, expected, actual, alia
                          {"status": "fillable", "value": actual}, allow_aliases=aliases) is matches
 
 
-def test_metrics_version_marks_the_yo_rule():
+def test_metrics_version_marks_the_first_letter_rule():
+    # Версия 6 — правило «ё»; версия 7 — первая буква описания и назначения без регистра (Р9, пересмотр).
     from src.metrics import MetricsReport
 
-    assert MetricsReport.model_fields["metrics_version"].default == 6
+    assert MetricsReport.model_fields["metrics_version"].default == 8
+    assert MetricsReport.model_fields["strict_comparison_version"].default == 7
 
 
 def test_generic_category_words_keep_the_users_form():
@@ -166,7 +167,7 @@ def test_generic_category_words_keep_the_users_form():
     assert "plural services or works without a count" in question.criteria["false"]
 
 
-@pytest.mark.parametrize("path", ["data/labels.jsonl", "data/labels_v2.jsonl"])
+@pytest.mark.parametrize("path", ["data/original/labels.jsonl", "data/v2/labels_v2.jsonl"])
 def test_bare_services_are_labeled_as_written(path):
     import json
     from pathlib import Path

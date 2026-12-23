@@ -1,0 +1,31 @@
+--- a/scripts/run_final_study.py
++++ b/scripts/run_final_study.py
+@@ -282,7 +282,9 @@
+     rows, jobs = [], []
+     for task in tasks:
+         row = read_checkpoint(task, task.location(root / "checkpoints").with_suffix(".json"))
+-        valid = bool(row["decision"] and row["initial"] is not None)
++        # A partial result without a proposal cannot seed a frozen document trial.
++        valid = bool(row["decision"] and row["initial"] is not None and
++                     (row["decision"]["document_type"] == "none" or row["seed_proposal"] is not None))
+         job = task.job
+         jobs.append(replace(job, seed=seed_from(row) if valid else None, unavailable_seed=not valid))
+         rows.append(row)
+@@ -295,7 +297,7 @@
+     return jobs
+ 
+ 
+-async def execute_round(root, args, settings, design, cohorts, delegates=None):
++async def execute_round(root, args, settings, design, cohorts, delegates=None, *, extractor_cls=ResearchExtractor):
+     llm_cfg, jev_cfg = settings
+     execution = root / "execution.json"
+     previous = read_json(execution) if execution.exists() else {"sessions": []}
+@@ -319,7 +321,7 @@
+                               args.jev_concurrency)) as jev_http,
+             AsyncTypeSafeClient(**decision_sdk_options(jev_cfg, max_retries=0), http_client=jev_http) as sdk,
+         ):
+-            llm = ResearchExtractor(llm_cfg, StudyJournal(), client=luna_http)
++            llm = extractor_cls(llm_cfg, StudyJournal(), client=luna_http)
+             jev = AuditDecisionModel(sdk)
+             jev.name = jev_cfg.model
+             await run_stage(workflow, root, args.concurrency, llm, jev)

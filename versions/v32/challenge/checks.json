@@ -1,0 +1,42 @@
+{
+  "status": "passed",
+  "paid_model_calls": 0,
+  "mock_checks": {
+    "status": "passed",
+    "paid_http": 0,
+    "checks": [
+      "identical prompts/schema",
+      "no gold in request payloads",
+      "strict pinned routing/reasoning",
+      "P0 no Jev calls",
+      "usage/currency",
+      "semantic error among formally available candidates",
+      "complete resume no new calls",
+      "partial HTTP replay",
+      "incompatible config rejected",
+      "provider stop no cohort retries",
+      "unsupported schema profile stops cohort",
+      "malformed JSON nonissuance",
+      "truncation nonissuance",
+      "evidence nonissuance",
+      "provider mismatch",
+      "sequential/parallel equivalence"
+    ]
+  },
+  "relevant_frozen_tests": {
+    "command": ".venv/bin/python -B -m pytest -q versions/v32/study/test_independent_scoring.py versions/v32/study/test_final_runner.py",
+    "cwd": ".scratch/v32-final-low-strict-r2",
+    "passed": 6,
+    "failed": 0
+  },
+  "dataset_audit": "data/challenge-v3.2-dev/audit.json",
+  "dry_runs": [
+    "dry-run-pilot17.json",
+    "dry-run-challenge.json"
+  ],
+  "limitations": [
+    "Qwen effective reasoning and strict output not yet live verified.",
+    "No independent human annotation claimed.",
+    "Historical broad test suite not rerun; frozen relevant tests only."
+  ]
+}

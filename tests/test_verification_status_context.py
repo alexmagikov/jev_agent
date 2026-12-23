@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from scripts.measure_request_sizes import c001_proposal, jev_body
+from scripts.shared.measure_request_sizes import c001_proposal, jev_body
 from src.cases.document_type import DocumentMessage
 from src.extraction import ExtractionProposal, prepare_fields, requisite_format_context
 from src.schemas.document_schemas import InvoiceFields

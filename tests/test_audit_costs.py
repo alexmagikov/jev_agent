@@ -6,7 +6,7 @@ import json
 import httpx2
 import pytest
 
-import scripts.audit_jev as audit
+import scripts.shared.audit_jev as audit
 from src.client import DecisionUsage
 from src.llm import LLMUsage, LLMError
 from src.settings import DecisionModelSettings, LLMSettings, PipelineSettings

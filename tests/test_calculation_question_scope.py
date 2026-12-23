@@ -1,4 +1,4 @@
-"""Один план, два независимых смысловых вопроса; арифметика выполняется Python.
+"""Один план, три независимых смысловых вопроса; арифметика выполняется Python.
 
 Оценки верификатора в тестах заданы явно и не измеряют качество реального Jev.
 """
@@ -8,7 +8,7 @@ import json
 
 import pytest
 
-from scripts.measure_request_sizes import jev_body
+from scripts.shared.measure_request_sizes import jev_body
 from src.cases.document_type import DocumentMessage
 from src.extraction import ExtractionProposal, prepare_fields
 from src.pipeline import DocumentTypeDecision, process_selected_document
@@ -16,7 +16,7 @@ from src.schemas.document_schemas import InvoiceFields
 from src.verification import VerificationResponse, VerificationState, _RULES, build_verification_questions
 
 
-KINDS = ("calculation_operands_wrong", "calculation_operation_wrong")
+KINDS = ("calculation_operands_wrong", "calculation_operation_wrong", "calculation_incomplete")
 
 
 def plan(expression, **sources):

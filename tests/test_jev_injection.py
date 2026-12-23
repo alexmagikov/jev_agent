@@ -6,7 +6,7 @@ from copy import deepcopy
 
 import pytest
 
-import scripts.jev_injection as injection
+import scripts.experiments.jev_injection as injection
 from src.extraction import ExtractionProposal, prepare_fields
 from src.schemas.document_schemas import InvoiceFields
 
@@ -128,8 +128,8 @@ def test_scoring_links_every_check_to_its_root_field(base, tmp_path):
     rows = asyncio.run(injection.score_variants(variants, client, tmp_path / "results.jsonl"))
     assert client.calls == 2
     assert {row["kind"] for row in rows} == {"clean", "item_attribute_missing"}
-    assert all(row["fields"]["items"]["score"] == 0.9 for row in rows)
-    assert all(row["fields"]["recipient_name"]["score"] == 0.05 for row in rows)
+    assert all(row["fields"]["items"]["score"] == 0.1 for row in rows)
+    assert all(row["fields"]["recipient_name"]["score"] == 0.95 for row in rows)
     saved = [json.loads(line) for line in (tmp_path / "results.jsonl").read_text(encoding="utf-8").splitlines()]
     assert [row["variant_id"] for row in saved] == [row["variant_id"] for row in rows]
 

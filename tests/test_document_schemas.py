@@ -41,12 +41,12 @@ def test_all_labels_match_result_contract() -> None:
     root = Path(__file__).resolve().parents[1]
     case_ids = {
         json.loads(line)["case_id"]
-        for line in (root / "data/cases.jsonl").read_text().splitlines()
+        for line in (root / "data/original/cases.jsonl").read_text().splitlines()
         if line.strip()
     }
     adapter = TypeAdapter(DocumentResult)
     label_ids = []
-    for line in (root / "data/labels.jsonl").read_text().splitlines():
+    for line in (root / "data/original/labels.jsonl").read_text().splitlines():
         label = json.loads(line)
         label_ids.append(label["case_id"])
         result = adapter.validate_python(label)

@@ -6,10 +6,10 @@ import json
 import httpx2
 import pytest
 
-from scripts.measure_request_sizes import jev_body
+from scripts.shared.measure_request_sizes import jev_body
 from src.cases.document_type import DocumentMessage
 from src.extraction import ExtractionProposal, prepare_fields
-from src.field_rules import ITEM_DESCRIPTION_RULE, QUOTED_PRODUCT_NAME_RULE
+from src.field_rules import ITEM_DESCRIPTION_RULE, LETTER_CASE_RULE, QUOTED_PRODUCT_NAME_RULE
 from src.llm import AsyncLLMExtractor, build_extraction_prompt
 from src.pipeline import DocumentTypeDecision, process_selected_document
 from src.schemas.document_schemas import InvoiceFields
@@ -158,6 +158,34 @@ def test_mock_semantic_verdict_repairs_wrong_product_not_only_grammatical_number
     assert result.fields.items.value[0].unit == "шт."
     assert result.fields.amount_rub.value == 1600
     assert initial.model_dump(mode="json") == initial_data
+
+
+def test_description_form_check_covers_letter_case_and_identity_checks_do_not_waive_it():
+    # K109 (coverage) и invoice-030 (ru_invoice): названия из таблицы записаны со строчной, Jev не заметил.
+    # Вопросы о товаре велели игнорировать «number/case», а вопрос о форме спрашивал только число и падеж.
+    messages, proposal, fields = inputs("ручка")
+    questions = build_verification_questions(fields, proposal=proposal, messages=messages).root
+    form = questions["items[0].description::noncanonical"]
+    assert "letter case" in form.instructions["question"]
+    assert "letter case" in form.criteria["true"] and "letter case" in form.criteria["false"]
+    assert LETTER_CASE_RULE in " ".join(form.instructions["rules"])
+    for kind in ("value_wrong", "unsupported_characteristics"):
+        question = questions[f"items[0].description::{kind}"]
+        assert "grammatical number/case" in question.instructions["question"]
+        assert "meaning-preserving number/case" not in json.dumps(question.model_dump(mode="json"), ensure_ascii=False)
+
+
+def test_letter_case_rule_frees_the_first_letter_and_keeps_case_inside_names():
+    # Р9, пересмотр 2026-11-24: все 113 расхождений только в регистре в сохранённых прогонах —
+    # в первой букве; правило «предложение или список» убрано из промптов и вопроса о форме.
+    messages, proposal, fields = inputs("ручка")
+    form = build_verification_questions(fields, proposal=proposal, messages=messages).root[
+        "items[0].description::noncanonical"]
+    text = json.dumps(form.model_dump(mode="json"), ensure_ascii=False)
+    assert "first letter" in LETTER_CASE_RULE and "'USB-кабель'" in LETTER_CASE_RULE
+    assert "sentence-initial" not in LETTER_CASE_RULE and "table entry" not in LETTER_CASE_RULE
+    assert "first letter" in text and "'USB-кабель' written as 'usb-кабель'" in text
+    assert "Веб-камера" not in text
 
 
 def test_order_of_extracted_items_does_not_assign_them_to_source_list_positions():

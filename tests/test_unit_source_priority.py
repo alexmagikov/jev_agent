@@ -30,7 +30,7 @@ def candidate(messages, description, quantity, unit, price):
 @pytest.mark.parametrize("scenario", ["t001_quantity_and_price", "price_unit_only"])
 def test_unit_source_priority_is_shared_by_actual_extraction_payload_and_jev_question(scenario):
     if scenario == "t001_quantity_and_price":
-        path = Path(__file__).resolve().parents[1] / "data/cases_tricky35.jsonl"
+        path = Path(__file__).resolve().parents[1] / "data/tricky35/cases_tricky35.jsonl"
         case = next(row for row in map(json.loads, path.read_text().splitlines()) if row["case_id"] == "T001")
         messages = [DocumentMessage.model_validate(m) for m in case["messages"] if m["id"] == "m5"]
         assert "4 часа по 2400 рублей за час" in messages[0].text

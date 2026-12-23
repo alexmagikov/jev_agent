@@ -1,0 +1,15 @@
+{
+  "dataset_manifest_sha256": "22d55d5917817eae393cd02456e2074555be3e67974135e2168ba4678f8e42db",
+  "contract": "3.2",
+  "threshold": 0.8,
+  "release_sha256": "6abe712c397fc2354a5ad24042c11f1d8c8389c89307c7365ee4329bcb9d5376",
+  "max_output_tokens": 16384,
+  "timeout_seconds": 240,
+  "profile": "routerai-final-v32",
+  "concurrency": 4,
+  "candidates": {
+    "natural": 150,
+    "controlled": 80,
+    "clean": 5
+  }
+}

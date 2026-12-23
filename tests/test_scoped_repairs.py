@@ -105,8 +105,8 @@ def test_pipeline_enforces_attribute_scope_even_for_an_extractor_ignoring_it():
         async def ainvoke(self, state, questions, response_model):
             verified.append(questions)
             return response_model.model_validate({"answers": {
-                key: {"noul": 0.95 if len(verified) == 1 and
-                      key == "items[0].unit_price_rub::missing_supported" else 0.01}
+                key: {"noul": 0.05 if len(verified) == 1 and
+                      key == "items[0].unit_price_rub::missing_supported" else 0.99}
                 for key in questions.root
             }})
 
@@ -123,12 +123,17 @@ def test_pipeline_enforces_attribute_scope_even_for_an_extractor_ignoring_it():
 
 @pytest.mark.parametrize("protocol", ["openai", "anthropic"])
 @pytest.mark.parametrize("reorder", [False, True])
-def test_real_extractor_enforces_scope_before_returning_candidate(protocol, reorder):
+@pytest.mark.parametrize("language", ["ru", "en"])
+def test_real_extractor_enforces_scope_before_returning_candidate(protocol, reorder, language):
     base = candidate()
     captured = []
 
     def respond(request):
         payload = json.loads(request.content)
+        system = payload["system"] if protocol == "anthropic" else payload["messages"][0]["content"]
+        if language == "en":
+            assert "When repairing items[i].attribute" in system
+            assert '"quote":"5 коробок бумаги общей стоимостью 1000 рублей"' in system
         captured.append(json.loads(payload["messages"][-1]["content"]))
         reply = base.model_copy(deep=True)
         reply.fields["items"].value[0].unit_price_rub = 280
@@ -144,7 +149,7 @@ def test_real_extractor_enforces_scope_before_returning_candidate(protocol, reor
 
     async def run():
         settings = LLMSettings(_env_file=None, LLM_API_KEY="fake", LLM_MODEL="small",
-                               LLM_API_PROTOCOL=protocol, LLM_RESPONSE_FORMAT="text")
+                               LLM_API_PROTOCOL=protocol, LLM_RESPONSE_FORMAT="text", LLM_PROMPT_LANGUAGE=language)
         async with httpx2.AsyncClient(transport=httpx2.MockTransport(respond)) as client:
             async with AsyncLLMExtractor(settings, client=client) as extractor:
                 return await extractor.extract(dialogue(), "invoice_draft", previous_proposal=base,
@@ -160,6 +165,8 @@ def test_real_extractor_enforces_scope_before_returning_candidate(protocol, reor
         assert result.fields["amount_rub"] == base.fields["amount_rub"]
     assert captured[0]["repair_paths"] == ["items[0].unit_price_rub"]
     assert list(captured[0]["template"]["fields"]) == ["items"]
+    if language == "en":
+        assert captured[0]["template"]["fields"]["items"].startswith("Active invoice lines:")
 
 
 def test_dependency_plan_is_idempotent_when_total_and_multiple_items_are_calculated():
@@ -212,7 +219,7 @@ def test_pipeline_rechecks_quantity_and_dependent_total_after_scoped_formula_rep
         async def ainvoke(self, state, questions, response_model):
             seen.append(questions)
             return response_model.model_validate({"answers": {
-                key: {"noul": 0.95 if len(seen) == 1 and key == "items[0].quantity::calculation_operation_wrong" else 0.01}
+                key: {"noul": 0.05 if len(seen) == 1 and key == "items[0].quantity::value_wrong" else 0.99}
                 for key in questions.root
             }})
 
@@ -224,4 +231,4 @@ def test_pipeline_rechecks_quantity_and_dependent_total_after_scoped_formula_rep
     assert result.fields.items.value[0].unit_price_rub == 280
     assert result.fields.amount_rub.value == 2800
     assert len(seen) == 2
-    assert seen[1].root["amount_rub::calculation_operation_wrong"].instructions["field"]["value"] == 2800
+    assert seen[1].root["amount_rub::value_wrong"].instructions["field"]["value"] == 2800

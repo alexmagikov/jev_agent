@@ -1,3 +1,4 @@
+from datetime import date
 from urllib.parse import urlsplit
 from typing import Literal
 
@@ -44,6 +45,7 @@ class LLMSettings(BaseSettings):
 
     api_key: SecretStr = Field(validation_alias="LLM_API_KEY", min_length=1)
     model: str = Field(validation_alias="LLM_MODEL", min_length=1)
+    prompt_language: Literal["ru", "en"] = Field(default="ru", validation_alias="LLM_PROMPT_LANGUAGE")
     base_url: str = Field(default="https://api.openai.com/v1", validation_alias="LLM_BASE_URL")
     api_protocol: Literal["openai", "anthropic"] = Field(
         default="openai", validation_alias="LLM_API_PROTOCOL",
@@ -54,7 +56,7 @@ class LLMSettings(BaseSettings):
     )
     # До 10 минут: рассуждающие модели иногда генерируют тысячи токенов на один ответ.
     timeout_seconds: float = Field(default=60, gt=0, le=600, validation_alias="LLM_TIMEOUT_SECONDS")
-    max_output_tokens: int = Field(default=4096, ge=256, le=16384, validation_alias="LLM_MAX_OUTPUT_TOKENS")
+    max_output_tokens: int = Field(default=4096, ge=256, le=20480, validation_alias="LLM_MAX_OUTPUT_TOKENS")
     json_mode: bool = Field(default=True, validation_alias="LLM_JSON_MODE")
     response_format: Literal["text", "json_object", "json_schema"] | None = Field(
         default=None, validation_alias="LLM_RESPONSE_FORMAT",
@@ -101,3 +103,6 @@ class PipelineSettings(BaseSettings):
 
     max_attempts: int = Field(default=2, ge=1, le=3, validation_alias="EXTRACTION_MAX_ATTEMPTS")
     wrong_threshold: float = Field(default=0.8, gt=0, lt=1, validation_alias=AliasChoices("DECISION_WRONG_THRESHOLD", "JEV_WRONG_THRESHOLD"))
+    # Дата обработки: по ней Python подставляет год основания без года (П8.3). Пайплайн часы не читает:
+    # в продукте это дата сообщения, в экспериментах — фиксированная дата из протокола.
+    reference_date: date | None = Field(default=None, validation_alias="REFERENCE_DATE")

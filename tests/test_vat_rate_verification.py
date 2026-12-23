@@ -7,7 +7,7 @@ from pathlib import Path
 import httpx2
 import pytest
 
-from scripts.measure_request_sizes import jev_body
+from scripts.shared.measure_request_sizes import jev_body
 from src.cases.document_type import DocumentMessage
 from src.extraction import ExtractionProposal, prepare_fields
 from src.field_rules import VAT_MODE_RULE, VAT_RATE_RULE
@@ -35,7 +35,7 @@ def inputs(messages, *, mode="no_vat", status="missing", rate=None):
 
 @pytest.mark.parametrize("status", ["missing", "ambiguous", "invalid"])
 def test_c065_wire_omission_question_does_not_allow_a_computed_vat_rate(status):
-    path = Path(__file__).resolve().parents[1] / "data/cases_v2.jsonl"
+    path = Path(__file__).resolve().parents[1] / "data/v2/cases_v2.jsonl"
     row = next(row for line in path.read_text().splitlines()
                if (row := json.loads(line))["case_id"] == "C065")
     messages = [DocumentMessage.model_validate(m) for m in row["messages"]]

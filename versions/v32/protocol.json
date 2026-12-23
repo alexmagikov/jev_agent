@@ -1,0 +1,24 @@
+{
+  "version": "v3.2-dev-draft",
+  "network": "explicit_live_flag",
+  "dataset": "data/v3.2",
+  "legacy_protocol": "v4",
+  "legacy_contract": "3.1",
+  "historical_test_role": "diagnostic",
+  "development_cases": 50,
+  "new_independent_test": null,
+  "extractor": "deepseek-v4.1-flash",
+  "extractor_protocol": "anthropic",
+  "extractor_language": "ru",
+  "threshold": 0.8,
+  "methods": ["P0","P1","P2","P3","P4","P5"],
+  "jev_architectures": ["A0","A1","A3"],
+  "reuse_luna_or_deepseek_first_verdict": true,
+  "fresh_jev": true,
+  "matrix": {
+    "E1": {"provider": "luna", "contract": "3.1"},
+    "E2": {"provider": "deepseek", "contract": "3.1"},
+    "E3": {"provider": "luna", "contract": "3.2"},
+    "E4": {"provider": "deepseek", "contract": "3.2"}
+  }
+}

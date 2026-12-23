@@ -40,10 +40,12 @@ class FakeJev:
         self.verification_calls = []
 
     async def ainvoke(self, state, questions, response_model):
-        if hasattr(questions, "document_type"):
+        if hasattr(questions, "request_type"):
             return SimpleNamespace(answers=SimpleNamespace(
-                document_type=SimpleNamespace(choice=self.document_type, confidence=0.9),
-                none_reason=SimpleNamespace(choice="no_request"),
+                request_type=SimpleNamespace(
+                    choice="no_request" if self.document_type == "none" else self.document_type,
+                    confidence=0.9,
+                ),
             ))
         self.verification_calls.append((state, questions))
         answers = {
@@ -254,7 +256,7 @@ def test_jev_retry_and_logs_use_short_feedback_without_prompt(monkeypatch, caplo
 
     class RejectingJev(FakeJev):
         async def ainvoke(self, state, questions, response_model):
-            if not hasattr(questions, "document_type"):
+            if not hasattr(questions, "request_type"):
                 self.reject = not accept_retry or not self.verification_calls
             return await super().ainvoke(state, questions, response_model)
 

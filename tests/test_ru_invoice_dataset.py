@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from scripts import build_ru_invoice_dataset as builder
+from scripts.dataset import build_ru_invoice_dataset as builder
 from src.main import load_cases, load_labels
 
 

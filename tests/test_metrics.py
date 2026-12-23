@@ -1,6 +1,6 @@
 import pytest
 
-from src.metrics import calculate_metrics
+from src.metrics import calculate_metrics, field_matches
 
 
 def field(status: str, value: object = None, evidence: list[str] | None = None) -> dict:
@@ -179,6 +179,19 @@ def test_alias_metric_is_narrow_and_does_not_replace_strict_accuracy(name, expec
     metrics = calculate_metrics([label], [prediction]).fields
     assert metrics.value_accuracy == 0.0
     assert metrics.alias_aware_value_accuracy == float(equivalent)
+
+
+@pytest.mark.parametrize(("name", "expected", "actual", "same"), [
+    # Р9, пересмотр 2026-11-24: первая буква описания и назначения смысла не несёт.
+    ("items", [{"description": "Стол", "quantity": 2}], [{"description": "стол", "quantity": 2}], True),
+    ("subject", "Монтаж вентиляции", "монтаж вентиляции", True),
+    # Регистр внутри названия и в названии покупателя по-прежнему значим.
+    ("items", [{"description": "USB-кабель"}], [{"description": "usb-кабель"}], False),
+    ("subject", "монтаж вентиляции", "монтаж Вентиляции", False),
+    ("recipient_name", "ООО Ромашка", "ооо Ромашка", False),
+])
+def test_only_the_first_letter_of_description_and_subject_ignores_letter_case(name, expected, actual, same):
+    assert field_matches("invoice_draft", name, field("fillable", expected), field("fillable", actual)) is same
 
 
 def test_alias_metric_does_not_normalize_unrelated_fields_or_unknown_values():

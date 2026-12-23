@@ -1,0 +1,42 @@
+{
+  "approval": "pending",
+  "natural": 150,
+  "controlled_pairs": 40,
+  "clean": 5,
+  "scenario_families": 30,
+  "document_types": {
+    "invoice_draft": 110,
+    "transfer_draft": 30,
+    "none": 10
+  },
+  "controlled_mechanisms": {
+    "wrong_unit": 2,
+    "subject_omission": 2,
+    "free_service_omission": 2,
+    "stale": 6,
+    "wrong_role": 2,
+    "wrong_account_role": 2,
+    "confirmation_scope": 4,
+    "price_basis": 2,
+    "calculation": 2,
+    "overfill": 6,
+    "omission": 6,
+    "explicit_purpose": 2,
+    "unjustified_grouping": 2
+  },
+  "field_statuses": {
+    "fillable": 525,
+    "missing": 910,
+    "ambiguous": 20,
+    "invalid": 15
+  },
+  "exact_duplicates": 0,
+  "isolated_after_python": 40,
+  "exact_or_punctuation_normalized_overlap_with_old_dialogues": 0,
+  "messages_per_dialogue": {
+    "1": 75,
+    "3": 70,
+    "2": 5
+  },
+  "similarity_limitation": "Five surface variants per authored structural family. Cluster inference by family."
+}

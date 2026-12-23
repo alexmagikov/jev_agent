@@ -7,7 +7,7 @@ import httpx2
 import pytest
 from typesafe_sdk import TypeSafeAPIConnectionError, TypeSafeAPIError
 
-from scripts.audit_jev import audit_cases, service_unavailable
+from scripts.shared.audit_jev import audit_cases, service_unavailable
 from src.llm import AsyncLLMExtractor, LLMError, LLMResponseError, LLMUnavailableError
 from src.pipeline import PipelineError
 from src.settings import LLMSettings
@@ -103,7 +103,8 @@ def test_experiment_mode_stops_after_two_consecutive_outages(prepared, http_mode
     assert report["status"] == "stopped" and report["stop_reason"] == "service_unavailable"
     full, = [phase for phase in report["phases"] if phase["mode"] == "full"]
     assert full["status"] == "stopped"
-    assert len(http_models["verifier"]) == 2  # третий кейс уже не отправлялся
+    # Классификация Jev есть только в full: третий кейс уже не отправлялся.
+    assert sum("request_type" in body["questions"] for body in http_models["verifier"]) == 2
 
 
 def chained(error):
@@ -122,13 +123,13 @@ def chained(error):
     (PipelineError("классификация не прошла за 2 попытки"), False),
 ])
 def test_api_failure_separates_service_errors_from_model_errors(error, expected):
-    from scripts.audit_jev import api_failure
+    from scripts.shared.audit_jev import api_failure
 
     assert api_failure(error) is expected
 
 
 def test_api_failure_covers_decision_model_and_verifier_response_errors():
-    from scripts.audit_jev import api_failure
+    from scripts.shared.audit_jev import api_failure
     from src.client import DecisionModelError, DecisionModelRateLimitError
     from src.pipeline import PipelineRejectionError
     from src.verification import VerificationError
@@ -141,7 +142,7 @@ def test_api_failure_covers_decision_model_and_verifier_response_errors():
 
 @pytest.mark.parametrize("http_models", [{"verifier_status": 503, "fail_count": 1}], indirect=True)
 def test_api_errors_are_recorded_and_excluded_pairwise_from_the_analysis(prepared, http_models):
-    import scripts.analyze_experiment as analysis
+    import scripts.experiments.analyze_experiment as analysis
 
     cases = [case(case_id) for case_id in ("C1", "C2")]
     labels = []

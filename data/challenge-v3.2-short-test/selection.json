@@ -1,0 +1,372 @@
+{
+  "status": "family-selection-frozen; dialogue content and labels not yet authored/audited",
+  "selection_seed": 20261209,
+  "source_plan_sha256": "78b29c112d76b8275a1a54f3c09d163a4238577c65898e0f367bbb9e3eab49bd",
+  "counts": {
+    "families": 20,
+    "dialogs": 60,
+    "moderate_families": 4,
+    "hard_families": 8,
+    "very_hard_families": 8,
+    "dialogs_by_difficulty": {
+      "moderate": 12,
+      "hard": 24,
+      "very_hard": 24
+    }
+  },
+  "families": [
+    {
+      "family": "CT05",
+      "difficulty": "moderate",
+      "case_ids": [
+        "CH32-T013",
+        "CH32-T014",
+        "CH32-T015"
+      ],
+      "document_type": "invoice_draft",
+      "mechanisms": [
+        3,
+        4,
+        7,
+        10
+      ]
+    },
+    {
+      "family": "CT06",
+      "difficulty": "moderate",
+      "case_ids": [
+        "CH32-T016",
+        "CH32-T017",
+        "CH32-T018"
+      ],
+      "document_type": "invoice_draft",
+      "mechanisms": [
+        2,
+        5,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "family": "CT07",
+      "difficulty": "moderate",
+      "case_ids": [
+        "CH32-T019",
+        "CH32-T020",
+        "CH32-T021"
+      ],
+      "document_type": "invoice_draft",
+      "mechanisms": [
+        2,
+        6,
+        7,
+        10
+      ]
+    },
+    {
+      "family": "CT10",
+      "difficulty": "moderate",
+      "case_ids": [
+        "CH32-T028",
+        "CH32-T029",
+        "CH32-T030"
+      ],
+      "document_type": "none",
+      "mechanisms": [
+        1,
+        3,
+        7,
+        10
+      ]
+    },
+    {
+      "family": "CT11",
+      "difficulty": "hard",
+      "case_ids": [
+        "CH32-T031",
+        "CH32-T032",
+        "CH32-T033"
+      ],
+      "document_type": "invoice_draft",
+      "mechanisms": [
+        1,
+        5,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "family": "CT14",
+      "difficulty": "hard",
+      "case_ids": [
+        "CH32-T040",
+        "CH32-T041",
+        "CH32-T042"
+      ],
+      "document_type": "invoice_draft",
+      "mechanisms": [
+        1,
+        3,
+        5,
+        8,
+        10
+      ]
+    },
+    {
+      "family": "CT17",
+      "difficulty": "hard",
+      "case_ids": [
+        "CH32-T049",
+        "CH32-T050",
+        "CH32-T051"
+      ],
+      "document_type": "invoice_draft",
+      "mechanisms": [
+        1,
+        2,
+        3,
+        8,
+        10
+      ]
+    },
+    {
+      "family": "CT18",
+      "difficulty": "hard",
+      "case_ids": [
+        "CH32-T052",
+        "CH32-T053",
+        "CH32-T054"
+      ],
+      "document_type": "invoice_draft",
+      "mechanisms": [
+        1,
+        3,
+        6,
+        7,
+        10
+      ]
+    },
+    {
+      "family": "CT19",
+      "difficulty": "hard",
+      "case_ids": [
+        "CH32-T055",
+        "CH32-T056",
+        "CH32-T057"
+      ],
+      "document_type": "invoice_draft",
+      "mechanisms": [
+        2,
+        4,
+        6,
+        7,
+        10
+      ]
+    },
+    {
+      "family": "CT21",
+      "difficulty": "hard",
+      "case_ids": [
+        "CH32-T061",
+        "CH32-T062",
+        "CH32-T063"
+      ],
+      "document_type": "invoice_draft",
+      "mechanisms": [
+        1,
+        3,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "family": "CT22",
+      "difficulty": "hard",
+      "case_ids": [
+        "CH32-T064",
+        "CH32-T065",
+        "CH32-T066"
+      ],
+      "document_type": "invoice_draft",
+      "mechanisms": [
+        3,
+        5,
+        6,
+        9,
+        10
+      ]
+    },
+    {
+      "family": "CT24",
+      "difficulty": "hard",
+      "case_ids": [
+        "CH32-T070",
+        "CH32-T071",
+        "CH32-T072"
+      ],
+      "document_type": "invoice_draft",
+      "mechanisms": [
+        1,
+        5,
+        6,
+        8,
+        10
+      ]
+    },
+    {
+      "family": "CT31",
+      "difficulty": "very_hard",
+      "case_ids": [
+        "CH32-T091",
+        "CH32-T092",
+        "CH32-T093"
+      ],
+      "document_type": "invoice_draft",
+      "mechanisms": [
+        1,
+        2,
+        3,
+        5,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "family": "CT36",
+      "difficulty": "very_hard",
+      "case_ids": [
+        "CH32-T106",
+        "CH32-T107",
+        "CH32-T108"
+      ],
+      "document_type": "invoice_draft",
+      "mechanisms": [
+        1,
+        2,
+        3,
+        5,
+        6,
+        9,
+        10
+      ]
+    },
+    {
+      "family": "CT38",
+      "difficulty": "very_hard",
+      "case_ids": [
+        "CH32-T112",
+        "CH32-T113",
+        "CH32-T114"
+      ],
+      "document_type": "invoice_draft",
+      "mechanisms": [
+        1,
+        2,
+        3,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "family": "CT39",
+      "difficulty": "very_hard",
+      "case_ids": [
+        "CH32-T115",
+        "CH32-T116",
+        "CH32-T117"
+      ],
+      "document_type": "invoice_draft",
+      "mechanisms": [
+        1,
+        2,
+        5,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "family": "CT41",
+      "difficulty": "very_hard",
+      "case_ids": [
+        "CH32-T121",
+        "CH32-T122",
+        "CH32-T123"
+      ],
+      "document_type": "invoice_draft",
+      "mechanisms": [
+        1,
+        2,
+        3,
+        5,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "family": "CT42",
+      "difficulty": "very_hard",
+      "case_ids": [
+        "CH32-T124",
+        "CH32-T125",
+        "CH32-T126"
+      ],
+      "document_type": "invoice_draft",
+      "mechanisms": [
+        1,
+        2,
+        3,
+        4,
+        7,
+        8,
+        10
+      ]
+    },
+    {
+      "family": "CT44",
+      "difficulty": "very_hard",
+      "case_ids": [
+        "CH32-T130",
+        "CH32-T131",
+        "CH32-T132"
+      ],
+      "document_type": "invoice_draft",
+      "mechanisms": [
+        1,
+        2,
+        3,
+        5,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "family": "CT49",
+      "difficulty": "very_hard",
+      "case_ids": [
+        "CH32-T145",
+        "CH32-T146",
+        "CH32-T147"
+      ],
+      "document_type": "transfer_draft",
+      "mechanisms": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        8,
+        10
+      ]
+    }
+  ]
+}

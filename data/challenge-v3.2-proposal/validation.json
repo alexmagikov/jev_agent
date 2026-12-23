@@ -1,0 +1,105 @@
+{
+  "status": "passed",
+  "dev_demo_cases": 15,
+  "test_plan_slots": 150,
+  "test_dialogues_written": 0,
+  "demo_message_counts": {
+    "5": 3,
+    "7": 6,
+    "9": 6
+  },
+  "root_status_counts": {
+    "fillable": 79,
+    "missing": 73,
+    "ambiguous": 5,
+    "invalid": 2
+  },
+  "arithmetic": {
+    "CH32-D009": "1800.00",
+    "CH32-D010": "9180.00",
+    "CH32-D011": "4080.00",
+    "CH32-D012": "1320.00",
+    "CH32-D014": "6000.00"
+  },
+  "source_ids_and_quotes": "valid",
+  "historical_input_rows_scanned": 1380,
+  "exact_normalized_duplicates": [],
+  "maximum_historical_token_bigram_jaccard": {
+    "CH32-D001": {
+      "score": 0.04411764705882353,
+      "file": "data/coverage/cases_coverage.jsonl",
+      "case_id": "K040"
+    },
+    "CH32-D002": {
+      "score": 0.05172413793103448,
+      "file": "data/coverage/cases_coverage.jsonl",
+      "case_id": "K049"
+    },
+    "CH32-D003": {
+      "score": 0.047619047619047616,
+      "file": "data/v2/cases_v2.jsonl",
+      "case_id": "C021"
+    },
+    "CH32-D004": {
+      "score": 0.05102040816326531,
+      "file": "data/v3/cases_v3_test.jsonl",
+      "case_id": "V043"
+    },
+    "CH32-D005": {
+      "score": 0.050505050505050504,
+      "file": "data/evaluation50/cases_evaluation50.jsonl",
+      "case_id": "E034"
+    },
+    "CH32-D006": {
+      "score": 0.061855670103092786,
+      "file": "data/evaluation50/cases_evaluation50.jsonl",
+      "case_id": "E034"
+    },
+    "CH32-D007": {
+      "score": 0.052083333333333336,
+      "file": "data/v3.2-independent-test-draft/cases.jsonl",
+      "case_id": "I32-018"
+    },
+    "CH32-D008": {
+      "score": 0.03296703296703297,
+      "file": "data/challenge/cases_challenge.jsonl",
+      "case_id": "H074"
+    },
+    "CH32-D009": {
+      "score": 0.033707865168539325,
+      "file": "data/evaluation50/cases_evaluation50.jsonl",
+      "case_id": "E029"
+    },
+    "CH32-D010": {
+      "score": 0.03361344537815126,
+      "file": "data/coverage/cases_coverage.jsonl",
+      "case_id": "K079"
+    },
+    "CH32-D011": {
+      "score": 0.043478260869565216,
+      "file": "data/evaluation50/cases_evaluation50.jsonl",
+      "case_id": "E029"
+    },
+    "CH32-D012": {
+      "score": 0.03007518796992481,
+      "file": "data/v3/cases_v3.jsonl",
+      "case_id": "V001"
+    },
+    "CH32-D013": {
+      "score": 0.035211267605633804,
+      "file": "data/coverage/cases_coverage.jsonl",
+      "case_id": "K055"
+    },
+    "CH32-D014": {
+      "score": 0.0390625,
+      "file": "data/v3.2-independent-test-draft/cases.jsonl",
+      "case_id": "I32-043"
+    },
+    "CH32-D015": {
+      "score": 0.034482758620689655,
+      "file": "data/v3.2-independent-test-draft/cases.jsonl",
+      "case_id": "I32-061"
+    }
+  },
+  "note": "Formal checks and arithmetic do not replace human content review or prove semantic independence. Labels remain proposed."
+}

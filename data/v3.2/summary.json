@@ -1,0 +1,25 @@
+{
+  "cohorts": {
+    "dev": {
+      "dialogues": 50,
+      "labels": 50,
+      "root_fields": 454,
+      "pairs": 15
+    },
+    "diagnostic": {
+      "dialogues": 150,
+      "labels": 150,
+      "root_fields": 1539,
+      "pairs": 40
+    }
+  },
+  "clean": 5,
+  "changed_fields": {
+    "subject": 49,
+    "items": 5,
+    "recipient_account": 2,
+    "basis_number": 2,
+    "basis_date": 1
+  },
+  "changed_cases": 54
+}

@@ -5,6 +5,7 @@ from pydantic import BaseModel
 
 from src.schemas.schemas import DocumentType, Probability
 from src.field_rules import comparable_value, equivalent_field_values
+from src.semantic_metrics import compare_field, snapshot
 
 
 type JsonRow = Mapping[str, Any]
@@ -41,6 +42,10 @@ class FieldMetrics(BaseModel):
     status_accuracy: float | None
     field_accuracy: float | None
     status_confusion: dict[str, dict[str, int]]
+    normalized_correct_status_values: int = 0
+    normalized_field_accuracy: float | None = None
+    normalized_value_accuracy: float | None = None
+    normalized_value_recall: float | None = None
 
 
 class DocumentTypeMismatch(BaseModel):
@@ -66,12 +71,18 @@ class AcceptanceMetrics(BaseModel):
     needs_review_rate: float | None
     accepted_error_rate: float | None
     correct_automatic_acceptance_rate: float | None
+    correct_outcomes: int | None = None
+    expected_review_cases: int | None = None
+    correct_review_cases: int | None = None
+    unexpected_review_cases: int | None = None
 
 
 class MetricsReport(BaseModel):
     """Итог сравнения предсказаний c правильными результатами."""
 
-    metrics_version: int = 6
+    metrics_version: int = 8
+    contract_version: str = "3.1"
+    strict_comparison_version: int = 7
     total_cases: int
     predicted_cases: int
     prediction_coverage: float | None
@@ -85,12 +96,16 @@ class MetricsReport(BaseModel):
     document_type_mismatches: list[DocumentTypeMismatch]
     fields: FieldMetrics
     by_document_type: dict[str, FieldMetrics]
+    normalized_document_correct: int | None = None
+    normalized_document_accuracy: float | None = None
+    normalized_acceptance: AcceptanceMetrics | None = None
+    semantic: dict | None = None
 
 
 def calculate_metrics(
     labels: Sequence[JsonRow],
     predictions: Sequence[JsonRow],
-    *, evaluate_fields: bool = True,
+    *, evaluate_fields: bool = True, reviews: Sequence[JsonRow] = (),
 ) -> MetricsReport:
     """Сравнивает предсказания с эталонными строками по ``case_id``.
 
@@ -104,8 +119,9 @@ def calculate_metrics(
     ``evidence_id_exact_match`` — равенство множеств идентификаторов сообщений.
     Обе точности считаются только среди true-positive полей. Если таких полей
     нет, значение метрики равно ``None``.
-    ``alias_aware_value_accuracy`` дополнительно учитывает только явно разрешённые
-    варианты банка и типа счёта перевода; строгую метрику она не заменяет.
+    ``alias_aware_value_accuracy`` в v8 — нормализованное сравнение по контракту 3.1;
+    strict v7 сохранён, но для сравнения старых прогонов нужны те же labels.
+    Семантические оценки независимы от Jev; спорные поля остаются неопределёнными.
 
     ``value_recall`` учитывает все ожидаемые заполненные значения, включая
     пропущенные поля и результаты. ``value_precision`` — все заполненные значения
@@ -116,6 +132,8 @@ def calculate_metrics(
     evidence, derivation, confidence и текст reason в это сравнение не входят.
     Результат validation не меняет правильность содержимого. acceptance отдельно
     учитывает явные passed и needs_review, а отсутствие статуса — как неизвестное.
+    Правильный исход — точное автоматическое принятие или ожидаемая ручная проверка
+    документа правильного типа. Ожидание ручной проверки задаёт validation.status эталона.
     Доли принятия и правильного принятия используют все кейсы; доля ошибок среди
     принятых — только passed. При нулевом знаменателе доля полей равна None.
     Для classification передаётся evaluate_fields=False.
@@ -159,6 +177,12 @@ def calculate_metrics(
     document_correctness = ({case_id: exact_document(label, predictions_by_id.get(case_id))
                              for case_id, label in labels_by_id.items()} if evaluate_fields else {})
     exact_documents = sum(document_correctness.values()) if evaluate_fields else None
+    normalized_correctness = ({cid: exact_document(label, predictions_by_id.get(cid), allow_aliases=True)
+                               for cid, label in labels_by_id.items()} if evaluate_fields else {})
+    normalized_documents = sum(normalized_correctness.values()) if evaluate_fields else None
+    if reviews and not evaluate_fields:
+        raise ValueError("Semantic reviews require field evaluation")
+    semantic = semantic_report(labels_by_id, predictions_by_id, reviews) if evaluate_fields else None
 
     by_document_type = {
         document_type: _field_metrics(
@@ -176,7 +200,7 @@ def calculate_metrics(
         field_metrics_evaluated=evaluate_fields,
         exact_document_correct=exact_documents,
         exact_document_accuracy=_ratio(exact_documents, len(labels_by_id)) if evaluate_fields else None,
-        acceptance=_acceptance_metrics(predictions_by_id, document_correctness) if evaluate_fields else None,
+        acceptance=_acceptance_metrics(labels_by_id, predictions_by_id, document_correctness) if evaluate_fields else None,
         missing_predictions=missing_predictions,
         document_type_correct=document_type_correct,
         document_type_accuracy=_divide(
@@ -186,6 +210,10 @@ def calculate_metrics(
         document_type_mismatches=document_type_mismatches,
         fields=_field_metrics(label_fields, predicted_fields, predicted_types),
         by_document_type=by_document_type,
+        normalized_document_correct=normalized_documents,
+        normalized_document_accuracy=_ratio(normalized_documents, len(labels_by_id)) if evaluate_fields else None,
+        normalized_acceptance=_acceptance_metrics(labels_by_id, predictions_by_id, normalized_correctness) if evaluate_fields else None,
+        semantic=semantic,
     )
 
 
@@ -247,21 +275,112 @@ def field_matches(document_type: str, name: str, expected: JsonRow, actual: Json
     return comparable_value(name, actual["value"]) == comparable_value(name, expected.get("value"))
 
 
-def exact_document(expected: JsonRow, actual: JsonRow | None) -> bool:
+def target_path_matches(document_type: str, path: str, expected: JsonRow, actual: JsonRow) -> bool:
+    """Сравнивает поле или один атрибут позиции по запланированному пути."""
+    root, bracket, suffix = path.partition("[")
+    if not bracket:
+        return field_matches(document_type, root, expected[root], actual.get(root), allow_aliases=True)
+
+    index, attribute = suffix.split("].", 1)
+    index = int(index)
+    actual_field = actual.get(root, {})
+    expected_items, actual_items = expected[root]["value"], actual_field.get("value")
+    if (not isinstance(expected_items, list) or not isinstance(actual_items, list)
+            or actual_field.get("status") != "fillable" or index >= min(len(expected_items), len(actual_items))
+            or attribute not in actual_items[index]):
+        return False
+    return equivalent_field_values(document_type, path, expected_items[index][attribute], actual_items[index][attribute])
+
+
+def exact_document(expected: JsonRow, actual: JsonRow | None, *, allow_aliases: bool = False) -> bool:
     if actual is None or actual["document_type"] != expected["document_type"]:
         return False
     target, predicted = expected["fields"], actual.get("fields", {})
     return target.keys() == predicted.keys() and all(
-        field_matches(expected["document_type"], name, field, predicted[name])
+        field_matches(expected["document_type"], name, field, predicted[name], allow_aliases=allow_aliases)
         for name, field in target.items()
     )
 
 
+def semantic_report(labels: Mapping[str, JsonRow], predictions: Mapping[str, JsonRow],
+                    reviews: Sequence[JsonRow] = ()) -> dict:
+    """Independent, snapshot-bound adjudication. Unknown text is not a negative label.
+
+    Reviews use case_id/field/expected/predicted/equivalent/reason as in semantic_metrics.
+    No API calls; the exact historical and normalized metrics are independent of reviews.
+    """
+    review_map = {}
+    for r in reviews:
+        key = (r["case_id"], r["field"])
+        if key in review_map or type(r["equivalent"]) is not bool or not isinstance(r.get("reason"), str) or not r["reason"].strip():
+            raise ValueError(f"Invalid or duplicate review: {key}")
+        review_map[key] = r
+    used = set()
+    pending = []
+    correctness = {}
+    field_counts = {True: 0, False: 0, None: 0}
+    for cid, label in labels.items():
+        actual = predictions.get(cid)
+        same_type = actual is not None and actual["document_type"] == label["document_type"]
+        target = label["fields"]
+        fields = actual.get("fields", {}) if same_type else {}
+        values = []
+        for name, expected in target.items():
+            predicted = fields.get(name)
+            if predicted is None or "value" not in predicted:
+                semantic = False
+            else:
+                _, _, semantic = compare_field(label["document_type"], name, dict(expected), dict(predicted))
+            key = (cid, name)
+            if key in review_map:
+                r = review_map[key]
+                if snapshot(r["expected"]) != snapshot(dict(expected)) or snapshot(r["predicted"]) != snapshot(dict(predicted) if predicted is not None else None):
+                    raise ValueError(f"Stale review: {key}")
+                if semantic is not None and semantic != r["equivalent"]:
+                    raise ValueError(f"Review conflicts with deterministic contract: {key}")
+                semantic = r["equivalent"]
+                used.add(key)
+            if semantic is None:
+                pending.append({"case_id": cid, "document_type": label["document_type"], "field": name,
+                                "expected": snapshot(dict(expected)), "predicted": snapshot(dict(predicted)),
+                                "equivalent": None, "reason": ""})
+            values.append(semantic)
+            field_counts[semantic] += 1
+        correctness[cid] = (False if not same_type or target.keys() != fields.keys() or False in values
+                            else None if None in values else True)
+    if set(review_map) != used:
+        raise ValueError("Review file contains fields outside this evaluation")
+    count = lambda value: sum(v is value for v in correctness.values())
+    n = len(labels)
+    total_fields = sum(field_counts.values())
+    known_correct, unknown = count(True), count(None)
+    lower = {cid: v is True for cid, v in correctness.items()}
+    upper = {cid: v is not False for cid, v in correctness.items()}
+    return {
+        "complete": not pending, "document_correctness": correctness, "documents_correct": known_correct, "documents_incorrect": count(False),
+        "documents_unresolved": unknown,
+        "document_accuracy": _ratio(known_correct, n) if not unknown else None,
+        "document_accuracy_bounds": [_ratio(known_correct, n), _ratio(known_correct + unknown, n)],
+        "fields_correct": field_counts[True], "fields_incorrect": field_counts[False], "fields_unresolved": field_counts[None],
+        "field_accuracy": _ratio(field_counts[True], total_fields) if not field_counts[None] else None,
+        "field_accuracy_bounds": [_ratio(field_counts[True], total_fields), _ratio(field_counts[True] + field_counts[None], total_fields)],
+        "acceptance": _acceptance_metrics(labels, predictions, lower).model_dump(mode="json") if not unknown else None,
+        "correct_outcomes_bounds": [_acceptance_metrics(labels, predictions, lower).correct_outcomes,
+                                     _acceptance_metrics(labels, predictions, upper).correct_outcomes],
+        "manual_review_required": pending,
+    }
+
+
 def _acceptance_metrics(
+    labels: Mapping[str, JsonRow],
     predictions: Mapping[str, JsonRow], correctness: Mapping[str, bool],
 ) -> AcceptanceMetrics:
     counts = {"passed": [0, 0], "needs_review": [0, 0]}
     unknown = 0
+    expected_review = {case_id for case_id, label in labels.items()
+                       if isinstance(label.get("validation"), Mapping)
+                       and label["validation"].get("status") == "needs_review"}
+    correct_auto_outcomes = correct_reviews = unexpected_reviews = 0
     for case_id, prediction in predictions.items():
         validation = prediction.get("validation")
         status = validation.get("status") if isinstance(validation, Mapping) else None
@@ -269,6 +388,12 @@ def _acceptance_metrics(
             unknown += 1
             continue
         counts[status][0 if correctness[case_id] else 1] += 1
+        if status == "needs_review":
+            correct_reviews += (case_id in expected_review
+                                and prediction["document_type"] == labels[case_id]["document_type"])
+            unexpected_reviews += case_id not in expected_review
+        elif case_id not in expected_review:
+            correct_auto_outcomes += correctness[case_id]
     accepted_correct, accepted_incorrect = counts["passed"]
     review_correct, review_incorrect = counts["needs_review"]
     accepted = accepted_correct + accepted_incorrect
@@ -281,6 +406,10 @@ def _acceptance_metrics(
         needs_review_rate=_ratio(review, len(correctness)),
         accepted_error_rate=_ratio(accepted_incorrect, accepted),
         correct_automatic_acceptance_rate=_ratio(accepted_correct, len(correctness)),
+        correct_outcomes=correct_auto_outcomes + correct_reviews,
+        expected_review_cases=len(expected_review),
+        correct_review_cases=correct_reviews,
+        unexpected_review_cases=unexpected_reviews,
     )
 
 
@@ -301,7 +430,7 @@ def _field_metrics(
     predicted_types: Mapping[str, str],
 ) -> FieldMetrics:
     status_confusion = {status: dict.fromkeys(STATUS_OUTCOMES, 0) for status in FIELD_STATUSES}
-    correct_statuses = correct_status_values = 0
+    correct_statuses = correct_status_values = normalized_correct_status_values = 0
     for key, expected in labels.items():
         case_id, document_type, name = key
         actual = predictions.get(key)
@@ -316,6 +445,7 @@ def _field_metrics(
         status_confusion[expected["status"]][outcome] += 1
         correct_statuses += int(outcome == expected["status"])
         correct_status_values += int(field_matches(document_type, name, expected, actual))
+        normalized_correct_status_values += int(field_matches(document_type, name, expected, actual, allow_aliases=True))
 
     label_keys = {key for key, field in labels.items() if field["status"] == "fillable"}
     prediction_keys = {key for key, field in predictions.items() if field["status"] == "fillable"}
@@ -348,6 +478,10 @@ def _field_metrics(
         status_accuracy=_ratio(correct_statuses, len(labels)),
         field_accuracy=_ratio(correct_status_values, len(labels)),
         status_confusion=status_confusion,
+        normalized_correct_status_values=normalized_correct_status_values,
+        normalized_field_accuracy=_ratio(normalized_correct_status_values, len(labels)),
+        normalized_value_accuracy=_ratio(alias_aware_correct_values, true_positives),
+        normalized_value_recall=_ratio(alias_aware_correct_values, actual_positive_count),
         expected_values=actual_positive_count,
         predicted_values=predicted_positive_count,
         correct_values=correct_values,
