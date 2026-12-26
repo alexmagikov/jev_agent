@@ -26,8 +26,8 @@ from src.run_artifacts import RunArtifacts, input_fingerprint, public_settings
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 LABEL_ADAPTER = TypeAdapter(DocumentResult)
 
-DEFAULT_INPUT_PATH = PROJECT_ROOT / "data/challenge/cases_challenge.jsonl"
-DEFAULT_LABELS_PATH = PROJECT_ROOT / "data/challenge/labels_challenge.jsonl"
+DEFAULT_INPUT_PATH = PROJECT_ROOT / "data/archive/challenge/cases_challenge.jsonl"
+DEFAULT_LABELS_PATH = PROJECT_ROOT / "data/archive/challenge/labels_challenge.jsonl"
 DEFAULT_OUTPUT_PATH = PROJECT_ROOT / "outputs" / "document_types.jsonl"
 DEFAULT_FULL_OUTPUT_PATH = PROJECT_ROOT / "outputs" / "predictions.jsonl"
 DEFAULT_LLM_ONLY_OUTPUT_PATH = PROJECT_ROOT / "outputs" / "predictions.llm-only.jsonl"

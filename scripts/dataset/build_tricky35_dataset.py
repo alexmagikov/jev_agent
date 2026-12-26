@@ -14,7 +14,7 @@ from src.extraction import invalid_format, validate_messages
 from src.main import InputCase, LABEL_ADAPTER
 
 
-DATA = ROOT / "data/tricky35"
+DATA = ROOT / "data/archive/tricky35"
 
 
 def scenario(case_id, split, kind, trap, messages, **fields):

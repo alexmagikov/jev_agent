@@ -227,8 +227,18 @@ notebooks/*
 /outputs/
 /experiments/*
 !/experiments/README.md
+!/experiments/history.md
+!/experiments/results/
+/experiments/results/*
+!/experiments/results/natural.csv
+!/experiments/results/detection.csv
+!/experiments/results/export.py
+!/experiments/results/summary.py
 /archive
 /docs/*
+!/docs/usage.md
+!/docs/earlier-runs.md
+!/docs/README.md
 !/docs/document-output-contract.md
 !/docs/document-output-contract-v3.2.md
 !/docs/migration-v3.2.md
@@ -257,3 +267,5 @@ notebooks/*
 !/docs/jev-live-verifier-comparison.md
 !/docs/jev-live-e2e-dev.md
 !/docs/research-archive/
+
+/versions

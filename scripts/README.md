@@ -16,7 +16,7 @@
 PYTHON="$PWD/.venv/bin/python"
 "$PYTHON" -B -m scripts.dataset.build_evaluation50_dataset --check
 "$PYTHON" -B -m scripts.dataset.check_dataset_v3 --split dev \
-  --probe-pairs data/v3/jev_probe_pairs_dev.jsonl
+  --probe-pairs data/archive/v3/jev_probe_pairs_dev.jsonl
 "$PYTHON" -B -m scripts.dataset.audit_dataset_v3_test
 "$PYTHON" -B -m scripts.shared.measure_request_sizes
 "$PYTHON" -B -m scripts.experiments.run_experiment --split dev --limit 5

@@ -13,7 +13,7 @@ from src.main import InputCase, LABEL_ADAPTER
 from src.schemas.document_schemas import InvoiceFields, TransferFields
 
 
-DATA = ROOT / "data/v2"
+DATA = ROOT / "data/archive/v2"
 
 
 def fill(value, *evidence, derivation=None):

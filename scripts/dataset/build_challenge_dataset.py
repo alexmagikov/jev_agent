@@ -20,7 +20,7 @@ from src.cases.document_type import NONE_REASON_TEXT
 from src.extraction import invalid_format, validate_messages
 from src.main import InputCase, LABEL_ADAPTER
 
-DATA = ROOT / "data/challenge"
+DATA = ROOT / "data/archive/challenge"
 
 
 def scenario(case_id, kind, note, messages, *, tags, split="dev", **fields):

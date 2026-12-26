@@ -193,7 +193,7 @@ def test_operand_repair_without_source_numbers_does_not_request_an_invented_frag
 
 
 def test_t005_repairs_m7_quotes_by_id_without_rewriting_item_or_amount():
-    data = Path(__file__).resolve().parents[1] / "data/tricky35"
+    data = Path(__file__).resolve().parents[1] / "data/archive/tricky35"
     case = next(r for line in (data / "cases_tricky35.jsonl").read_text().splitlines() if (r := json.loads(line))["case_id"] == "T005")
     label = next(r for line in (data / "labels_tricky35.jsonl").read_text().splitlines() if (r := json.loads(line))["case_id"] == "T005")
     messages = [DocumentMessage.model_validate(m) for m in case["messages"]]

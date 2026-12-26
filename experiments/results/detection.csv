@@ -1,0 +1,24 @@
+dataset,round,method,tp,fp,fn,tn,pairs,total_pairs
+Natural,01,P3,10,7,0,1393,,
+Natural,01,P4,8,6,2,1394,,
+Natural,01,P5,2,1,8,1399,,
+Natural,01,P6,9,1,1,1399,,
+Natural,01,P7,10,3,0,1397,,
+Natural,02,P3,10,9,0,1391,,
+Natural,02,P4,7,7,3,1393,,
+Natural,02,P5,2,1,8,1399,,
+Natural,02,P6,10,1,0,1399,,
+Natural,02,P7,10,2,0,1398,,
+Natural,03,P3,9,6,1,1394,,
+Natural,03,P4,6,0,4,1400,,
+Natural,03,P5,2,1,8,1399,,
+Natural,03,P6,9,2,1,1398,,
+Natural,03,P7,10,1,0,1399,,
+Controlled,01,P4,40,0,0,836,40,40
+Controlled,01,P5,40,3,0,833,39,40
+Controlled,01,P6,38,0,2,836,38,40
+Controlled,01,P7,40,2,0,834,40,40
+Hard Controlled,01,P4,41,1,9,1093,41,50
+Hard Controlled,01,P5,40,6,10,1088,39,50
+Hard Controlled,01,P6,44,5,6,1089,42,50
+Hard Controlled,01,P7,46,13,4,1081,41,50

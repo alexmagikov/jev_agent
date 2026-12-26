@@ -7,7 +7,7 @@
 1. **Наблюдаемые ошибки.** Все расхождения ответов системы с эталонами в 85 сохранённых прогонах
    на шести наборах (v2, tricky35, evaluation50, challenge, ru_invoice, coverage): 119 различных
    ошибок в 95 кейсах. Скрипт — `.scratch/taxonomy/mine_errors.py`, результат — `.scratch/taxonomy/errors.jsonl`.
-2. **Поля контракта** ([`docs/document-output-contract.md`](../../docs/document-output-contract.md)) и все способы,
+2. **Поля контракта** ([`docs/document-output-contract.md`](../../../docs/document-output-contract.md)) и все способы,
    которыми пользователь записывает их значения.
 3. **Сценарии автозаполнения:** откуда данные приходят в систему.
 4. **Реальные правила 2026 года:** например, базовая ставка НДС с 2026 года — 22%.

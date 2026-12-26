@@ -11,7 +11,7 @@ from src.metrics import calculate_metrics
 from src.extraction import invalid_format
 
 
-DATA = Path(__file__).resolve().parents[1] / "data/v2"
+DATA = Path(__file__).resolve().parents[1] / "data/archive/v2"
 
 
 def rows(path):

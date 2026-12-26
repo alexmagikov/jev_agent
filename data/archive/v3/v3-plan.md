@@ -547,7 +547,7 @@
 
 Часть сценариев основана на прошлых прогонах. В coverage возникали пропуски по сумме и позициям и ложное замечание о роли правильного покупателя в K061. В challenge Jev пропустил ошибку суммы в H099 при расчёте со скидкой на одну позицию.
 
-[Парный аудит coverage](../../experiments/20261118T213257.968501Z-3520d118/round-001/paired-resume/report.json) · [Первый раунд challenge](../../experiments/20261104T113124.844968Z-84a5b10d/round-001/paired/report.json)
+[Парный аудит coverage](../../../experiments/20261118T213257.968501Z-3520d118/round-001/paired-resume/report.json) · [Первый раунд challenge](../../../experiments/20261104T113124.844968Z-84a5b10d/round-001/paired/report.json)
 
 ### Гипотезы dev
 

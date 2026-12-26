@@ -15,7 +15,7 @@ from src.cases.document_type import NONE_REASON_TEXT
 from src.extraction import invalid_format, validate_messages
 from src.main import InputCase, LABEL_ADAPTER
 
-DATA = ROOT / "data/evaluation50"
+DATA = ROOT / "data/archive/evaluation50"
 
 
 def scenario(case_id, group, kind, note, messages, *, tags, **fields):
@@ -508,8 +508,8 @@ def build_contents():
                   for case, label, meta in records]
     catalogue += ["", "Сборка: `uv run --locked python -m scripts.build_evaluation50_dataset`.",
                   "Проверка: `uv run --locked python -m scripts.build_evaluation50_dataset --check`.", "",
-                  "Просмотр плана без API: `uv run --locked python -m scripts.run_experiment --input data/evaluation50/cases_evaluation50.jsonl "
-                  "--labels data/evaluation50/labels_evaluation50.jsonl --split test --limit 50 --rounds 1 "
+                  "Просмотр плана без API: `uv run --locked python -m scripts.run_experiment --input data/archive/evaluation50/cases_evaluation50.jsonl "
+                  "--labels data/archive/evaluation50/labels_evaluation50.jsonl --split test --limit 50 --rounds 1 "
                   "--max-llm-calls 600 --max-verifier-calls 300`.",
                   "Это верхние лимиты вызовов для всей выборки и обоих экспериментов, не оценка расходов и не денежный потолок.",
                   "Без --live запросов нет. Перед реальным запуском нужны проверка разметки человеком и согласованный бюджет.", ""]

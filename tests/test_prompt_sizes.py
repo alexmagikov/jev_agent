@@ -31,7 +31,7 @@ def test_invoice_extraction_prompt_stays_under_character_budget():
 
 
 def test_c001_verification_questions_stay_under_character_budget():
-    path = Path(__file__).resolve().parents[1] / "data/original/cases.jsonl"
+    path = Path(__file__).resolve().parents[1] / "data/archive/original/cases.jsonl"
     case = next(row for line in path.read_text().splitlines()
                 if (row := json.loads(line))["case_id"] == "C001")
     messages = [DocumentMessage.model_validate(message) for message in case["messages"]]

@@ -1,7 +1,7 @@
 """Внешний ru-invoice-extraction-benchmark в формате пайплайна: текст счёта → одна реплика.
 
 Источник: necrasov-ilya/ru-invoice-extraction-benchmark (Apache-2.0), копия ревизии
-SOURCE_REVISION лежит в data/external. Эталон берётся только из разметки бенчмарка.
+SOURCE_REVISION лежит в data/archive/external. Эталон берётся только из разметки бенчмарка.
 Поля, которых в бенчмарке нет, заполняются заглушкой missing: они нужны схеме
 эталона, но не оцениваются (см. scripts/dataset/score_ru_invoice.py).
 
@@ -18,7 +18,7 @@ from src.extraction import invalid_format, validate_messages
 from src.main import InputCase, LABEL_ADAPTER
 
 
-DATA = ROOT / "data/ru_invoice"
+DATA = ROOT / "data/archive/ru_invoice"
 SOURCE = DATA.parent / "external" / "ru-invoice-extraction-benchmark"
 SOURCE_URL = "https://huggingface.co/datasets/necrasov-ilya/ru-invoice-extraction-benchmark"
 SOURCE_REVISION = "097b4b1789ff6b90d1077cc5f67bff28e79b5fad"

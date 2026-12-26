@@ -15,7 +15,7 @@ from src.verification import VerificationResponse, VerificationState, _RULES, bu
 
 
 def t003(*, cite_seller=False):
-    data = Path(__file__).resolve().parents[1] / "data/tricky35/cases_tricky35.jsonl"
+    data = Path(__file__).resolve().parents[1] / "data/archive/tricky35/cases_tricky35.jsonl"
     case = next(row for line in data.read_text().splitlines()
                 if (row := json.loads(line))["case_id"] == "T003")
     messages = [DocumentMessage.model_validate(message) for message in case["messages"]]

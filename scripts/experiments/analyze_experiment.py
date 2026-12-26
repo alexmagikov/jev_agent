@@ -176,7 +176,7 @@ def analyze(experiment: Path, manifest: Path | None = None, *, reviews: Path | N
     result["metrics_contract"] = "3.1; strict historical comparator v7, normalized v8; semantic independent adjudication"
     # Подгруппы — только описательно, без выводов о значимости.
     groups = {}
-    manifest = manifest or ROOT / "data/evaluation50/evaluation50.manifest.json"
+    manifest = manifest or ROOT / "data/archive/evaluation50/evaluation50.manifest.json"
     if manifest.exists():
         for item in json.loads(manifest.read_text(encoding="utf-8"))["cases"]:
             # evaluation50 хранит группу в group, challenge — семейство первым тегом.

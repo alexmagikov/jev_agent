@@ -9,7 +9,7 @@ import pytest
 from scripts.dataset import build_coverage_dataset as builder
 from src.main import load_cases, load_labels
 
-# Классы таксономии data/coverage/coverage-taxonomy.md; H2 исключён решением Р8, E5 — решением Р1;
+# Классы таксономии data/archive/coverage/coverage-taxonomy.md; H2 исключён решением Р8, E5 — решением Р1;
 # S1–S6 добавлены для статусов.
 CLASSES = {*(f"A{n}" for n in range(1, 8)), *(f"B{n}" for n in range(1, 8)), *(f"C{n}" for n in range(1, 7)),
            *(f"D{n}" for n in range(1, 5)), *(f"E{n}" for n in (1, 2, 3, 4, 6, 7)), *(f"F{n}" for n in range(1, 5)),

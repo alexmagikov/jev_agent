@@ -75,7 +75,7 @@ def test_transfer_sources_are_batched_too():
 @pytest.mark.parametrize("protocol", ["openai", "anthropic"])
 @pytest.mark.parametrize("use_verifier", [False, True])
 def test_t019_repairs_both_normalized_quotes_with_one_request(protocol, use_verifier):
-    data = Path(__file__).resolve().parents[1] / "data/tricky35"
+    data = Path(__file__).resolve().parents[1] / "data/archive/tricky35"
     case = next(r for r in map(json.loads, (data / "cases_tricky35.jsonl").read_text().splitlines()) if r["case_id"] == "T019")
     label = next(r for r in map(json.loads, (data / "labels_tricky35.jsonl").read_text().splitlines()) if r["case_id"] == "T019")
     messages = [DocumentMessage.model_validate(m) for m in case["messages"]]

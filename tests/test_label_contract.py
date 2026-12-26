@@ -8,7 +8,7 @@ import pytest
 
 @pytest.fixture(scope="module")
 def labels():
-    path = Path(__file__).resolve().parents[1] / "data/original/labels.jsonl"
+    path = Path(__file__).resolve().parents[1] / "data/archive/original/labels.jsonl"
     return {label["case_id"]: label for line in path.read_text().splitlines()
             if line.strip() for label in [json.loads(line)]}
 

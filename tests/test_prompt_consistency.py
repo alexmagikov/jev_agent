@@ -167,7 +167,7 @@ def test_generic_category_words_keep_the_users_form():
     assert "plural services or works without a count" in question.criteria["false"]
 
 
-@pytest.mark.parametrize("path", ["data/original/labels.jsonl", "data/v2/labels_v2.jsonl"])
+@pytest.mark.parametrize("path", ["data/archive/original/labels.jsonl", "data/archive/v2/labels_v2.jsonl"])
 def test_bare_services_are_labeled_as_written(path):
     import json
     from pathlib import Path

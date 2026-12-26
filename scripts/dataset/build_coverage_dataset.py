@@ -1,4 +1,4 @@
-"""Набор покрытия: классы ошибок из data/coverage/coverage-taxonomy.md, dev для исправлений и отложенный test.
+"""Набор покрытия: классы ошибок из data/archive/coverage/coverage-taxonomy.md, dev для исправлений и отложенный test.
 
 Каждый кейс помечен ID классов таксономии (tags, первый — основной). Классы из HELD_OUT есть
 только в test: на них пайплайн не настраивается. Эталоны вычисляются из параметров по контракту
@@ -21,7 +21,7 @@ from src.cases.document_type import NONE_REASON_TEXT
 from src.extraction import invalid_format, validate_messages
 from src.main import InputCase, LABEL_ADAPTER
 
-DATA = ROOT / "data/coverage"
+DATA = ROOT / "data/archive/coverage"
 
 HELD_OUT = ("A1", "A2", "A6", "B7", "C5", "D3", "E4", "F2", "G2", "S4", "S5", "S6")
 # Исключённые классы: их номера кейсов пропускаются, чтобы остальные кейсы и их номера не менялись.

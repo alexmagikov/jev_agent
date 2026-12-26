@@ -17,9 +17,9 @@ from src.schemas.document_schemas import InvoiceFields, TransferFields
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "prompts/versions/jev-v2"
-CASES = {row["case_id"]: row for line in (ROOT / "data/v2/cases_v2.jsonl").read_text().splitlines()
+CASES = {row["case_id"]: row for line in (ROOT / "data/archive/v2/cases_v2.jsonl").read_text().splitlines()
          if (row := json.loads(line))}
-LABELS = {row["case_id"]: row for line in (ROOT / "data/v2/labels_v2.jsonl").read_text().splitlines()
+LABELS = {row["case_id"]: row for line in (ROOT / "data/archive/v2/labels_v2.jsonl").read_text().splitlines()
           if (row := json.loads(line))["document_type"] != "none"}
 
 @pytest.fixture

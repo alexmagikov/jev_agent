@@ -35,7 +35,7 @@ def inputs(messages, *, mode="no_vat", status="missing", rate=None):
 
 @pytest.mark.parametrize("status", ["missing", "ambiguous", "invalid"])
 def test_c065_wire_omission_question_does_not_allow_a_computed_vat_rate(status):
-    path = Path(__file__).resolve().parents[1] / "data/v2/cases_v2.jsonl"
+    path = Path(__file__).resolve().parents[1] / "data/archive/v2/cases_v2.jsonl"
     row = next(row for line in path.read_text().splitlines()
                if (row := json.loads(line))["case_id"] == "C065")
     messages = [DocumentMessage.model_validate(m) for m in row["messages"]]

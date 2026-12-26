@@ -76,10 +76,10 @@ def jev_body(state, questions, response_model):
 
 
 async def main(export_dir=None):
-    cases = [json.loads(line) for line in (ROOT / "data/original/cases.jsonl").read_text().splitlines() if line.strip()]
+    cases = [json.loads(line) for line in (ROOT / "data/archive/original/cases.jsonl").read_text().splitlines() if line.strip()]
     # Только для офлайн-разбивки размеров по типам; labels не входят в запросы.
     types = {record["case_id"]: record["document_type"]
-             for line in (ROOT / "data/original/labels.jsonl").read_text().splitlines() if line.strip()
+             for line in (ROOT / "data/archive/original/labels.jsonl").read_text().splitlines() if line.strip()
              for record in [json.loads(line)]}
     c001 = next(case for case in cases if case["case_id"] == "C001")
     messages = [DocumentMessage.model_validate(message) for message in c001["messages"]]

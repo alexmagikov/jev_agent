@@ -14,7 +14,7 @@ from src.schemas.document_schemas import InvoiceFields
 from src.verification import build_verification_questions
 
 
-DATA = Path(__file__).resolve().parents[1] / "data/v2"
+DATA = Path(__file__).resolve().parents[1] / "data/archive/v2"
 
 
 def record(filename):

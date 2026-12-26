@@ -57,7 +57,7 @@ def natural_calls():
     if input_fingerprint(frozen_path)["sha256"] != previous[str(frozen_path)]:
         raise ValueError("Frozen request archive changed")
     for path in ("data/v3/cases_v3.jsonl", "data/v3/labels_v3.jsonl"):
-        if input_fingerprint(ROOT / path)["sha256"] != previous[path]:
+        if input_fingerprint(ROOT / "data/archive" / path.removeprefix("data/"))["sha256"] != previous[path]:
             raise ValueError(f"Frozen input changed: {path}")
     references = {r["case_id"]: r for r in load_jsonl(frozen_path)}
     runs = []

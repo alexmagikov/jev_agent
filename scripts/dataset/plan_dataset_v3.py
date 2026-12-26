@@ -1,4 +1,4 @@
-"""Проверка плана набора v3: 200 карточек кейсов по таксономии data/v3/taxonomy-v2.md (раздел 7).
+"""Проверка плана набора v3: 200 карточек кейсов по таксономии data/archive/v3/taxonomy-v2.md (раздел 7).
 
 Карточка задаёт канал, тип документа, разбиение, тип кейса, классы явлений с целевыми полями,
 ожидаемые Python-пометки, длину диалога и контрастную пару. По карточкам пишутся диалоги
@@ -15,8 +15,8 @@ import json
 import re
 from scripts.shared.paths import ROOT
 
-TAXONOMY = ROOT / "data/v3/taxonomy-v2.md"
-PLAN = ROOT / "data/v3/v3.plan.jsonl"
+TAXONOMY = ROOT / "data/archive/v3/taxonomy-v2.md"
+PLAN = ROOT / "data/archive/v3/v3.plan.jsonl"
 # Дата обработки набора: по ней размечаются кейсы П8.3; в прогоне задаётся как REFERENCE_DATE.
 REFERENCE_DATE = "2026-12-01"
 
