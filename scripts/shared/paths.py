@@ -11,6 +11,10 @@ FROZEN = ROOT / "versions/v31"
 
 def registered_path(name):
     """Locate the original bytes for paths sealed before the script reorganization."""
+    if name.startswith("configs/"):
+        return ROOT / "archive" / name
+    if name.startswith("data/v3/"):
+        return ROOT / "data/archive" / name.removeprefix("data/")
     return source_path(ROOT, name)
 
 

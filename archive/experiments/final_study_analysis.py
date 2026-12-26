@@ -11,8 +11,8 @@ from types import SimpleNamespace
 import httpx2
 
 from scripts.history.analyze_live_e2e_dev import field_truth
-from scripts.experiments.final_study_transport import receipts
-from scripts.experiments.run_final_verifier import FILES, clean_report, contrast_report, load_job_inputs
+from archive.experiments.final_study_transport import receipts
+from archive.experiments.run_final_verifier import FILES, clean_report, contrast_report, load_job_inputs
 from scripts.history.run_research import ROOT
 from src.research_journal import load_jsonl, read_json, write_json
 from src.research_scoring import build_reports, controlled_report, merge_review_catalogue, natural_detection, path_scores
@@ -207,7 +207,7 @@ def add_pr_auc(sample, metrics, rows, labels):
 
 
 def sum_phase_usage(directory, study):
-    from scripts.experiments.final_study_transport import receipt_cost
+    from archive.experiments.final_study_transport import receipt_cost
     from decimal import Decimal
     prices = {name: tuple(Decimal(str(study[key][p])) for p in ("input_price_per_million", "output_price_per_million"))
               for name, key in (("luna", "llm"), ("jev", "decision"))}
@@ -274,7 +274,7 @@ def verify_matrix(rows, methods, identities):
 
 
 def score_round(root, study, review_path, *, dev_labels=None):
-    from scripts.experiments.run_final_study import contrasts
+    from archive.experiments.run_final_study import contrasts
     execution = read_json(root / "execution.json")
     if execution["status"] != "complete" or read_json(root / "config.json")["study"] != study:
         raise ValueError("Only a completed, compatible round can be scored")
@@ -485,7 +485,7 @@ def aggregate(output):
                     if r["observed_response_models"][backend]}
         if len(observed) > 1:
             raise ValueError(f"{backend}: observed model revisions differ between rounds")
-    from scripts.experiments.run_final_study import contrasts
+    from archive.experiments.run_final_study import contrasts
     summaries, pairs, errors = {}, {}, {}
     for sample in study["slices"]:
         method_quality = defaultdict(list)
@@ -540,7 +540,7 @@ def aggregate(output):
 
 
 async def smoke_test():
-    from scripts.experiments.run_final_study import execute_round, model_settings
+    from archive.experiments.run_final_study import execute_round, model_settings
     # Reject every mock-request after journaling. No socket or external model is involved.
     def reject(request):
         return httpx2.Response(400, json={"error": {"message": "offline smoke"}})

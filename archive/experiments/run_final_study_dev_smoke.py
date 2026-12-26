@@ -6,9 +6,9 @@ import json
 import math
 from pathlib import Path
 
-from scripts.experiments.final_study_analysis import estimate, score_round
-from scripts.experiments.final_study_transport import receipts
-from scripts.experiments.run_final_study import (
+from archive.experiments.final_study_analysis import estimate, score_round
+from archive.experiments.final_study_transport import receipts
+from archive.experiments.run_final_study import (
     ARCHITECTURES, BASE_METHODS, ROOT, execute_round, fingerprints, model_settings, record_settings,
 )
 from scripts.history.run_research import DATA, Job
@@ -75,8 +75,8 @@ def main():
     llm, jev = model_settings()
     files = [DATA / name for name in ("cases_v3.jsonl", "labels_v3.jsonl", "dev-semantic-reviews.jsonl")]
     files += [ROOT / path for path in ("src/research_methods.py", "src/verification.py", "src/llm.py",
-                                      "scripts/experiments/run_final_study.py", "scripts/experiments/final_study_transport.py",
-                                      "scripts/experiments/final_study_analysis.py")]
+                                      "archive/experiments/run_final_study.py", "archive/experiments/final_study_transport.py",
+                                      "archive/experiments/final_study_analysis.py")]
     study = {**DESIGN, "split": "dev-smoke", "case_ids": list(IDS), "llm": record_settings(llm),
              "decision": record_settings(jev), "fingerprints": fingerprints(files)}
     forecast = estimate(DESIGN, study, args, sizes={"natural": len(jobs)}, natural_yield=1.)["per_round"]

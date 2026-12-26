@@ -226,6 +226,18 @@ notebooks/*
 
 /outputs/
 /experiments/*
+!/experiments/main/
+/experiments/main/**
+!/experiments/main/**/
+!/experiments/main/README.md
+!/experiments/main/.gitattributes
+!/experiments/main/verify.py
+!/experiments/main/manifest.sha256
+!/experiments/main/qwen-repeated-rounds/experiment_plan.md
+!/experiments/main/qwen-repeated-rounds/configurations/profile.json
+!/experiments/main/qwen-repeated-rounds/*.csv
+!/experiments/main/natural-recovery/*.csv
+!/experiments/main/final-audit/metrics_recalculated.csv
 !/experiments/README.md
 !/experiments/history.md
 !/experiments/results/
@@ -234,7 +246,9 @@ notebooks/*
 !/experiments/results/detection.csv
 !/experiments/results/export.py
 !/experiments/results/summary.py
-/archive
+/archive/*
+!/archive/configs/
+!/archive/experiments/
 /docs/*
 !/docs/usage.md
 !/docs/earlier-runs.md

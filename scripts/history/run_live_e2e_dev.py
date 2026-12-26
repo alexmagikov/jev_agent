@@ -13,7 +13,7 @@ import httpx2
 from typesafe_sdk import AsyncTypeSafeClient, TypeSafeAPIConnectionError
 
 from scripts.shared.audit_jev import AuditDecisionModel
-from scripts.experiments.run_final_verifier import PROFILE, pinned_settings, verify_source_lock
+from archive.experiments.run_final_verifier import PROFILE, pinned_settings, verify_source_lock
 from scripts.history.run_live_verifier_comparison import ConcurrentJournal, rates_for
 from scripts.history.run_research import DEFAULT_SEED, ROOT, config_for, load_inputs, request_ceiling, result_rows, schedule
 from scripts.history.resume_live_verifier_comparison import LunaWireAdapter, RecoveryBudget

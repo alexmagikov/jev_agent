@@ -20,11 +20,11 @@ import httpx2
 from typesafe_sdk import AsyncTypeSafeClient, TypeSafeError
 
 from scripts.dataset import audit_dataset_v3_test
-from scripts.experiments import run_final_architectures
-from scripts.experiments import run_final_test
+from archive.experiments import run_final_architectures
+from archive.experiments import run_final_test
 from scripts.shared.audit_jev import AuditDecisionModel
-from scripts.experiments.final_study_transport import Budget, CURRENT, JournalTransport, ProviderStop, ReplayMissing, receipts
-from scripts.experiments.run_final_verifier import FILES, MANIFEST, load_job_inputs, pinned_settings
+from archive.experiments.final_study_transport import Budget, CURRENT, JournalTransport, ProviderStop, ReplayMissing, receipts
+from archive.experiments.run_final_verifier import FILES, MANIFEST, load_job_inputs, pinned_settings
 from scripts.history.run_research import ROOT
 from scripts.shared.paths import verify_registered
 from src.client import decision_sdk_options
@@ -40,7 +40,7 @@ from src.run_artifacts import input_fingerprint, public_settings, write_text_ato
 from src.schemas.extraction_schemas import ExtractionError, ExtractionProposal
 from src.verification import VerificationError
 
-PROTOCOL = ROOT / "configs/final-study-v4.json"
+PROTOCOL = ROOT / "archive/configs/final-study-v4.json"
 REGISTRATION = PROTOCOL.with_suffix(".sha256")
 SLICES = ("natural", "controlled", "clean")
 ARCHITECTURES = ("A0", "A1", "A3")
@@ -69,7 +69,7 @@ class Task:
 def preflight():
     run_final_test.verify_source_lock()
     run_final_architectures.verify_registration()
-    for manifest in (MANIFEST, REGISTRATION, ROOT / "configs/decision-architectures-dev-20261205.sha256"):
+    for manifest in (MANIFEST, REGISTRATION, ROOT / "archive/configs/decision-architectures-dev-20261205.sha256"):
         verify_registered(manifest, f"{manifest.name}: registered file changed")
     audit_dataset_v3_test.main()
 
@@ -110,10 +110,10 @@ def fingerprints(files):
 
 
 def freeze_definition(design, llm, jev):
-    lockfiles = [PROTOCOL, REGISTRATION, MANIFEST, run_final_test.SOURCE_MANIFEST, ROOT / "configs/final-study-v3.sha256",
-                 Path(__file__).resolve(), ROOT / "scripts/experiments/final_study_transport.py",
-                 ROOT / "scripts/experiments/final_study_analysis.py", ROOT / "docs/final-study-v4.md"]
-    release = [ROOT / line.split(maxsplit=1)[1] for line in MANIFEST.read_text().splitlines()]
+    lockfiles = [PROTOCOL, REGISTRATION, MANIFEST, run_final_test.SOURCE_MANIFEST, ROOT / "archive/configs/final-study-v3.sha256",
+                 Path(__file__).resolve(), ROOT / "archive/experiments/final_study_transport.py",
+                 ROOT / "archive/experiments/final_study_analysis.py", ROOT / "docs/final-study-v4.md"]
+    release = [ROOT / line.split(maxsplit=1)[1].replace("data/v3/", "data/archive/v3/") for line in MANIFEST.read_text().splitlines()]
     # The release seal checks the historical auditor, while this run records the auditor it executes.
     release.remove(ROOT / "scripts/audit_dataset_v3_test.py")
     release.append(Path(audit_dataset_v3_test.__file__).resolve())
@@ -362,7 +362,7 @@ def parser():
 
 
 def main():
-    from scripts.experiments.final_study_analysis import aggregate, estimate, score_round, smoke_test
+    from archive.experiments.final_study_analysis import aggregate, estimate, score_round, smoke_test
 
     p = parser()
     args = p.parse_args()

@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from scripts.experiments import run_final_test
+from archive.experiments import run_final_test
 from scripts.history.run_research import request_ceiling
 
 

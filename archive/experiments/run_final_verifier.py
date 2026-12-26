@@ -22,13 +22,13 @@ from src.run_artifacts import input_fingerprint
 from src.schemas.extraction_schemas import ExtractionProposal
 from src.settings import DecisionModelSettings, LLMSettings
 
-PROFILE = ROOT / "configs/final-verifier-v1.json"
+PROFILE = ROOT / "archive/configs/final-verifier-v1.json"
 FILES = {name: DATA / filename for name, filename in {
     "cases": "cases_v3_test.jsonl", "labels": "labels_v3_test.jsonl", "plan": "v3.plan.jsonl",
     "pairs": "jev_probe_pairs_test.jsonl", "clean": "jev_clean_controls_test.jsonl",
 }.items()}
 MANIFEST = DATA / "test-sha256.txt"
-SOURCE_MANIFEST = ROOT / "configs/final-verifier-v1.sha256"
+SOURCE_MANIFEST = ROOT / "archive/configs/final-verifier-v1.sha256"
 
 
 def verify_source_lock():
@@ -40,7 +40,7 @@ def verify_release(keys):
                 (line.split(maxsplit=1) for line in MANIFEST.read_text().splitlines() if line.strip())}
     paths = [FILES[key] for key in keys]
     for path in paths:
-        if declared[str(path.relative_to(ROOT))] != input_fingerprint(path)["sha256"]:
+        if declared[f"data/v3/{path.name}"] != input_fingerprint(path)["sha256"]:
             raise ValueError(f"Released input fingerprint mismatch: {path.name}")
     return paths
 

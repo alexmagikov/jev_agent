@@ -14,7 +14,7 @@ import httpx2
 from typesafe_sdk import AsyncTypeSafeClient
 
 from scripts.shared.audit_jev import AuditDecisionModel
-from scripts.experiments.run_final_verifier import PROFILE, pinned_settings, verify_source_lock
+from archive.experiments.run_final_verifier import PROFILE, pinned_settings, verify_source_lock
 from scripts.history.run_research import DEFAULT_SEED, config_for, load_inputs, request_ceiling, result_rows, schedule
 from src.client import decision_sdk_options
 from src.hybrid_verifier import HybridVerifier, JevTypedClient, LunaTypedClient

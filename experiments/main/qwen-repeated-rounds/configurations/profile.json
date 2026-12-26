@@ -1,0 +1,86 @@
+{
+  "atomic_manifest": "531fbb7e827dd5a67fedc73ea6157500fb4cafa0d9cb92bd96b6eb735b4ea28c",
+  "threshold": 0.8,
+  "jev": {
+    "experiment": "atomic-csplit-v2",
+    "model": "typesafe/jev-1.14",
+    "base_url": "https://routerai.ru/api",
+    "request_timeout_seconds": 120,
+    "sdk_retries": 0,
+    "concurrency": 2,
+    "method_order": [
+      "A0",
+      "A1",
+      "A2"
+    ],
+    "threshold": 0.8,
+    "language": "en",
+    "polarity": "positive",
+    "root_aggregation": "max(1-noul)",
+    "batches_per_candidate_method": 1,
+    "fpr_targets": [
+      0.01,
+      0.05,
+      0.1
+    ],
+    "archival_usd_per_million_input_tokens": 0.052,
+    "archival_usd_per_million_output_tokens": 0.0
+  },
+  "deep": {
+    "model": "deepseek/deepseek-v4.1-flash",
+    "base_url": "https://routerai.ru/api/v1",
+    "max_output_tokens": 16384,
+    "timeout_seconds": 240,
+    "reasoning_effort": "low",
+    "response_format": "json_schema",
+    "provider": {
+      "only": [
+        "BytePlus"
+      ],
+      "allow_fallbacks": false,
+      "require_parameters": true
+    }
+  },
+  "qwen": {
+    "id": "qwen38-27b-chutes",
+    "model": "qwen/qwen3.8-27b",
+    "provider_expected": "Chutes",
+    "catalog_tag": "chutes",
+    "extra_body": {
+      "reasoning": {
+        "enabled": false
+      },
+      "provider": {
+        "only": [
+          "chutes"
+        ],
+        "allow_fallbacks": false,
+        "require_parameters": true
+      }
+    },
+    "prices_rub_per_token": {
+      "prompt": 3.7039379e-06,
+      "completion": 0.0001361741875,
+      "input_cache_read": 1.777890192e-06
+    },
+    "status": "catalog_verified_live_pending"
+  },
+  "repair": {
+    "model": "deepseek/deepseek-v4.1-flash",
+    "extra_body": {
+      "reasoning_effort": "low",
+      "provider": {
+        "only": [
+          "BytePlus"
+        ],
+        "allow_fallbacks": false,
+        "require_parameters": true
+      }
+    }
+  },
+  "budgets": {
+    "freeze": 18,
+    "verify": 130,
+    "repair": 47
+  }
+}

@@ -12,10 +12,10 @@ from types import SimpleNamespace
 import httpx2
 from typesafe_sdk import AsyncTypeSafeClient, TypeSafeError
 
-from scripts.experiments import run_final_test as primary
+from archive.experiments import run_final_test as primary
 from scripts.shared.audit_jev import AuditDecisionModel
 from scripts.history.run_decision_architectures import accounting, run_key
-from scripts.experiments.run_final_verifier import FILES, load_job_inputs, pinned_settings, verify_release
+from archive.experiments.run_final_verifier import FILES, load_job_inputs, pinned_settings, verify_release
 from scripts.history.run_research import ROOT, locked_run, result_rows, schedule
 from scripts.shared.paths import verify_registered
 from src.audit_scoring import round_error_scores
@@ -29,7 +29,7 @@ from src.research_scoring import controlled_report, merge_review_catalogue, natu
 from src.run_artifacts import input_fingerprint, public_settings
 from src.verification import VerificationError, VerificationResponse
 
-PROFILE = ROOT / "configs/final-study-v3.json"
+PROFILE = ROOT / "archive/configs/final-study-v3.json"
 MANIFEST = PROFILE.with_suffix(".sha256")
 METHODS = ("A0", "A1", "A3")
 LIVE = ("A0", "A3")

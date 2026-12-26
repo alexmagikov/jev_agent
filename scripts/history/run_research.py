@@ -34,7 +34,7 @@ from src.schemas.extraction_schemas import ExtractionError, ExtractionProposal
 from src.settings import DecisionModelSettings, LLMSettings
 from src.verification import VerificationError
 
-DATA = ROOT / "data/v3"
+DATA = ROOT / "data/archive/v3"
 DEFAULT_SEED = ROOT / "experiments/luna-v3-dev-full-20261201T183424Z/paired-trace.jsonl"
 
 
@@ -134,7 +134,7 @@ def config_for(args, paths, llm, decision):
     if set(args.methods) & {"HJ", "HL"}:
         source.extend(ROOT / name for name in (
             "scripts/history/jev_scope_study.py", "scripts/history/jev_contrastive_study.py", "scripts/history/jev_improvement_study.py",
-            "configs/final-verifier-v1.json"))
+            "archive/configs/final-verifier-v1.json"))
     return {
         "schema_version": 1, "contract_version": CONTRACT_VERSION, "split": "dev",
         "sample": args.sample, "scope": args.scope, "fresh": args.fresh, "methods": args.methods,

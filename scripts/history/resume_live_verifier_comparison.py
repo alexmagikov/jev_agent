@@ -13,7 +13,7 @@ from typesafe_sdk import AsyncTypeSafeClient, TypeSafeAPIConnectionError
 
 from scripts.history.analyze_live_verifier_comparison import classify_request
 from scripts.shared.audit_jev import AuditDecisionModel
-from scripts.experiments.run_final_verifier import PROFILE, pinned_settings, verify_source_lock
+from archive.experiments.run_final_verifier import PROFILE, pinned_settings, verify_source_lock
 from scripts.history.run_live_verifier_comparison import (
     CAP, METHODS, PORTION, ConcurrentJournal, DollarBudget, arguments, rates_for,
 )

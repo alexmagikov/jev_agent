@@ -109,6 +109,8 @@ def job(kind, state, questions, prepared, **metadata):
 
 def load_inputs(root):
     data = root / DATA
+    if not data.exists():
+        data = root / "data/archive/v3"
     cases, labels, plan, pairs, reviews = (rows(data / f) for f in FILES)
     require(len(cases) == len(labels) == 50 and all(c["split"] == "dev" for c in cases), "dev split")
     cases_by_id = {r["case_id"]: r for r in cases}

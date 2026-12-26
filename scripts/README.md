@@ -1,11 +1,13 @@
 # Скрипты JEV
 
-Запускайте модули из корня `jev-agent`. В таблице приведены модули после префикса `scripts.`.
+Запускайте модули из корня `jev-agent`. Для групп в таблице используйте префикс `scripts.`, для архивных протоколов — `archive.experiments.`.
+В исторических документах и манифестах путь `configs/` соответствует нынешнему `archive/configs/`.
 
 | Группа | Модули и назначение |
 | --- | --- |
 | `dataset` | `build_*_dataset` собирают v2, challenge, coverage, evaluation50, tricky35 и ru_invoice. `score_ru_invoice` оценивает сохранённый эксперимент по внешнему набору. `plan_dataset_v3`, `check_dataset_v3`, `audit_dataset_v3_test` и `jev_probe_pairs` работают с планом, разметкой и контролируемыми парами v3. |
-| `experiments` | `run_experiment` и `analyze_experiment` запускают и разбирают обычный эксперимент. `jev_injection` отвечает за внесённые ошибки и их оценку. `run_final_test`, `run_final_verifier`, `run_final_architectures` и семейство `*final_study*` реализуют зарегистрированные протоколы, расчёт бюджета, обработку трасс и запись контрольных точек. |
+| `experiments` | `run_experiment` и `analyze_experiment` запускают и разбирают обычный эксперимент. `jev_injection` отвечает за внесённые ошибки и их оценку. |
+| [Архив](../archive/experiments/) | [Конфигурации](../archive/configs/), `run_final_test`, `run_final_verifier`, `run_final_architectures` и семейство `*final_study*` реализуют зарегистрированные протоколы, расчёт бюджета, обработку трасс и запись контрольных точек. |
 | `analysis` | `analyze_threshold_study` и `threshold_study_sources` исследуют пороги по архивным трассам. `analyze_uncertainty_reverification`, `analyze_adaptive_architecture_cascade` и `analyze_cascaded_verification` рассчитывают повторные проверки и каскады. |
 | `shared` | `audit_jev` выполняет парный аудит и читает сохранённые трассы. `measure_request_sizes` сериализует запросы локально. `paths` содержит корень проекта и проверку зарегистрированных файлов. |
 | `history` | Раннеры и анализаторы dev-серий по архитектурам, сравнению верификаторов, E2E, извлечению, семантическим альтернативам и T-Decision. Здесь же контрольные пробы, варианты первого вердикта, исследования качества вопросов Jev и инструменты восстановления ранее записанных запусков. |
@@ -21,10 +23,10 @@ PYTHON="$PWD/.venv/bin/python"
 "$PYTHON" -B -m scripts.shared.measure_request_sizes
 "$PYTHON" -B -m scripts.experiments.run_experiment --split dev --limit 5
 "$PYTHON" -B -m scripts.experiments.analyze_experiment "experiments/имя-запуска"
-"$PYTHON" -B -m scripts.experiments.run_final_study --smoke-test
-"$PYTHON" -B -m scripts.experiments.run_final_study --dry-run \
+"$PYTHON" -B -m archive.experiments.run_final_study --smoke-test
+"$PYTHON" -B -m archive.experiments.run_final_study --dry-run \
   --output .scratch/final-study-dry-run
-"$PYTHON" -B -m scripts.experiments.run_final_study_dev_smoke --dry-run
+"$PYTHON" -B -m archive.experiments.run_final_study_dev_smoke --dry-run
 "$PYTHON" -B -m scripts.history.run_first_verdict \
   --seed-trace experiments/v3-natural-c-split/trace.jsonl \
   --architecture c-split-negative
@@ -84,15 +86,8 @@ scripts/
 │   └── score_ru_invoice.py
 ├── experiments/
 │   ├── analyze_experiment.py
-│   ├── final_study_analysis.py
-│   ├── final_study_transport.py
 │   ├── jev_injection.py
-│   ├── run_experiment.py
-│   ├── run_final_architectures.py
-│   ├── run_final_study.py
-│   ├── run_final_study_dev_smoke.py
-│   ├── run_final_test.py
-│   └── run_final_verifier.py
+│   └── run_experiment.py
 ├── analysis/
 │   ├── analyze_adaptive_architecture_cascade.py
 │   ├── analyze_cascaded_verification.py

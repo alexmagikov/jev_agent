@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from scripts.experiments.run_final_verifier import (
+from archive.experiments.run_final_verifier import (
     FILES, clean_report, contrast_report, load_job_inputs, pinned_settings, verify_release,
 )
 from scripts.history.run_research import ROOT, config_for, execute, request_ceiling, result_rows, schedule
@@ -18,7 +18,7 @@ from src.research_methods import BASE_METHODS, SCOPES
 from src.research_scoring import build_reports, merge_review_catalogue, usage_report
 from src.run_artifacts import input_fingerprint
 
-PROFILE = ROOT / "configs/final-test-p0-p5-v2.json"
+PROFILE = ROOT / "archive/configs/final-test-p0-p5-v2.json"
 SOURCE_MANIFEST = PROFILE.with_suffix(".sha256")
 PROBABILITY_METHODS = ("P4", "P5")
 

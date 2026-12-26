@@ -7,9 +7,9 @@ from types import SimpleNamespace
 import httpx2
 import pytest
 
-from scripts.experiments.final_study_analysis import group_delta
-from scripts.experiments.final_study_transport import Budget, CURRENT, JournalTransport, receipts
-from scripts.experiments.run_final_study import definition, execute_round, parser
+from archive.experiments.final_study_analysis import group_delta
+from archive.experiments.final_study_transport import Budget, CURRENT, JournalTransport, receipts
+from archive.experiments.run_final_study import definition, execute_round, parser
 from scripts.history.run_research import load_inputs
 from src.request_budget import APICallBudgetError
 from src.settings import DecisionModelSettings, LLMSettings
@@ -194,8 +194,8 @@ def test_receipt_recovery_attempt_is_unknown_cost_and_reuses_response(tmp_path):
 
 
 def test_offline_round_reports_and_aggregate(tmp_path, test_case, monkeypatch):
-    from scripts.experiments import final_study_analysis as analysis
-    from scripts.experiments import run_final_study as runner
+    from archive.experiments import final_study_analysis as analysis
+    from archive.experiments import run_final_study as runner
     from src.research_journal import write_json
 
     card = next(row for row in load_inputs(SimpleNamespace(sample="controlled"))[1]
@@ -253,7 +253,7 @@ def test_provider_stop_preserves_unfinished_task_and_resumes_once(tmp_path, test
 
 
 def test_controlled_first_verdict_denominators_include_unscored_fields():
-    from scripts.experiments.final_study_analysis import controlled_denominators, verify_matrix
+    from archive.experiments.final_study_analysis import controlled_denominators, verify_matrix
     metrics = {"roots": {"tp": 1, "fp": 0, "fn": 0, "tn": 1},
                "targets": {"tp": 1, "fp": 0, "fn": 0, "tn": 0},
                "mechanisms": {}, "final_pair_correct_all_planned": 0}
@@ -270,6 +270,6 @@ def test_controlled_first_verdict_denominators_include_unscored_fields():
 
 
 def test_dev_smoke_uses_only_explicit_dev_cases():
-    from scripts.experiments.run_final_study_dev_smoke import DESIGN, IDS, dev_jobs
+    from archive.experiments.run_final_study_dev_smoke import DESIGN, IDS, dev_jobs
     assert len(IDS) == 4 and len(DESIGN["methods"]) == 6 and len(DESIGN["architectures"]) == 3
     assert all(j.case.split == "dev" and j.seed is None for j in dev_jobs())

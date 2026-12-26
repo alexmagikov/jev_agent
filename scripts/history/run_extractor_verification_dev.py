@@ -27,7 +27,7 @@ from src.schemas.extraction_schemas import ExtractionError, ExtractionProposal
 from src.settings import DecisionModelSettings, LLMSettings
 
 ARCHIVE = ROOT / "experiments/jev-live-e2e-dev-20261205-r1"
-PROFILE = ROOT / "configs/deepseek-routerai-dev.env.example"
+PROFILE = ROOT / "archive/configs/deepseek-routerai-dev.env.example"
 ROUTER = "https://routerai.ru/api/v1"
 RUB_CAP = 65
 

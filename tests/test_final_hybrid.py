@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from scripts.experiments import run_final_verifier
+from archive.experiments import run_final_verifier
 from scripts.history.jev_contrastive_study import reassign_adjustment
 from scripts.history.jev_improvement_study import expression_tree
 from scripts.history.jev_scope_study import CALC_KEY, component_ledger
