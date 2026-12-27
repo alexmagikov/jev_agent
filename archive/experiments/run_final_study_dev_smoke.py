@@ -13,7 +13,7 @@ from archive.experiments.run_final_study import (
 )
 from archive.scripts.history.run_research import DATA, Job
 from src.main import load_cases, load_labels
-from src.research_journal import read_json, write_json
+from src.research.journal import read_json, write_json
 
 IDS = ("V001", "V003", "V127", "V154")
 OUTPUT_ROOT = ROOT / "experiments" / "dev-smoke"
@@ -74,7 +74,7 @@ def main():
     jobs = dev_jobs()
     llm, jev = model_settings()
     files = [DATA / name for name in ("cases_v3.jsonl", "labels_v3.jsonl", "dev-semantic-reviews.jsonl")]
-    files += [ROOT / path for path in ("src/research_methods.py", "src/verification.py", "src/llm.py",
+    files += [ROOT / path for path in ("src/research/methods.py", "src/verification/checks.py", "src/providers/llm.py",
                                       "archive/experiments/run_final_study.py", "archive/experiments/final_study_transport.py",
                                       "archive/experiments/final_study_analysis.py")]
     study = {**DESIGN, "split": "dev-smoke", "case_ids": list(IDS), "llm": record_settings(llm),

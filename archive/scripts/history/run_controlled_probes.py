@@ -15,14 +15,14 @@ from time import perf_counter
 
 from scripts.shared.audit_jev import file_sha256
 from scripts.shared.paths import ROOT
-from src.audit_scoring import ranking_metrics
+from src.evaluation.audit import ranking_metrics
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionProposal, typed_proposal, prepare_fields
-from src.metrics import exact_document, field_matches, target_path_matches
-from src.verification import VERIFIER_ARCHITECTURES, VERIFIER_VARIANT, build_verification_questions, verify_fields
-from src.audit_scoring import NOUL_SEMANTICS, round_error_scores
-from src.field_rules import CONTRACT_VERSION
-from src.research_journal import load_jsonl
+from src.extraction.fields import ExtractionProposal, typed_proposal, prepare_fields
+from src.evaluation.metrics import exact_document, field_matches, target_path_matches
+from src.verification.checks import VERIFIER_ARCHITECTURES, VERIFIER_VARIANT, build_verification_questions, verify_fields
+from src.evaluation.audit import NOUL_SEMANTICS, round_error_scores
+from src.extraction.rules import CONTRACT_VERSION
+from src.research.journal import load_jsonl
 
 DATA = ROOT / 'data/v3'
 
@@ -183,7 +183,7 @@ def load_jev_reference(directory, candidates, architecture, threshold):
             or config["threshold"] != threshold or len(rows) != len(candidates)):
         raise ValueError("Incompatible Jev reference")
     # Older traces did not store state. Its generator and input must match too.
-    for verification_path in (ROOT / "src/verification.py", ROOT / "src/field_rules.py"):
+    for verification_path in (ROOT / "src/verification/checks.py", ROOT / "src/extraction/rules.py"):
         if not any(Path(path).name == verification_path.name
                    and digest == file_sha256(verification_path)
                    for path, digest in config["sha256"].items()):
@@ -209,12 +209,12 @@ def load_jev_reference(directory, candidates, architecture, threshold):
 
 async def run_live(args,candidates):
     from typesafe_sdk import AsyncTypeSafeClient
-    from src.client import decision_sdk_options
+    from src.providers.jev import decision_sdk_options
     from src.main import estimate_usage_costs
     from src.settings import DecisionModelSettings, LLMSettings
-    from src.request_budget import APICallBudget, budgeted_llm_verifier
+    from src.providers.budget import APICallBudget, budgeted_llm_verifier
     from src.run_artifacts import public_settings
-    from src.llm import LLMResponseError
+    from src.providers.llm import LLMResponseError
     from scripts.shared.audit_jev import AuditDecisionModel
     from dataclasses import asdict
     is_llm = args.verifier == "llm"
@@ -235,7 +235,7 @@ async def run_live(args,candidates):
     config={'architecture':args.architecture,'contract_version':CONTRACT_VERSION,'noul_semantics':NOUL_SEMANTICS,'threshold':args.threshold,
             'model':settings.model,'verifier':args.verifier,'verifier_settings':public_settings(settings),
             'endpoint_sha256':hashlib.sha256(settings.base_url.encode()).hexdigest(),'max_verifier_calls':args.max_verifier_calls,'api_retries':0,
-            'sha256':{str(p):file_sha256(p) for p in (args.input,args.labels,args.plan,args.pairs,ROOT/'src/verification.py',ROOT/'src/llm_verifier.py',ROOT/'src/llm.py',ROOT/'src/request_budget.py',ROOT/'src/field_rules.py',ROOT/'src/extraction.py',ROOT/'src/verifier_scores.py',ROOT/'src/audit_scoring.py',ROOT/'src/schemas/document_schemas.py',ROOT/'src/schemas/extraction_schemas.py',ROOT/'data/form_templates.json',Path(__file__))}}
+            'sha256':{str(p):file_sha256(p) for p in (args.input,args.labels,args.plan,args.pairs,ROOT/'src/verification/checks.py',ROOT/'src/verification/llm.py',ROOT/'src/providers/llm.py',ROOT/'src/providers/budget.py',ROOT/'src/extraction/rules.py',ROOT/'src/extraction/fields.py',ROOT/'src/verification/scores.py',ROOT/'src/evaluation/audit.py',ROOT/'src/schemas/document_schemas.py',ROOT/'src/schemas/extraction_schemas.py',ROOT/'data/form_templates.json',Path(__file__))}}
     if reference is not None:
         config["jev_reference"] = {"directory": str(args.jev_reference),
                                    **{name + "_sha256": file_sha256(args.jev_reference / name)

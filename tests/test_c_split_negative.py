@@ -7,8 +7,8 @@ from archive.scripts.history.run_first_verdict import (
     Capture, DATA, assert_polarity_only, preflight as natural_preflight,
 )
 from archive.scripts.history.run_controlled_probes import preflight, load_jsonl
-from src.audit_scoring import round_error_scores
-from src.verification import (
+from src.evaluation.audit import round_error_scores
+from src.verification.checks import (
     verify_fields, VERIFIER_ARCHITECTURES, FIRST_VERDICT_ARCHITECTURES,
     VERIFIER_VARIANT, verifier_noul_semantics,
 )

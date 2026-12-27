@@ -8,8 +8,8 @@ import httpx2
 import pytest
 
 from archive.experiments import run_final_architectures as final
-from src.decision_architectures import evaluate
-from src.research_journal import read_json
+from src.verification.architectures import evaluate
+from src.research.journal import read_json
 from src.settings import DecisionModelSettings
 from test_decision_architectures import MockDecision, invoice  # noqa: F401
 

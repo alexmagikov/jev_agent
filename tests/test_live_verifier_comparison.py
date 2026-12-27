@@ -6,8 +6,8 @@ import pytest
 
 from archive.scripts.history.analyze_live_verifier_comparison import classify_request, diagnostics
 from archive.scripts.history.resume_live_verifier_comparison import RecoveryBudget, decode_luna_answers
-from src.request_budget import APICallBudgetError
-from src.verification import VerificationError
+from src.providers.budget import APICallBudgetError
+from src.verification.checks import VerificationError
 
 
 def test_response_aliases_preserve_numbers_and_probabilities():

@@ -11,12 +11,12 @@ import pytest
 
 from scripts.shared.measure_request_sizes import jev_body
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionProposal, prepare_fields
-from src.llm import AsyncLLMExtractor
+from src.extraction.fields import ExtractionProposal, prepare_fields
+from src.providers.llm import AsyncLLMExtractor
 from src.pipeline import DocumentTypeDecision, PipelineRejectionError, process_selected_document
 from src.schemas.document_schemas import InvoiceFields, TransferFields
 from src.settings import LLMSettings
-from src.verification import VerificationResponse, VerificationState, _RULES, build_verification_questions
+from src.verification.checks import VerificationResponse, VerificationState, _RULES, build_verification_questions
 
 
 def inputs(status="missing", *, replacement=False, value=None, evidence="history"):

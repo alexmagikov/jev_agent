@@ -5,8 +5,8 @@ import httpx2
 import pytest
 
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionProposal, get_proposal_schema, get_template
-from src.llm import AsyncLLMExtractor, LLMResponseError
+from src.extraction.fields import ExtractionProposal, get_proposal_schema, get_template
+from src.providers.llm import AsyncLLMExtractor, LLMResponseError
 from src.schemas.document_schemas import InvoiceFields
 from src.settings import LLMSettings
 

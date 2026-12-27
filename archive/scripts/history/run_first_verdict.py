@@ -13,18 +13,18 @@ from time import perf_counter
 
 from scripts.shared.paths import ROOT
 from scripts.shared.audit_jev import AuditDecisionModel, read_latest, load_initial_seeds, file_sha256
-from src.audit_scoring import calculate_detection_metrics, first_verdict_rows, round_error_scores
-from src.client import decision_sdk_options
-from src.extraction import prepare_fields
-from src.field_rules import CONTRACT_VERSION
+from src.evaluation.audit import calculate_detection_metrics, first_verdict_rows, round_error_scores
+from src.providers.jev import decision_sdk_options
+from src.extraction.fields import prepare_fields
+from src.extraction.rules import CONTRACT_VERSION
 from src.main import load_cases, load_labels, estimate_usage_costs
-from src.research_journal import load_jsonl
-from src.semantic_metrics import compare_field, score_fields
+from src.research.journal import load_jsonl
+from src.evaluation.semantic import compare_field, score_fields
 from src.settings import DecisionModelSettings
-from src.verification import (
+from src.verification.checks import (
     NUMERIC_FOCUS_RULE, negative_state_rules, parse_check_key, verify_fields, verifier_noul_semantics,
 )
-from src.verifier_scores import NOUL_SEMANTICS
+from src.verification.scores import NOUL_SEMANTICS
 
 DATA = ROOT / 'data/v3'
 ARCHITECTURES = ('c-split', 'c-split-refined', 'c-split-value-refined', 'c-split-status-refined',
@@ -229,10 +229,10 @@ async def run(args):
     directory = args.output_dir
     directory.mkdir(parents=True, exist_ok=False)
     sources = [args.input, args.labels, args.reviews, args.seed_trace, Path(__file__),
-               *[ROOT / p for p in ('src/verification.py', 'src/field_rules.py', 'src/extraction.py',
-                                   'src/verifier_scores.py', 'src/audit_scoring.py', 'src/semantic_metrics.py',
+               *[ROOT / p for p in ('src/verification/checks.py', 'src/extraction/rules.py', 'src/extraction/fields.py',
+                                   'src/verification/scores.py', 'src/evaluation/audit.py', 'src/evaluation/semantic.py',
                                    'src/schemas/document_schemas.py', 'src/schemas/extraction_schemas.py',
-                                   'src/client.py', 'scripts/shared/audit_jev.py', 'src/main.py', 'data/form_templates.json')]]
+                                   'src/providers/jev.py', 'scripts/shared/audit_jev.py', 'src/main.py', 'data/form_templates.json')]]
     config = {'architecture': args.architecture, 'contract_version': CONTRACT_VERSION,
               'model': settings.model, 'threshold': args.threshold,
               'noul_semantics': verifier_noul_semantics(args.architecture), 'api_retries': 0, 'repair': False,

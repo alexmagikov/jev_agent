@@ -4,8 +4,8 @@ import pytest
 
 from archive.scripts.history.analyze_live_semantic_alternatives import b1_diagnostics, b2_contributions
 from archive.scripts.history.run_live_semantic_alternatives import CappedBudget
-from src.request_budget import APICallBudgetError
-from src.research_journal import read_json
+from src.providers.budget import APICallBudgetError
+from src.research.journal import read_json
 
 
 def test_cap_rejects_reservation_using_this_runs_limit(tmp_path):

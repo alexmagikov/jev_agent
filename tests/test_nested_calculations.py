@@ -8,12 +8,12 @@ from pydantic import ValidationError
 
 from src.cases.document_type import DocumentMessage
 from src.schemas.document_schemas import InvoiceFields
-from src.extraction import ExtractionError, ExtractionProposal, prepare_fields
-from src.llm import AsyncLLMExtractor
+from src.extraction.fields import ExtractionError, ExtractionProposal, prepare_fields
+from src.providers.llm import AsyncLLMExtractor
 from src.run_artifacts import write_results
 from src.pipeline import process_document
 from src.settings import LLMSettings
-from src.verification import build_verification_questions
+from src.verification.checks import build_verification_questions
 
 
 def calculation(expression="total / quantity", **operands):

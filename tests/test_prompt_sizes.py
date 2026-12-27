@@ -4,10 +4,10 @@ from pathlib import Path
 
 from scripts.shared.measure_request_sizes import c001_proposal
 from src.cases.document_type import DocumentMessage
-from src.extraction import prepare_fields
-from src.field_rules import QUOTED_PRODUCT_NAME_RULE
-from src.llm import build_extraction_prompt
-from src.verification import build_verification_questions
+from src.extraction.fields import prepare_fields
+from src.extraction.rules import QUOTED_PRODUCT_NAME_RULE
+from src.providers.llm import build_extraction_prompt
+from src.verification.checks import build_verification_questions
 
 
 def test_invoice_extraction_prompt_stays_under_character_budget():

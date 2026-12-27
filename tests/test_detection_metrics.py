@@ -7,7 +7,7 @@ import json
 import pytest
 
 from scripts.shared.audit_jev import audit_cases, build_report, recover_report
-from src.detection_metrics import calculate_detection_metrics
+from src.evaluation.detection import calculate_detection_metrics
 from tests.test_metrics import field
 from tests.test_paired_audit import case, Extractor, Jev, label
 

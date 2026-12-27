@@ -12,7 +12,7 @@ import pytest
 
 from scripts.shared.audit_jev import audit_cases, validate_resume_records
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionProposal, assumed_basis_date
+from src.extraction.fields import ExtractionProposal, assumed_basis_date
 from src.main import InputCase
 from src.pipeline import DocumentTypeDecision, process_selected_document
 from src.schemas.document_schemas import InvoiceFields

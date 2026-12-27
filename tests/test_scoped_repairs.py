@@ -6,11 +6,11 @@ import json
 import httpx2
 import pytest
 
-from src.extraction import ExtractionError, ExtractionProposal, prepare_fields
+from src.extraction.fields import ExtractionError, ExtractionProposal, prepare_fields
 from src.pipeline import DocumentTypeDecision, process_selected_document
-from src.repairs import merge_repair, plan_repair
+from src.extraction.repairs import merge_repair, plan_repair
 from src.schemas.extraction_schemas import Calculation
-from src.llm import AsyncLLMExtractor, LLMResponseError
+from src.providers.llm import AsyncLLMExtractor, LLMResponseError
 from src.settings import LLMSettings
 from src.cases.document_type import DocumentMessage
 from tests.test_item_attribute_checks import candidate, dialogue

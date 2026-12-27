@@ -9,7 +9,7 @@ import pytest
 from scripts.shared.audit_jev import build_report, recover_report
 from src.cases.document_type import DocumentMessage
 from src.main import print_metrics
-from src.metrics import calculate_metrics
+from src.evaluation.metrics import calculate_metrics
 from src.pipeline import DocumentTypeDecision, process_selected_document
 from src.schemas.document_schemas import InvoiceFields
 from tests.test_metric_contract import row

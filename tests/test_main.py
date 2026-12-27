@@ -8,10 +8,10 @@ import pytest
 
 from src import main as runner
 from src.cases.document_type import RequestTypeAnswer
-from src.llm import LLMUsage
+from src.providers.llm import LLMUsage
 from src.main import InputCase, classify_cases, load_cases, print_metrics
 from src.run_artifacts import write_results
-from src.metrics import calculate_metrics
+from src.evaluation.metrics import calculate_metrics
 from src.schemas.document_schemas import InvoiceFields
 from src.settings import LLMSettings
 

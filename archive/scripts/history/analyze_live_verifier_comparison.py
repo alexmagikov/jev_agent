@@ -9,9 +9,9 @@ from statistics import median
 
 from archive.scripts.history.run_live_verifier_comparison import METHODS, arguments
 from archive.scripts.history.run_research import ROOT, load_inputs, result_rows, schedule
-from src.audit_scoring import round_error_scores
-from src.research_journal import load_jsonl, read_json, write_json
-from src.research_scoring import controlled_report, natural_detection, response_usage
+from src.evaluation.audit import round_error_scores
+from src.research.journal import load_jsonl, read_json, write_json
+from src.research.scoring import controlled_report, natural_detection, response_usage
 from src.run_artifacts import input_fingerprint
 
 THRESHOLDS = (.8, .78)

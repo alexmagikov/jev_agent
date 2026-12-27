@@ -2,7 +2,7 @@
 import pytest
 
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionError, ExtractionProposal, get_proposal_model, prepare_fields
+from src.extraction.fields import ExtractionError, ExtractionProposal, get_proposal_model, prepare_fields
 from src.schemas.document_schemas import InvoiceFields
 
 

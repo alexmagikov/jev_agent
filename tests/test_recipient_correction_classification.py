@@ -10,8 +10,8 @@ import httpx2
 import pytest
 
 from src.cases.document_type import DocumentMessage, DocumentTypeRequest, NONE_REASON_TEXT
-from src.client import DecisionModelClient
-from src.llm import AsyncLLMExtractor, CLASSIFICATION_PROMPT
+from src.providers.jev import DecisionModelClient
+from src.providers.llm import AsyncLLMExtractor, CLASSIFICATION_PROMPT
 from src.pipeline import process_document
 from src.schemas.document_schemas import InvoiceFields, TransferFields
 from src.settings import LLMSettings
@@ -63,7 +63,7 @@ SCENARIOS = [
 def test_mock_classification_routes_updated_dialogue_without_an_extra_classification(
     monkeypatch, mode, protocol, texts, kind, reason, owner_index,
 ):
-    import src.client as client_module
+    import src.providers.jev as client_module
 
     messages = [DocumentMessage(id=f"m{i+1}", role="user", text=text) for i, text in enumerate(texts)]
     serialized = [m.model_dump(mode="json") for m in messages]

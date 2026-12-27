@@ -2,7 +2,7 @@ import pytest
 
 from archive.scripts.analysis.analyze_threshold_study import Distribution, choose, cohorts, stability, table_for, thresholds
 from archive.scripts.analysis.threshold_study_sources import StudyRun
-from src.research_scoring import binary_metrics
+from src.research.scoring import binary_metrics
 
 
 def distribution(scores, name="run", denominator=None):

@@ -8,8 +8,8 @@ from scripts.shared.audit_jev import read_latest
 from archive.scripts.history.jev_improvement_study import ROOT, load_inputs
 from archive.scripts.history.run_controlled_probes import ranking_metrics
 from archive.scripts.history.t_decision_experiment import archived_results, collect
-from src.audit_scoring import round_error_scores
-from src.research_journal import load_jsonl, read_json, write_json
+from src.evaluation.audit import round_error_scores
+from src.research.journal import load_jsonl, read_json, write_json
 from src.run_artifacts import input_fingerprint
 
 ARCHIVE = ROOT / "experiments"

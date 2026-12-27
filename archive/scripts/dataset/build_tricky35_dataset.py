@@ -10,7 +10,7 @@ from collections import Counter
 
 from scripts.shared.paths import ROOT
 from archive.scripts.dataset.build_dataset_v2 import example, fill, item, unfilled
-from src.extraction import invalid_format, validate_messages
+from src.extraction.fields import invalid_format, validate_messages
 from src.main import InputCase, LABEL_ADAPTER
 
 

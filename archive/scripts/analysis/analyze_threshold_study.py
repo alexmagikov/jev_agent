@@ -8,8 +8,8 @@ from statistics import mean, stdev
 
 from archive.scripts.history.analyze_research_archive import svg
 from archive.scripts.analysis.threshold_study_sources import Archive, JEV, LUNA, STABILITY, digest
-from src.research_journal import write_json
-from src.research_scoring import calibration, ranking_metrics
+from src.research.journal import write_json
+from src.research.scoring import calibration, ranking_metrics
 
 FIXED = (.76, .78, .8, .93)
 CAPS = (0., .005, .01)

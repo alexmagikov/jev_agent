@@ -5,7 +5,7 @@ from copy import deepcopy
 import pytest
 
 from src.main import print_metrics
-from src.metrics import calculate_metrics
+from src.evaluation.metrics import calculate_metrics
 from tests.test_metrics import field
 
 

@@ -11,7 +11,7 @@ from archive.experiments.final_study_analysis import group_delta
 from archive.experiments.final_study_transport import Budget, CURRENT, JournalTransport, receipts
 from archive.experiments.run_final_study import definition, execute_round, parser
 from archive.scripts.history.run_research import load_inputs
-from src.request_budget import APICallBudgetError
+from src.providers.budget import APICallBudgetError
 from src.settings import DecisionModelSettings, LLMSettings
 
 
@@ -196,7 +196,7 @@ def test_receipt_recovery_attempt_is_unknown_cost_and_reuses_response(tmp_path):
 def test_offline_round_reports_and_aggregate(tmp_path, test_case, monkeypatch):
     from archive.experiments import final_study_analysis as analysis
     from archive.experiments import run_final_study as runner
-    from src.research_journal import write_json
+    from src.research.journal import write_json
 
     card = next(row for row in load_inputs(SimpleNamespace(sample="controlled"))[1]
                 if row["case_id"] == test_case.case.case_id)

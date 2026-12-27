@@ -5,8 +5,8 @@ from collections import defaultdict
 from pathlib import Path
 
 from archive.scripts.history.run_decision_architectures import ARCHITECTURES, THRESHOLD, datasets
-from src.research_journal import read_json, write_json
-from src.research_scoring import binary_metrics, controlled_report, first_scores, natural_detection, path_scores
+from src.research.journal import read_json, write_json
+from src.research.scoring import binary_metrics, controlled_report, first_scores, natural_detection, path_scores
 from src.schemas.document_schemas import field_root
 
 METRICS = ("tp", "fp", "fn", "tn", "precision", "recall", "f1", "fpr")

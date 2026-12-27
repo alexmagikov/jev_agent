@@ -35,7 +35,7 @@ def prepared(tmp_path, monkeypatch):
 
 @pytest.fixture
 def http_models(monkeypatch, request):
-    import src.client as client_module
+    import src.providers.jev as client_module
 
     calls = {"llm": [], "verifier": []}
     behavior = getattr(request, "param", {})
@@ -298,7 +298,7 @@ def test_drift_diagnostic_lists_all_changed_files_without_showing_contents(prepa
 
 
 def test_cli_explains_local_drift_and_points_to_saved_report(monkeypatch, tmp_path):
-    error = experiment.ExperimentChangedError(["src/detection_metrics.py"])
+    error = experiment.ExperimentChangedError(["src/evaluation/detection.py"])
     error.report_path = tmp_path / "report.json"
 
     async def changed(args):
@@ -308,7 +308,7 @@ def test_cli_explains_local_drift_and_points_to_saved_report(monkeypatch, tmp_pa
     with pytest.raises(SystemExit) as failure:
         experiment.main([])
     text = str(failure.value)
-    assert "src/detection_metrics.py" in text
+    assert "src/evaluation/detection.py" in text
     assert str(error.report_path) in text
     assert "API" not in text
 

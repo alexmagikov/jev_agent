@@ -6,9 +6,9 @@ from pydantic import ValidationError
 
 from src.cases.document_type import DocumentMessage
 from src.schemas.document_schemas import InvoiceFields, TransferFields
-from src.extraction import ExtractionProposal, prepare_fields
-import src.verification as verification
-from src.verification import VerificationError, verify_fields
+from src.extraction.fields import ExtractionProposal, prepare_fields
+import src.verification.checks as verification
+from src.verification.checks import VerificationError, verify_fields
 
 
 def _inputs():
@@ -52,7 +52,7 @@ def _verify(client, *, threshold=0.7):
 
 
 def test_remark_keeps_the_repair_feedback_text_and_exposes_its_parts():
-    from src.verification import Remark, parse_check_key
+    from src.verification.checks import Remark, parse_check_key
 
     path, check = parse_check_key("items[0].quantity::value_wrong")
     remark = Remark(path, check, score=0.954, verifier="Jev", question="Is it wrong?")
@@ -89,7 +89,7 @@ def test_jev_failure_is_propagated_without_being_replaced():
 
 
 def test_invoice_price_ambiguity_rule_does_not_apply_to_transfer_amount():
-    from src.field_rules import INVOICE_AMOUNT_RULE
+    from src.extraction.rules import INVOICE_AMOUNT_RULE
 
     _, _, fields = _inputs()
     questions = verification.build_verification_questions(fields).root

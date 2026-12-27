@@ -18,15 +18,15 @@ from archive.scripts.history.run_live_verifier_comparison import (
     CAP, METHODS, PORTION, ConcurrentJournal, DollarBudget, arguments, rates_for,
 )
 from archive.scripts.history.run_research import config_for, load_inputs, request_ceiling, result_rows, schedule
-from src.client import decision_sdk_options
-from src.hybrid_verifier import HybridVerifier, JevTypedClient, LunaTypedClient, checked_answers
-from src.llm import LLMResponseError, LLMUnavailableError
-from src.llm_verifier import LLMDecisionClient
-from src.research_journal import ResearchExtractor, ResearchJournal, read_json, write_json
-from src.research_methods import run_trial
-from src.request_budget import APICallBudgetError
+from src.providers.jev import decision_sdk_options
+from src.verification.hybrid import HybridVerifier, JevTypedClient, LunaTypedClient, checked_answers
+from src.providers.llm import LLMResponseError, LLMUnavailableError
+from src.verification.llm import LLMDecisionClient
+from src.research.journal import ResearchExtractor, ResearchJournal, read_json, write_json
+from src.research.methods import run_trial
+from src.providers.budget import APICallBudgetError
 from src.run_artifacts import input_fingerprint
-from src.verification import VerificationError
+from src.verification.checks import VerificationError
 
 WORKERS = 6
 

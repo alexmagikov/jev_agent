@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 
-from src.client import DecisionModelClient
+from src.providers.jev import DecisionModelClient
 
 
 class Case[StateT: BaseModel, QuestionsT: BaseModel, ResponseT: BaseModel](BaseModel):

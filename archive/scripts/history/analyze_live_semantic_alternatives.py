@@ -8,10 +8,10 @@ from archive.scripts.analysis.analyze_threshold_study import CAPS, Distribution,
 from archive.scripts.history.run_decision_architectures import ARCHITECTURES, accounting, datasets, planned
 from archive.scripts.history.run_live_semantic_alternatives import archive_inputs
 from archive.scripts.history.semantic_verification_alternatives import ARCHIVE, METHODS
-from src.research_journal import read_json, write_json
-from src.research_scoring import controlled_report, first_scores, natural_detection, path_scores
+from src.research.journal import read_json, write_json
+from src.research.scoring import controlled_report, first_scores, natural_detection, path_scores
 from src.schemas.document_schemas import field_root
-from src.verifier_scores import error_probability
+from src.verification.scores import error_probability
 
 THRESHOLD = .8
 ALL = (*ARCHITECTURES, *METHODS)

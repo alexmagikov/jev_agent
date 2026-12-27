@@ -14,6 +14,8 @@ def registered_path(name):
     for folder in (REGISTERED, FROZEN):
         if (folder / name).is_file():
             return folder / name
+    if name.startswith("docs/") and (ROOT / "archive" / name).is_file():
+        return ROOT / "archive" / name
     if name.startswith(("configs/", "versions/")):
         return ROOT / "archive" / name
     if name.startswith(("data/v3/", "data/v3.2/")):

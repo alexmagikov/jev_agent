@@ -7,10 +7,10 @@ import httpx2
 import pytest
 
 import scripts.shared.audit_jev as audit
-from src.client import DecisionUsage
-from src.llm import LLMUsage, LLMError
+from src.providers.jev import DecisionUsage
+from src.providers.llm import LLMUsage, LLMError
 from src.settings import DecisionModelSettings, LLMSettings, PipelineSettings
-from src.verification import VerificationResponse
+from src.verification.checks import VerificationResponse
 from tests.test_paired_audit import Extractor, Jev, case, label, proposal
 
 

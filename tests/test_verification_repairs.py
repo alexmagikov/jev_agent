@@ -5,12 +5,12 @@ from types import SimpleNamespace
 import httpx2
 
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionProposal, prepare_fields
-from src.llm import AsyncLLMExtractor, build_extraction_prompt
+from src.extraction.fields import ExtractionProposal, prepare_fields
+from src.providers.llm import AsyncLLMExtractor, build_extraction_prompt
 from src.pipeline import process_document
 from src.schemas.document_schemas import InvoiceFields
 from src.settings import LLMSettings
-from src.verification import build_verification_questions
+from src.verification.checks import build_verification_questions
 
 EXTRACTION_PROMPT = build_extraction_prompt("invoice_draft")
 
@@ -94,7 +94,7 @@ def test_jev_has_atomic_checks_for_each_known_item_attribute():
 
 
 def test_common_prompt_and_jev_agree_on_canonical_names_and_basis_numbers():
-    from src.field_rules import RECIPIENT_NAME_RULE, BASIS_NUMBER_RULE, INVOICE_SUBJECT_RULE
+    from src.extraction.rules import RECIPIENT_NAME_RULE, BASIS_NUMBER_RULE, INVOICE_SUBJECT_RULE
 
     for rule in (RECIPIENT_NAME_RULE, BASIS_NUMBER_RULE, INVOICE_SUBJECT_RULE):
         assert EXTRACTION_PROMPT.count(rule) == 1
@@ -180,7 +180,7 @@ def test_offline_size_report_includes_targeted_repair_and_atomic_checks(capsys):
 
 
 def test_invoice_amount_has_a_separate_price_total_ambiguity_check():
-    from src.field_rules import INVOICE_AMOUNT_RULE
+    from src.extraction.rules import INVOICE_AMOUNT_RULE
 
     prepared = prepare_fields(invoice_proposal(), messages(), "invoice_draft")
     questions = build_verification_questions(prepared).root
@@ -192,7 +192,7 @@ def test_invoice_amount_has_a_separate_price_total_ambiguity_check():
 
 
 def test_subject_and_item_unit_rules_are_shared_by_extractor_and_verifier():
-    from src.field_rules import INVOICE_SUBJECT_RULE, ITEM_UNIT_RULE
+    from src.extraction.rules import INVOICE_SUBJECT_RULE, ITEM_UNIT_RULE
 
     data = invoice_proposal().model_dump()
     data["fields"]["items"] = {"status": "fillable", "value": [{
@@ -236,7 +236,7 @@ def test_amount_ambiguity_feedback_repairs_status_and_preserves_other_fields():
 
 
 def test_missing_subject_question_checks_named_goods_without_price_rules():
-    from src.field_rules import INVOICE_SUBJECT_RULE
+    from src.extraction.rules import INVOICE_SUBJECT_RULE
 
     prepared = prepare_fields(invoice_proposal(), messages(), "invoice_draft")
     question = build_verification_questions(prepared).root["subject::missing_supported"].model_dump_json()
@@ -249,7 +249,7 @@ def test_missing_subject_question_checks_named_goods_without_price_rules():
 
 
 def test_missing_invoice_total_gets_a_targeted_computability_question():
-    from src.field_rules import INVOICE_AMOUNT_RULE
+    from src.extraction.rules import INVOICE_AMOUNT_RULE
 
     data = invoice_proposal().model_dump()
     data["fields"]["amount_rub"] = {"status": "missing", "value": None, "evidence": []}
@@ -266,7 +266,7 @@ def test_missing_invoice_total_gets_a_targeted_computability_question():
 def test_explicit_total_contradicting_complete_lines_is_ambiguous_unless_explained():
     # Решение Р30: «3 по 9500, итого 30 000» — итог и позиции противоречат; скидка, налог или
     # доставка, названные в тексте, — законная разница (59 из 160 размеченных счетов).
-    from src.field_rules import INVOICE_AMOUNT_RULE
+    from src.extraction.rules import INVOICE_AMOUNT_RULE
 
     assert "'3 по 9500, итого 30 000'" in INVOICE_AMOUNT_RULE
     assert "nothing stated explains the difference" in INVOICE_AMOUNT_RULE
@@ -356,7 +356,7 @@ def test_omitted_subject_feedback_repairs_only_subject_without_copying_item_attr
 
 
 def test_ambiguous_person_name_form_is_kept_as_written_by_both_models():
-    from src.field_rules import RECIPIENT_NAME_RULE
+    from src.extraction.rules import RECIPIENT_NAME_RULE
 
     assert "only when unambiguous" in RECIPIENT_NAME_RULE and "otherwise keep the user's form" in RECIPIENT_NAME_RULE
     assert EXTRACTION_PROMPT.count(RECIPIENT_NAME_RULE) == 1
@@ -367,7 +367,7 @@ def test_ambiguous_person_name_form_is_kept_as_written_by_both_models():
 
 def test_company_name_without_legal_form_gets_nominative_case_without_invented_form():
     # Решение Р29: «выставь Ромашке» → «Ромашка», но не «ООО Ромашка».
-    from src.field_rules import RECIPIENT_NAME_RULE
+    from src.extraction.rules import RECIPIENT_NAME_RULE
 
     assert "'выставь Ромашке' -> 'Ромашка'" in RECIPIENT_NAME_RULE
     assert "never 'ООО Ромашка'" in RECIPIENT_NAME_RULE

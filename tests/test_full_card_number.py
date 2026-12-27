@@ -3,11 +3,11 @@
 import pytest
 
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionError, ExtractionProposal, prepare_fields
-from src.field_rules import FULL_CARD_NUMBER_RULE
-from src.llm import build_extraction_prompt
+from src.extraction.fields import ExtractionError, ExtractionProposal, prepare_fields
+from src.extraction.rules import FULL_CARD_NUMBER_RULE
+from src.providers.llm import build_extraction_prompt
 from src.schemas.document_schemas import TransferFields
-from src.verification import build_verification_questions
+from src.verification.checks import build_verification_questions
 
 FULL = "2202 2012 3456 1234"
 TEXT = f"Переведи себе 5000 на карту {FULL}"

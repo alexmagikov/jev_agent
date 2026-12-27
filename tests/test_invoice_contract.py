@@ -6,12 +6,12 @@ import json
 import httpx2
 import pytest
 
-from src.extraction import ExtractionProposal, prepare_fields
-from src.llm import AsyncLLMExtractor, build_extraction_prompt
+from src.extraction.fields import ExtractionProposal, prepare_fields
+from src.providers.llm import AsyncLLMExtractor, build_extraction_prompt
 from src.cases.document_type import DocumentMessage
 from src.schemas.document_schemas import InvoiceFields
 from src.settings import LLMSettings
-from src.verification import build_verification_questions
+from src.verification.checks import build_verification_questions
 
 EXTRACTION_PROMPT = build_extraction_prompt("invoice_draft")
 
@@ -40,7 +40,7 @@ def dialogue():
 @pytest.mark.parametrize("protocol", ["openai", "anthropic"])
 @pytest.mark.parametrize("repair", [False, True])
 def test_initial_and_repair_requests_include_the_same_approved_contract(protocol, repair):
-    from src.field_rules import ITEM_DESCRIPTION_RULE, LINE_CHARGES_RULE
+    from src.extraction.rules import ITEM_DESCRIPTION_RULE, LINE_CHARGES_RULE
 
     requests = []
     initial = proposal()
@@ -79,8 +79,8 @@ def test_initial_and_repair_requests_include_the_same_approved_contract(protocol
 
 @pytest.mark.parametrize("amount_status", ["missing", "ambiguous"])
 def test_jev_reports_semantic_description_error_not_grammar_in_repair_feedback(amount_status):
-    from src.field_rules import ITEM_DESCRIPTION_RULE, ITEM_DESCRIPTION_SEMANTIC_RULE, LINE_CHARGES_RULE
-    from src.verification import verify_fields
+    from src.extraction.rules import ITEM_DESCRIPTION_RULE, ITEM_DESCRIPTION_SEMANTIC_RULE, LINE_CHARGES_RULE
+    from src.verification.checks import verify_fields
 
     initial = proposal(amount_status=amount_status)
     initial.fields["items"].value[0].description = "розетка"
@@ -109,7 +109,7 @@ def test_jev_reports_semantic_description_error_not_grammar_in_repair_feedback(a
 @pytest.mark.parametrize("known_quantity", [None, 2])
 def test_partial_repair_removes_invented_total_and_preserves_known_item_data(known_quantity):
     from src.pipeline import DocumentTypeDecision, process_selected_document
-    from src.field_rules import ITEM_DESCRIPTION_SEMANTIC_RULE, LINE_CHARGES_RULE
+    from src.extraction.rules import ITEM_DESCRIPTION_SEMANTIC_RULE, LINE_CHARGES_RULE
 
     messages = dialogue()
     initial = proposal()

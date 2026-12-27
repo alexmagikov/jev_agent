@@ -9,12 +9,12 @@ from typesafe_sdk import AsyncTypeSafeClient
 
 from scripts.shared.audit_jev import AuditDecisionModel
 from archive.scripts.history.run_research import load_inputs, locked_run, parser, request_ceiling
-from src.client import decision_sdk_options
-from src.llm_verifier import LLMDecisionClient
-from src.request_budget import APICallBudgetError
-from src.research_journal import ResearchExtractor, ResearchJournal
-from src.research_methods import run_trial
-from src.research_scoring import build_reports, calibration, paired_statistics, probability_metrics, quality_report
+from src.providers.jev import decision_sdk_options
+from src.verification.llm import LLMDecisionClient
+from src.providers.budget import APICallBudgetError
+from src.research.journal import ResearchExtractor, ResearchJournal
+from src.research.methods import run_trial
+from src.research.scoring import build_reports, calibration, paired_statistics, probability_metrics, quality_report
 from src.settings import DecisionModelSettings, LLMSettings
 
 
@@ -195,7 +195,7 @@ def test_planned_ceiling(prepared):
 def test_execute_skips_finished_trial_after_transport_failure(tmp_path, prepared, monkeypatch):
     from dataclasses import replace
     from archive.scripts.history.run_research import execute
-    from src.research_journal import read_json
+    from src.research.journal import read_json
 
     first, correct, gold = prepared
     jobs = [replace(first, variant="natural", target=None, mechanism=None)]
@@ -247,7 +247,7 @@ def test_last_verdict_preserves_review_instead_of_accepting_wrong_draft(tmp_path
 
 def test_saved_frozen_p0_can_be_rescored_without_transport(tmp_path, monkeypatch):
     from archive.scripts.history.run_research import config_for, execute, score_saved_run
-    from src.research_journal import read_json
+    from src.research.journal import read_json
 
     args = parser().parse_args(["--methods", "P0", "--repeats", "1",
                                 "--output-dir", str(tmp_path / "run")])
@@ -311,7 +311,7 @@ def test_frozen_c_split_matches_historical_wire_for_both_verifiers():
 
 
 def test_calibration_keeps_unadjudicated_fields_visible():
-    from src.research_scoring import natural_detection
+    from src.research.scoring import natural_detection
 
     label = {"case_id": "x", "document_type": "invoice_draft", "fields": {
         "subject": {"status": "fillable", "value": "Монтаж и настройка"},
@@ -329,7 +329,7 @@ def test_calibration_keeps_unadjudicated_fields_visible():
 
 
 def test_controlled_pair_coverage_includes_missing_verdicts():
-    from src.research_scoring import controlled_report
+    from src.research.scoring import controlled_report
 
     gold = {"case_id": "x", "document_type": "transfer_draft",
             "fields": {"amount_rub": {"status": "fillable", "value": 20}}}

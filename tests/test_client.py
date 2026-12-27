@@ -4,7 +4,7 @@ from decimal import Decimal
 import pytest
 from pydantic import BaseModel, Field
 
-from src.client import DecisionModelClient
+from src.providers.jev import DecisionModelClient
 
 
 class State(BaseModel):
@@ -46,7 +46,7 @@ class FakeTypeSafeClient:
 
 @pytest.mark.parametrize("fails", [False, True])
 def test_async_jev_serializes_calls_returns_response_and_closes_sdk(monkeypatch, fails):
-    import src.client as client_module
+    import src.providers.jev as client_module
 
     clients = []
 
@@ -97,9 +97,9 @@ def test_async_jev_serializes_calls_returns_response_and_closes_sdk(monkeypatch,
 
 @pytest.mark.parametrize("metadata", [True, False])
 def test_jev_usage_is_retained_while_returning_the_callers_typed_model(monkeypatch, metadata):
-    import src.client as module
+    import src.providers.jev as module
     from typesafe_sdk import SystemOneResponse
-    from src.verification import VerificationResponse
+    from src.verification.checks import VerificationResponse
 
     class SDK(FakeTypeSafeClient):
         async def system_one(self, **kwargs):
@@ -130,9 +130,9 @@ def test_jev_usage_is_retained_while_returning_the_callers_typed_model(monkeypat
 
 
 def test_jev_failed_request_is_counted_without_inventing_token_usage(monkeypatch):
-    import src.client as module
+    import src.providers.jev as module
     from typesafe_sdk import TypeSafeAPITimeoutError
-    from src.client import DecisionModelError
+    from src.providers.jev import DecisionModelError
 
     def create(**kwargs):
         sdk = FakeTypeSafeClient(**kwargs)
@@ -148,7 +148,7 @@ def test_jev_failed_request_is_counted_without_inventing_token_usage(monkeypatch
 
 def test_real_sdk_response_preserves_classification_and_usage_over_mock_http(monkeypatch):
     import httpx2
-    import src.client as module
+    import src.providers.jev as module
     from src.cases.document_type import DocumentTypeCase, DocumentTypeState, DocumentMessage
 
     calls = []

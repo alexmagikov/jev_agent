@@ -5,7 +5,7 @@ import json
 import pytest
 
 from scripts.shared.audit_jev import APICallBudget, AuditBudgetError, AuditDecisionModel, BudgetedExtractor, audit_cases, build_report, build_parser
-from src.extraction import ExtractionProposal
+from src.extraction.fields import ExtractionProposal
 from src.main import InputCase
 from src.schemas.document_schemas import TransferFields
 from src.schemas.extraction_schemas import DocumentClassification
@@ -117,8 +117,8 @@ def test_api_errors_are_sanitized_and_continue_to_next_case():
     ("python", "unsupported_numeric_value", "python_validation"),
 ])
 def test_rejected_repair_records_safe_validation_reason_without_an_accepted_fallback(kind, code, stage):
-    from src.extraction import ExtractionError
-    from src.llm import LLMResponseError
+    from src.extraction.fields import ExtractionError
+    from src.providers.llm import LLMResponseError
 
     class InvalidRepair(Extractor):
         async def extract(self, *args, **kwargs):
@@ -183,7 +183,7 @@ def test_429_recovery_cannot_exceed_audit_http_budget(monkeypatch, maximum):
     calls = []
     async def sleep(delay):
         pass
-    monkeypatch.setattr("src.llm.asyncio.sleep", sleep)
+    monkeypatch.setattr("src.providers.llm.asyncio.sleep", sleep)
     def respond(request):
         calls.append(request)
         if len(calls) == 1:
@@ -209,7 +209,7 @@ def test_429_recovery_cannot_exceed_audit_http_budget(monkeypatch, maximum):
 
 
 def test_llm_budget_is_checked_before_the_underlying_http_request(monkeypatch):
-    from src.llm import AsyncLLMExtractor
+    from src.providers.llm import AsyncLLMExtractor
     from src.settings import LLMSettings
 
     requests = []
@@ -232,7 +232,7 @@ def test_llm_budget_is_checked_before_the_underlying_http_request(monkeypatch):
 
 @pytest.mark.parametrize("protocol", ["openai", "anthropic"])
 def test_token_limit_failure_has_a_safe_code_from_the_real_response_parser(protocol):
-    from src.llm import AsyncLLMExtractor, LLMResponseError
+    from src.providers.llm import AsyncLLMExtractor, LLMResponseError
     from src.settings import LLMSettings
 
     settings = LLMSettings(_env_file=None, LLM_API_KEY="fake", LLM_MODEL="small",
@@ -248,7 +248,7 @@ def test_token_limit_failure_has_a_safe_code_from_the_real_response_parser(proto
 
 
 def test_unsupported_direct_total_has_a_safe_code_from_real_python_validation():
-    from src.extraction import ExtractionError, prepare_fields
+    from src.extraction.fields import ExtractionError, prepare_fields
 
     unsupported = proposal(200)
     unsupported.fields["amount_rub"].value = 300
@@ -259,8 +259,8 @@ def test_unsupported_direct_total_has_a_safe_code_from_real_python_validation():
 
 @pytest.mark.parametrize("kind", ["llm", "python"])
 def test_unknown_diagnostic_codes_cannot_contain_arbitrary_error_text(kind):
-    from src.extraction import ExtractionError
-    from src.llm import LLMResponseError
+    from src.extraction.fields import ExtractionError
+    from src.providers.llm import LLMResponseError
 
     error = (LLMResponseError if kind == "llm" else ExtractionError)(
         "PRIVATE_MESSAGE", code="PRIVATE_CUSTOM_CODE",
@@ -295,7 +295,7 @@ def test_cli_explains_input_errors_instead_of_hiding_them(tmp_path):
 
 def test_jev_audit_collects_real_response_usage_without_a_second_sdk_request():
     from types import SimpleNamespace
-    from src.verification import VerificationResponse
+    from src.verification.checks import VerificationResponse
 
     calls = []
 
@@ -503,7 +503,7 @@ def test_partial_seed_trace_skips_failed_baseline_but_never_ignores_changed_dial
 @pytest.mark.parametrize("verifier", ["jev", "decision"])
 def test_saved_seed_cli_wires_recheck_and_writes_a_separate_report(tmp_path, monkeypatch, capsys, timeout, partial, targeted, verifier):
     from types import SimpleNamespace
-    from src.llm import LLMUsage
+    from src.providers.llm import LLMUsage
     from src.settings import LLMSettings
     import scripts.shared.audit_jev as module
 

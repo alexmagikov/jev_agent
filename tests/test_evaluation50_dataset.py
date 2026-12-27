@@ -8,7 +8,7 @@ import json
 import pytest
 
 from archive.scripts.dataset import build_evaluation50_dataset as builder
-from src.extraction import ExtractionProposal, invalid_format, prepare_fields
+from src.extraction.fields import ExtractionProposal, invalid_format, prepare_fields
 from src.main import load_cases, load_labels
 
 

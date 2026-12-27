@@ -7,8 +7,8 @@ from pathlib import Path
 
 from scripts.shared.audit_jev import read_latest
 from archive.scripts.history.run_controlled_probes import load_jsonl, ranking_metrics, summarize
-from src.audit_scoring import first_verdict_rows, round_error_scores
-from src.semantic_metrics import compare_field, score_fields
+from src.evaluation.audit import first_verdict_rows, round_error_scores
+from src.evaluation.semantic import compare_field, score_fields
 
 EXPERIMENTS = Path("experiments")
 DATA = Path("data/v3")

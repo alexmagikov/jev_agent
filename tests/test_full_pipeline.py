@@ -6,9 +6,9 @@ import pytest
 
 from src.cases.document_type import DocumentMessage
 from src.schemas.document_schemas import InvoiceFields, TransferFields
-from src.extraction import ExtractionProposal
+from src.extraction.fields import ExtractionProposal
 from src.pipeline import PipelineError, process_document
-from src.verification import build_verification_questions
+from src.verification.checks import build_verification_questions
 
 
 def transfer_proposal():
@@ -123,7 +123,7 @@ def test_duplicate_message_ids_are_rejected_before_calls():
 
 
 def test_verification_questions_serialize_as_top_level_questions():
-    from src.extraction import prepare_fields
+    from src.extraction.fields import prepare_fields
     prepared = prepare_fields(transfer_proposal(), messages(), "transfer_draft")
     questions = build_verification_questions(prepared)
     dumped = questions.model_dump(mode="json")
@@ -190,7 +190,7 @@ def test_wrong_missing_status_triggers_retry_too():
 
 
 def test_fatal_llm_error_stops_without_using_extraction_attempts():
-    from src.llm import LLMError
+    from src.providers.llm import LLMError
 
     class UnavailableExtractor(FakeExtractor):
         async def extract(self, *args, **kwargs):
@@ -204,7 +204,7 @@ def test_fatal_llm_error_stops_without_using_extraction_attempts():
 
 
 def test_invalid_model_output_can_be_repaired_with_feedback():
-    from src.llm import LLMResponseError
+    from src.providers.llm import LLMResponseError
 
     class RecoveringExtractor(FakeExtractor):
         async def extract(self, messages, document_type, feedback=None, **kwargs):
@@ -248,7 +248,7 @@ def test_debug_reports_jev_feedback(caplog):
 
 @pytest.mark.parametrize("accept_retry", [False, True])
 def test_jev_retry_and_logs_use_short_feedback_without_prompt(monkeypatch, caplog, accept_retry):
-    import src.verification as verification
+    import src.verification.checks as verification
 
     caplog.set_level(logging.DEBUG, logger="src")
     # Перевод получает общие правила без правила описаний позиций счёта.

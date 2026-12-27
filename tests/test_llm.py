@@ -7,7 +7,7 @@ import pytest
 
 from src.cases.document_type import DocumentMessage
 from src.schemas.document_schemas import TransferFields
-from src.llm import AsyncLLMExtractor, LLMError
+from src.providers.llm import AsyncLLMExtractor, LLMError
 from src.settings import LLMSettings
 
 
@@ -19,7 +19,7 @@ def settings(**overrides):
 
 
 def test_prompt_explicitly_states_inn_length_and_invalid_handling():
-    from src.llm import build_extraction_prompt
+    from src.providers.llm import build_extraction_prompt
     EXTRACTION_PROMPT = build_extraction_prompt("invoice_draft")
 
     assert "ИНН — ровно 10 или 12 цифр" in EXTRACTION_PROMPT
@@ -48,7 +48,7 @@ def envelope(content=None, usage=None):
 @pytest.mark.parametrize("debug", [False, True])
 @pytest.mark.parametrize("finish_reason", ["stop", "length"])
 def test_debug_shows_model_text_before_validation_only_when_enabled(debug, finish_reason, caplog):
-    from src.llm import LLMResponseError
+    from src.providers.llm import LLMResponseError
 
     caplog.set_level(logging.DEBUG if debug else logging.INFO, logger="src")
     response = envelope("not valid JSON")
@@ -76,7 +76,7 @@ def test_temporary_http_error_retries_with_delay_and_tracks_usage(monkeypatch, s
     async def sleep(delay):
         pauses.append(delay)
 
-    monkeypatch.setattr("src.llm.asyncio.sleep", sleep)
+    monkeypatch.setattr("src.providers.llm.asyncio.sleep", sleep)
 
     def respond(request):
         requests.append(json.loads(request.content))
@@ -127,7 +127,7 @@ def test_transport_retries_are_bounded(monkeypatch):
     async def sleep(delay):
         pass
 
-    monkeypatch.setattr("src.llm.asyncio.sleep", sleep)
+    monkeypatch.setattr("src.providers.llm.asyncio.sleep", sleep)
 
     def respond(request):
         calls.append(request)
@@ -146,7 +146,7 @@ def test_transport_retries_are_bounded(monkeypatch):
 
 
 def test_malformed_model_output_still_counts_tokens():
-    from src.llm import LLMResponseError
+    from src.providers.llm import LLMResponseError
 
     async def run():
         transport = httpx2.MockTransport(lambda request: httpx2.Response(
@@ -234,11 +234,11 @@ def test_retry_after_too_long_stops_instead_of_retrying_early():
 def test_retry_after_http_date_and_backoff_cap(monkeypatch):
     from datetime import datetime, timedelta, timezone
     from email.utils import format_datetime
-    from src.llm import _retry_delay
+    from src.providers.llm import _retry_delay
 
     header = format_datetime(datetime.now(timezone.utc) + timedelta(seconds=10), usegmt=True)
     assert 8 <= _retry_delay(0, header) <= 10
-    monkeypatch.setattr("src.llm.random.uniform", lambda *args: 1.5)
+    monkeypatch.setattr("src.providers.llm.random.uniform", lambda *args: 1.5)
     assert _retry_delay(20, None) == 60
 
 

@@ -9,13 +9,13 @@ import pytest
 
 from scripts.shared.measure_request_sizes import jev_body
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionProposal, prepare_fields
-from src.field_rules import VAT_MODE_RULE, VAT_RATE_RULE
-from src.llm import AsyncLLMExtractor
+from src.extraction.fields import ExtractionProposal, prepare_fields
+from src.extraction.rules import VAT_MODE_RULE, VAT_RATE_RULE
+from src.providers.llm import AsyncLLMExtractor
 from src.pipeline import DocumentTypeDecision, process_selected_document
 from src.schemas.document_schemas import InvoiceFields
 from src.settings import LLMSettings
-from src.verification import (
+from src.verification.checks import (
     VerificationResponse, VerificationState, _RULES, build_verification_questions,
 )
 

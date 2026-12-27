@@ -5,7 +5,7 @@ import asyncio
 import pytest
 
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionError, ExtractionProposal, prepare_fields
+from src.extraction.fields import ExtractionError, ExtractionProposal, prepare_fields
 from src.pipeline import DocumentTypeDecision, process_selected_document
 from src.schemas.document_schemas import TransferFields
 

@@ -3,13 +3,13 @@ import asyncio
 import pytest
 
 from archive.scripts.history.run_controlled_probes import DATA, evaluate_candidate, load_jsonl, preflight, summarize
-from src.audit_scoring import calculate_detection_metrics
+from src.evaluation.audit import calculate_detection_metrics
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionError, ExtractionProposal, get_template, prepare_fields, python_review_issues
-from src.field_rules import CONFIRMED_PROPOSAL_RULE, RECIPIENT_NAME_RULE, TRANSFER_AMOUNT_RULE
-from src.llm import build_extraction_prompt
-from src.repairs import merge_repair
-from src.verification import VERIFIER_ARCHITECTURES, build_verification_questions
+from src.extraction.fields import ExtractionError, ExtractionProposal, get_template, prepare_fields, python_review_issues
+from src.extraction.rules import CONFIRMED_PROPOSAL_RULE, RECIPIENT_NAME_RULE, TRANSFER_AMOUNT_RULE
+from src.providers.llm import build_extraction_prompt
+from src.extraction.repairs import merge_repair
+from src.verification.checks import VERIFIER_ARCHITECTURES, build_verification_questions
 
 
 def test_v154_extraction_and_repair_instructions():
@@ -220,7 +220,7 @@ def test_calc_remark_repairs_only_requested_field(candidates):
 def test_audit_client_measures_transport_time(monkeypatch):
     from types import SimpleNamespace
     from scripts.shared import audit_jev
-    from src.verification import VerificationResponse, VerificationQuestions, VerificationState
+    from src.verification.checks import VerificationResponse, VerificationQuestions, VerificationState
 
     class SDK:
         async def system_one(self, **kwargs):

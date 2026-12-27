@@ -14,11 +14,12 @@ def checkout(output: Path):
         verify_registered(manifests / name, name)
 
     output.mkdir(parents=True)
-    sources = {"src": "src", "data": "data", "docs": "docs",
+    sources = {"data": "data", "docs": "docs",
                "prompts/versions": "archive/prompts", "configs": "archive/configs",
                "versions/v32": "archive/versions/v32"}
     for name, source in sources.items():
         shutil.copytree(ROOT / source, output / name, ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(ROOT / "archive/docs", output / "docs", dirs_exist_ok=True)
     for folder in (output / "data/archive").iterdir():
         if folder.is_dir():
             folder.rename(output / "data" / folder.name)

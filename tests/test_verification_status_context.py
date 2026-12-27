@@ -7,9 +7,9 @@ import pytest
 
 from scripts.shared.measure_request_sizes import c001_proposal, jev_body
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionProposal, prepare_fields, requisite_format_context
+from src.extraction.fields import ExtractionProposal, prepare_fields, requisite_format_context
 from src.schemas.document_schemas import InvoiceFields
-from src.verification import (
+from src.verification.checks import (
     VerificationResponse, VerificationState, _RULES, build_verification_questions, verify_fields,
 )
 
@@ -174,7 +174,7 @@ def test_format_context_is_not_a_claim_that_valid_input_is_invalid():
     ("recipient_email", "mail@example", False),
 ])
 def test_reported_format_matches_the_python_validator(name, value, valid):
-    from src.extraction import invalid_format, requisite_format_context
+    from src.extraction.fields import invalid_format, requisite_format_context
 
     check = requisite_format_context(name, value)
     assert check["matches_format"] is valid

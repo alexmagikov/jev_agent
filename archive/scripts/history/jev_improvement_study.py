@@ -13,10 +13,10 @@ from typesafe_sdk import AsyncTypeSafeClient
 
 from archive.scripts.history.run_controlled_probes import ranking_metrics
 from archive.scripts.history.t_decision_experiment import ROOT, archived_results, collect, load_inputs, score_job
-from src.hybrid_checks import BLIND_CRITERIA, CHOICES, ATOMS, COMMON, expression_tree, probabilities, request
-from src.client import decision_sdk_options
-from src.research_journal import write_json
-from src.research_scoring import binary_metrics
+from src.verification.hybrid_checks import BLIND_CRITERIA, CHOICES, ATOMS, COMMON, expression_tree, probabilities, request
+from src.providers.jev import decision_sdk_options
+from src.research.journal import write_json
+from src.research.scoring import binary_metrics
 from src.run_artifacts import input_fingerprint
 from src.settings import DecisionModelSettings
 

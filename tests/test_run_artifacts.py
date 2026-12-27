@@ -7,7 +7,7 @@ import json
 import pytest
 
 import src.main as runner
-from src.llm import LLMUsage
+from src.providers.llm import LLMUsage
 from src.pipeline import PipelineError, PipelineRateLimitError
 from src.run_artifacts import load_run
 from src.settings import DecisionModelSettings, LLMSettings, PipelineSettings
@@ -259,7 +259,7 @@ def test_reserved_artifact_names_fail_before_configuration(monkeypatch, tmp_path
 
 
 def test_cli_saves_review_document_and_counts_it_separately(offline, monkeypatch, tmp_path, capsys):
-    from src.extraction import ExtractionProposal
+    from src.extraction.fields import ExtractionProposal
     from src.schemas.document_schemas import TransferFields
     from src.schemas.extraction_schemas import DocumentClassification
 

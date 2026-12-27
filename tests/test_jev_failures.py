@@ -8,14 +8,14 @@ import pytest
 from pydantic import SecretStr
 from typesafe_sdk import TypeSafeAPITimeoutError, TypeSafeRateLimitError, TypeSafeInternalServerError, SystemOneResponse
 
-import src.client as client_module
+import src.providers.jev as client_module
 import src.main as runner
-from src.extraction import ExtractionProposal
-from src.llm import LLMUsage
+from src.extraction.fields import ExtractionProposal
+from src.providers.llm import LLMUsage
 from src.pipeline import PipelineRateLimitError
 from src.schemas.document_schemas import TransferFields, TransferResult
 from src.settings import PipelineSettings
-from src.verification import VerificationResponse
+from src.verification.checks import VerificationResponse
 
 
 @pytest.mark.parametrize("stage", ["classification", "verification"])

@@ -13,7 +13,7 @@ from src.cases.document_type import (
     NONE_REASON_TEXT,
     resolve_request,
 )
-from src.client import DecisionModelClient, DecisionModelError, DecisionModelRateLimitError
+from src.providers.jev import DecisionModelClient, DecisionModelError, DecisionModelRateLimitError
 from src.schemas.schemas import DocumentType, Probability
 from src.schemas.document_schemas import (
     DocumentResult,
@@ -23,13 +23,13 @@ from src.schemas.document_schemas import (
     RESULT_BY_TYPE,
     field_root,
 )
-from src.extraction import (
+from src.extraction.fields import (
     ExtractionError, ExtractionProposal, PreparedFields, amount_depends_on_unverified_items, dependent_amount_issue,
     apply_python_review, prepare_fields, prepare_partial_fields, validate_messages,
 )
-from src.llm import AsyncLLMExtractor, LLMError, LLMRateLimitError, LLMResponseError
-from src.verification import Remark, VERIFIER_VARIANT, VerificationError, VerifierArchitecture, verify_fields
-from src.repairs import merge_repair, plan_repair, repair_roots
+from src.providers.llm import AsyncLLMExtractor, LLMError, LLMRateLimitError, LLMResponseError
+from src.verification.checks import Remark, VERIFIER_VARIANT, VerificationError, VerifierArchitecture, verify_fields
+from src.extraction.repairs import merge_repair, plan_repair, repair_roots
 
 
 logger = logging.getLogger(__name__)

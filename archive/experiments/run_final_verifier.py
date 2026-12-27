@@ -9,15 +9,15 @@ from types import SimpleNamespace
 from archive.scripts.dataset.jev_probe_pairs import prepare_probe_variants
 from archive.scripts.history.run_research import DATA, ROOT, Job, config_for, execute, request_ceiling, result_rows, schedule
 from scripts.shared.paths import verify_registered
-from src.extraction import prepare_fields
-from src.field_rules import CONTRACT_VERSION
-from src.hybrid_verifier import HYBRID_ID
+from src.extraction.fields import prepare_fields
+from src.extraction.rules import CONTRACT_VERSION
+from src.verification.hybrid import HYBRID_ID
 from src.main import load_cases, load_labels
-from src.metrics import exact_document
+from src.evaluation.metrics import exact_document
 from src.pipeline import DocumentTypeDecision
-from src.research_journal import load_jsonl, read_json, write_json
-from src.research_methods import METHODS, PROBABILISTIC, SCOPES
-from src.research_scoring import build_reports, merge_review_catalogue, usage_report
+from src.research.journal import load_jsonl, read_json, write_json
+from src.research.methods import METHODS, PROBABILISTIC, SCOPES
+from src.research.scoring import build_reports, merge_review_catalogue, usage_report
 from src.run_artifacts import input_fingerprint
 from src.schemas.extraction_schemas import ExtractionProposal
 from src.settings import DecisionModelSettings, LLMSettings

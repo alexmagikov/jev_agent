@@ -10,9 +10,9 @@ from scripts.shared.audit_jev import read_latest
 from archive.scripts.history.jev_contrastive_study import contrastive_request
 from archive.scripts.history.jev_improvement_study import Budget, billing_rate, probabilities, report, request, run_primitive
 from archive.scripts.history.t_decision_experiment import ROOT, archived_results, load_inputs
-from src.hybrid_checks import CALC_KEY, component_ledger, line_payload, line_scores, noul, op, rate_operand
-from src.client import decision_sdk_options
-from src.research_journal import load_jsonl, read_json, write_json
+from src.verification.hybrid_checks import CALC_KEY, component_ledger, line_payload, line_scores, noul, op, rate_operand
+from src.providers.jev import decision_sdk_options
+from src.research.journal import load_jsonl, read_json, write_json
 from src.run_artifacts import input_fingerprint
 from src.settings import DecisionModelSettings
 

@@ -8,7 +8,7 @@ import pytest
 from typesafe_sdk import TypeSafeAPITimeoutError
 
 from scripts.shared.audit_jev import APICallBudget, audit_cases, build_report, validate_resume_records
-from src.extraction import ExtractionError, ExtractionProposal
+from src.extraction.fields import ExtractionError, ExtractionProposal
 from src.main import InputCase
 from src.schemas.document_schemas import TransferFields
 from tests.test_paired_audit import case, proposal, label, Extractor, Jev
@@ -193,7 +193,7 @@ def test_legacy_rejection_is_not_counted_as_api_failure_when_rescoring():
 
 
 def test_resume_cli_skips_completed_pairs_and_counts_only_new_calls(tmp_path, monkeypatch):
-    from src.llm import LLMUsage
+    from src.providers.llm import LLMUsage
     from src.settings import LLMSettings, DecisionModelSettings
     import scripts.shared.audit_jev as module
 

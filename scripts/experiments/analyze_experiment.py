@@ -1,4 +1,4 @@
-"""Предрегистрированный анализ эксперимента (docs/experiment-protocol.md), без запросов к API.
+"""Предрегистрированный анализ эксперимента (archive/docs/experiment-protocol.md), без запросов к API.
 
 Единица анализа — кейс. Для каждого кейса и режима берётся доля раундов с полностью
 правильным документом. Кейс со сбоем API хотя бы в одном режиме или раунде исключается
@@ -16,7 +16,7 @@ from math import comb
 from pathlib import Path
 
 from scripts.shared.paths import ROOT
-from src.metrics import exact_document, semantic_report
+from src.evaluation.metrics import exact_document, semantic_report
 from src.run_artifacts import load_run
 
 MODES = ("llm-only", "full")

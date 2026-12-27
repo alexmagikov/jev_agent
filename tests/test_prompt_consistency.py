@@ -5,11 +5,11 @@ import asyncio
 import pytest
 
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionError, ExtractionProposal, prepare_fields
-from src.field_rules import INVOICE_SUBJECT_RULE, ITEMS_EXAMPLES, PERMITTED_ALIASES, VAT_MODE_RULE
-from src.llm import build_extraction_prompt
+from src.extraction.fields import ExtractionError, ExtractionProposal, prepare_fields
+from src.extraction.rules import INVOICE_SUBJECT_RULE, ITEMS_EXAMPLES, PERMITTED_ALIASES, VAT_MODE_RULE
+from src.providers.llm import build_extraction_prompt
 from src.schemas.document_schemas import InvoiceFields, TransferFields
-from src.verification import _RULES, build_verification_questions, verify_fields
+from src.verification.checks import _RULES, build_verification_questions, verify_fields
 
 INVOICE_PROMPT = build_extraction_prompt("invoice_draft")
 TRANSFER_PROMPT = build_extraction_prompt("transfer_draft")
@@ -93,7 +93,7 @@ def test_item_description_note_is_sent_to_jev_only_for_invoices(document_type, h
 
 def test_classification_uses_the_same_categories_and_maps_to_the_llm_schema():
     from src.cases.document_type import DocumentTypeRequest
-    from src.llm import CLASSIFICATION_PROMPT
+    from src.providers.llm import CLASSIFICATION_PROMPT
 
     request = DocumentTypeRequest()
     assert request.request_type.model_dump_json() in CLASSIFICATION_PROMPT
@@ -110,7 +110,7 @@ def invoice_with_description(description):
 
 
 def test_jev_checks_the_grammatical_form_of_item_descriptions():
-    from src.field_rules import ITEM_DESCRIPTION_RULE, ITEM_DESCRIPTION_SEMANTIC_RULE
+    from src.extraction.rules import ITEM_DESCRIPTION_RULE, ITEM_DESCRIPTION_SEMANTIC_RULE
 
     questions = build_verification_questions(invoice_with_description("услуги")).root
     question = questions["items[0].description::noncanonical"]
@@ -136,7 +136,7 @@ def test_jev_checks_the_grammatical_form_of_item_descriptions():
     ("basis_number", "ДОГ-Ё-1", "ДОГ-Ё-1", False, True),
 ])
 def test_metrics_treat_yo_and_ye_as_the_same_letter(name, expected, actual, aliases, matches):
-    from src.metrics import field_matches
+    from src.evaluation.metrics import field_matches
 
     document_type = "transfer_draft" if name == "source_account_kind" else "invoice_draft"
     assert field_matches(document_type, name,
@@ -146,14 +146,14 @@ def test_metrics_treat_yo_and_ye_as_the_same_letter(name, expected, actual, alia
 
 def test_metrics_version_marks_the_first_letter_rule():
     # Версия 6 — правило «ё»; версия 7 — первая буква описания и назначения без регистра (Р9, пересмотр).
-    from src.metrics import MetricsReport
+    from src.evaluation.metrics import MetricsReport
 
     assert MetricsReport.model_fields["metrics_version"].default == 8
     assert MetricsReport.model_fields["strict_comparison_version"].default == 7
 
 
 def test_generic_category_words_keep_the_users_form():
-    from src.field_rules import ITEM_DESCRIPTION_RULE
+    from src.extraction.rules import ITEM_DESCRIPTION_RULE
 
     assert "'за услуги' -> 'услуги'" in ITEM_DESCRIPTION_RULE
     assert "'за консультационные услуги' -> 'консультационные услуги'" in ITEM_DESCRIPTION_RULE

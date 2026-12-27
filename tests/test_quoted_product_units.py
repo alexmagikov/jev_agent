@@ -9,13 +9,13 @@ import pytest
 from archive.scripts.dataset.build_dataset_v2 import DATA, build_contents, new_examples
 from scripts.shared.measure_request_sizes import jev_body
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionError, ExtractionProposal, prepare_fields
-from src.field_rules import INVOICE_SUBJECT_RULE, ITEM_UNIT_RULE, QUOTED_PRODUCT_NAME_RULE, ITEM_DESCRIPTION_SEMANTIC_RULE
-from src.llm import AsyncLLMExtractor, build_extraction_prompt
+from src.extraction.fields import ExtractionError, ExtractionProposal, prepare_fields
+from src.extraction.rules import INVOICE_SUBJECT_RULE, ITEM_UNIT_RULE, QUOTED_PRODUCT_NAME_RULE, ITEM_DESCRIPTION_SEMANTIC_RULE
+from src.providers.llm import AsyncLLMExtractor, build_extraction_prompt
 from src.pipeline import DocumentTypeDecision, process_selected_document
 from src.schemas.document_schemas import InvoiceFields
 from src.settings import LLMSettings
-from src.verification import VerificationResponse, VerificationState, _RULES, build_verification_questions
+from src.verification.checks import VerificationResponse, VerificationState, _RULES, build_verification_questions
 
 
 def proposal(messages, *, unit="комплекта", subject='Подарочный набор "Весна"'):

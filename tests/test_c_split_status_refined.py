@@ -2,7 +2,7 @@
 import asyncio
 from test_c_split_refined import candidates, capture_candidate
 from archive.scripts.history.run_first_verdict import assert_text_only
-from src.verification import VERIFIER_ARCHITECTURES, VERIFIER_VARIANT
+from src.verification.checks import VERIFIER_ARCHITECTURES, VERIFIER_VARIANT
 
 
 def test_status_refined_controlled():

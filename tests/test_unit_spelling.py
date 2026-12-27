@@ -6,12 +6,12 @@ from pathlib import Path
 import pytest
 
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionProposal, prepare_fields
-from src.field_rules import ITEM_UNIT_RULE
-from src.llm import build_extraction_prompt
-from src.metrics import calculate_metrics
+from src.extraction.fields import ExtractionProposal, prepare_fields
+from src.extraction.rules import ITEM_UNIT_RULE
+from src.providers.llm import build_extraction_prompt
+from src.evaluation.metrics import calculate_metrics
 from src.schemas.document_schemas import InvoiceFields
-from src.verification import build_verification_questions
+from src.verification.checks import build_verification_questions
 
 
 DATA = Path(__file__).resolve().parents[1] / "data/archive/v2"

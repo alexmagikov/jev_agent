@@ -5,8 +5,8 @@ import asyncio
 import pytest
 from pydantic import TypeAdapter
 
-from src.extraction import prepare_fields
-from src.llm import LLMResponseError
+from src.extraction.fields import prepare_fields
+from src.providers.llm import LLMResponseError
 from src.pipeline import DocumentTypeDecision, PipelineRejectionError, process_selected_document
 from src.schemas.document_schemas import DocumentResult
 from tests.test_source_feedback import inputs

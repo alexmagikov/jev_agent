@@ -9,8 +9,8 @@ from time import perf_counter
 
 import httpx2
 
-from src.research_journal import read_json, write_json
-from src.request_budget import APICallBudgetError
+from src.research.journal import read_json, write_json
+from src.providers.budget import APICallBudgetError
 
 CURRENT = ContextVar("final_study_task")
 TRANSIENT = {429, 500, 502, 503, 504}

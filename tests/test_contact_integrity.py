@@ -8,8 +8,8 @@ import pytest
 from pydantic import ValidationError
 
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionError, ExtractionProposal, prepare_fields
-from src.llm import AsyncLLMExtractor
+from src.extraction.fields import ExtractionError, ExtractionProposal, prepare_fields
+from src.providers.llm import AsyncLLMExtractor
 from src.pipeline import DocumentTypeDecision, process_selected_document
 from src.schemas.document_schemas import FieldResult, InvoiceFields, TransferFields
 from src.settings import LLMSettings

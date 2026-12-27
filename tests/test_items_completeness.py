@@ -5,9 +5,9 @@ import asyncio
 import pytest
 
 from src.cases.document_type import DocumentMessage
-from src.extraction import prepare_fields
+from src.extraction.fields import prepare_fields
 from src.pipeline import DocumentTypeDecision, process_selected_document
-from src.verification import build_verification_questions
+from src.verification.checks import build_verification_questions
 from tests.test_item_attribute_checks import candidate
 
 

@@ -16,23 +16,23 @@ from typesafe_sdk import AsyncTypeSafeClient, TypeSafeError, TypeSafeAPIError, T
 
 from scripts.shared.paths import ROOT
 from src.cases.document_type import NONE_REASON_TEXT
-from src.client import DecisionModelError, DecisionUsage, decision_sdk_options
-from src.extraction import ExtractionProposal, prepare_fields, python_review_issues
-from src.audit_scoring import (calculate_detection_metrics, calculate_field_outcomes, print_detection_metrics,
+from src.providers.jev import DecisionModelError, DecisionUsage, decision_sdk_options
+from src.extraction.fields import ExtractionProposal, prepare_fields, python_review_issues
+from src.evaluation.audit import (calculate_detection_metrics, calculate_field_outcomes, print_detection_metrics,
                                print_field_outcomes, round_error_scores, first_verdict_rows, error_probability, NOUL_SEMANTICS)
-from src.field_rules import CONTRACT_VERSION
-from src.llm_verifier import LLMDecisionClient, VERIFIER_PROMPT
+from src.extraction.rules import CONTRACT_VERSION
+from src.verification.llm import LLMDecisionClient, VERIFIER_PROMPT
 from src.run_artifacts import public_settings
-from src.llm import LLMUsage, LLMError, LLMResponseError, LLMRateLimitError, LLMUnavailableError, build_extraction_prompt
-from src.repairs import merge_repair
-from src.request_budget import APICallBudget, APICallBudgetError as AuditBudgetError, BudgetedExtractor, budgeted_llm_verifier
+from src.providers.llm import LLMUsage, LLMError, LLMResponseError, LLMRateLimitError, LLMUnavailableError, build_extraction_prompt
+from src.extraction.repairs import merge_repair
+from src.providers.budget import APICallBudget, APICallBudgetError as AuditBudgetError, BudgetedExtractor, budgeted_llm_verifier
 from src.schemas.document_schemas import FIELDS_BY_TYPE
 from src.main import DEFAULT_INPUT_PATH, DEFAULT_LABELS_PATH, estimate_usage_costs, load_cases, load_labels, print_acceptance_metrics
-from src.metrics import AcceptanceMetrics, calculate_metrics, field_matches
+from src.evaluation.metrics import AcceptanceMetrics, calculate_metrics, field_matches
 from src.pipeline import DocumentTypeDecision, PipelineRejectionError, process_selected_document
-from src.semantic_metrics import snapshot
+from src.evaluation.semantic import snapshot
 from src.settings import DecisionModelSettings, LLMSettings, PipelineSettings
-from src.verification import VERIFIER_ARCHITECTURES, VERIFIER_VARIANT, VerificationError
+from src.verification.checks import VERIFIER_ARCHITECTURES, VERIFIER_VARIANT, VerificationError
 
 
 
@@ -873,10 +873,10 @@ async def run_live(args):
         "noul_semantics": NOUL_SEMANTICS, "reference_date": None,
         "verifier_architecture": args.architecture,
         "labels_sha256": file_sha256(args.labels),
-        "audit_scoring_sha256": file_sha256(ROOT / "src/audit_scoring.py"),
-        "verifier_scores_sha256": file_sha256(ROOT / "src/verifier_scores.py"),
-        "semantic_metrics_sha256": file_sha256(ROOT / "src/semantic_metrics.py"),
-        "metrics_sha256": file_sha256(ROOT / "src/metrics.py"),
+        "audit_scoring_sha256": file_sha256(ROOT / "src/evaluation/audit.py"),
+        "verifier_scores_sha256": file_sha256(ROOT / "src/verification/scores.py"),
+        "semantic_metrics_sha256": file_sha256(ROOT / "src/evaluation/semantic.py"),
+        "metrics_sha256": file_sha256(ROOT / "src/evaluation/metrics.py"),
         "audit_code_sha256": file_sha256(Path(__file__)),
         "form_templates_sha256": file_sha256(ROOT / "data/form_templates.json"),
         "verifier_provider": args.verifier, "verifier_model": verifier_name,
@@ -896,12 +896,12 @@ async def run_live(args):
         "extraction_prompt_sha256": hashlib.sha256(json.dumps({
             kind: build_extraction_prompt(kind) for kind in ("invoice_draft", "transfer_draft")
         }, ensure_ascii=False, sort_keys=True).encode()).hexdigest(),
-        "verification_code_sha256": file_sha256(ROOT / "src/verification.py"),
-        "field_rules_sha256": file_sha256(ROOT / "src/field_rules.py"),
-        "verifier_client_sha256": file_sha256(ROOT / "src/client.py"),
+        "verification_code_sha256": file_sha256(ROOT / "src/verification/checks.py"),
+        "field_rules_sha256": file_sha256(ROOT / "src/extraction/rules.py"),
+        "verifier_client_sha256": file_sha256(ROOT / "src/providers/jev.py"),
         "execution_contract_sha256": hashlib.sha256(json.dumps({
             name: file_sha256(ROOT / name)
-            for name in ("src/llm.py", "src/pipeline.py", "src/repairs.py", "src/extraction.py",
+            for name in ("src/providers/llm.py", "src/pipeline.py", "src/extraction/repairs.py", "src/extraction/fields.py",
                          "src/schemas/extraction_schemas.py", "src/schemas/document_schemas.py")
         }, sort_keys=True).encode()).hexdigest(),
         "endpoint_options_sha256": hashlib.sha256(json.dumps({

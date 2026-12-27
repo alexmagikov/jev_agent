@@ -5,8 +5,8 @@ from html import escape
 from pathlib import Path
 
 from archive.scripts.history.t_decision_experiment import ROOT, archived_results, collect, load_inputs
-from src.research_journal import read_json, write_json
-from src.research_scoring import calibration
+from src.research.journal import read_json, write_json
+from src.research.scoring import calibration
 
 ARCHIVE = ROOT / "experiments"
 NATURAL = "v3-natural-luna-20261202T152108Z/comparison.json"

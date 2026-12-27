@@ -15,20 +15,20 @@ from uuid import uuid4
 
 from typesafe_sdk import AsyncTypeSafeClient
 
-from scripts.shared.paths import ROOT
+from scripts.shared.paths import ROOT, registered_path
 from scripts.shared.audit_jev import (
     MAX_CONSECUTIVE_OUTAGES, AuditDecisionModel, api_failure, audit_cases, build_report, build_cost_comparison,
     service_stop, service_unavailable,
 )
-from src.verification import VERIFIER_VARIANT, VerificationQuestions
-from src.verifier_scores import NOUL_SEMANTICS, error_probability
-from src.llm import LLMError
-from src.client import decision_sdk_options
+from src.verification.checks import VERIFIER_VARIANT, VerificationQuestions
+from src.verification.scores import NOUL_SEMANTICS, error_probability
+from src.providers.llm import LLMError
+from src.providers.jev import decision_sdk_options
 from src.main import DEFAULT_INPUT_PATH, DEFAULT_LABELS_PATH, load_cases, load_labels, estimate_usage_costs
-from src.metrics import calculate_metrics
-from src.audit_scoring import first_verdict_rows
+from src.evaluation.metrics import calculate_metrics
+from src.evaluation.audit import first_verdict_rows
 from src.pipeline import PipelineError, process_document
-from src.request_budget import APICallBudget, APICallBudgetError, BudgetedDecisionModel, BudgetedExtractor, budgeted_llm_verifier
+from src.providers.budget import APICallBudget, APICallBudgetError, BudgetedDecisionModel, BudgetedExtractor, budgeted_llm_verifier
 from src.run_artifacts import RunArtifacts, write_text_atomic, input_fingerprint, public_settings
 from src.settings import DecisionModelSettings, LLMSettings, PipelineSettings
 
@@ -84,7 +84,7 @@ def prepare_plan(args):
     ]
 
     for name in ("document-output-contract.md", "experiment-protocol.md"):
-        contract = ROOT / "docs" / name
+        contract = registered_path(f"docs/{name}")
         if contract.exists():
             sources.append(contract)
     
@@ -382,7 +382,7 @@ async def run_experiment(args):
         target = root / "snapshot" / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes((ROOT / name).read_bytes())
-    protocol = ROOT / "docs/experiment-protocol.md"
+    protocol = registered_path("docs/experiment-protocol.md")
     if protocol.exists():
         (root / "protocol.md").write_bytes(protocol.read_bytes())
     for filename, rows in (("cases.jsonl", [case.model_dump(mode="json") for case in plan.cases]), ("labels.jsonl", plan.labels)):

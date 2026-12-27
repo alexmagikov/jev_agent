@@ -14,8 +14,8 @@ from pathlib import Path
 
 from scripts.shared.audit_jev import read_latest
 from archive.scripts.dataset.build_ru_invoice_dataset import DATA, EXTERNAL_FIELDS
-from src.detection_metrics import calculate_detection_metrics
-from src.metrics import field_matches
+from src.evaluation.detection import calculate_detection_metrics
+from src.evaluation.metrics import field_matches
 
 MANIFEST = DATA / "ru_invoice.manifest.json"
 LABELS = DATA / "labels_ru_invoice.jsonl"
@@ -28,7 +28,7 @@ SUBSETS = {
 
 
 # Решение после ручного разбора прогона: форма бенчмарка → форма по нашему контракту
-# (единственное число, src/field_rules.py), которая тоже считается верной.
+# (единственное число, src/extraction/rules.py), которая тоже считается верной.
 # Регистр и скидка, записанная позицией, остаются ошибками.
 ACCEPTED_DESCRIPTIONS = {
     "Услуги питания команды": "Услуга питания команды",

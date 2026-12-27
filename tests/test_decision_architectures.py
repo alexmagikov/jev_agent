@@ -6,11 +6,11 @@ import pytest
 
 from archive.scripts.history.run_decision_architectures import StudyBudget
 from src.cases.document_type import DocumentMessage
-from src.decision_architectures import ARCHITECTURES, evaluate, prepared_plan
-from src.extraction import get_template, prepare_fields
-from src.request_budget import APICallBudgetError
+from src.verification.architectures import ARCHITECTURES, evaluate, prepared_plan
+from src.extraction.fields import get_template, prepare_fields
+from src.providers.budget import APICallBudgetError
 from src.schemas.extraction_schemas import ExtractionProposal
-from src.verification import VerificationError, build_verification_questions
+from src.verification.checks import VerificationError, build_verification_questions
 
 
 @pytest.fixture

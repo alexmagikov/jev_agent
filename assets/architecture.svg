@@ -34,7 +34,7 @@
     <text x="42" y="422">Ремонт по repair_paths</text>
     <text x="42" y="454">Выбор фрагментов цитат</text>
   </g>
-  <text x="42" y="560" font-size="14" fill="#64748b">src/llm.py · AsyncLLMExtractor</text>
+  <text x="42" y="560" font-size="14" fill="#64748b">AsyncLLMExtractor</text>
 
   <!-- Модель решений -->
   <rect x="1426" y="230" width="340" height="360" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
@@ -47,7 +47,7 @@
     <text x="1454" y="422">P(ошибка) ≥ 0,8 → замечание</text>
     <text x="1454" y="454">Классификатор в режиме full</text>
   </g>
-  <text x="1454" y="560" font-size="14" fill="#64748b">src/client.py · src/verification.py</text>
+  <text x="1454" y="560" font-size="14" fill="#64748b">Jev · проверка полей</text>
 
   <!-- Пайплайн -->
   <rect x="480" y="150" width="820" height="562" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
@@ -73,7 +73,7 @@
     <text x="540" y="488">plan_repair · merge_repair · repair_roots — область ремонта</text>
     <text x="540" y="516">Защита проверенных полей · не более двух попыток извлечения</text>
   </g>
-  <text x="540" y="542" font-size="14" fill="#64748b">src/extraction.py · src/repairs.py</text>
+  <text x="540" y="542" font-size="14" fill="#64748b">src/extraction/</text>
 
   <rect x="512" y="580" width="756" height="104" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
   <text x="540" y="616" font-size="19" font-weight="700" fill="#0f172a">Выбор результата</text>

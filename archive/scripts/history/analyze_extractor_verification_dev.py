@@ -9,9 +9,9 @@ from statistics import mean
 from archive.scripts.history.analyze_live_e2e_dev import field_truth, summarize_changes
 from archive.scripts.history.analyze_live_verifier_comparison import aggregate_requests, timing
 from archive.scripts.history.run_extractor_verification_dev import router_charge, sources
-from src.research_journal import load_jsonl, read_json, write_json
-from src.research_scoring import merge_review_catalogue, natural_detection, quality_report
-from src.semantic_metrics import snapshot
+from src.research.journal import load_jsonl, read_json, write_json
+from src.research.scoring import merge_review_catalogue, natural_detection, quality_report
+from src.evaluation.semantic import snapshot
 
 
 def paired_delta(labels, by_arm):

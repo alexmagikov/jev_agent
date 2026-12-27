@@ -6,10 +6,10 @@ from pydantic import ValidationError
 
 from archive.scripts.dataset.plan_dataset_v3 import CALCULATION_PROBE_CHECKS
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionError, ExtractionProposal, prepare_fields
-from src.metrics import exact_document, target_path_matches
+from src.extraction.fields import ExtractionError, ExtractionProposal, prepare_fields
+from src.evaluation.metrics import exact_document, target_path_matches
 from src.schemas.document_schemas import field_root
-from src.verification import build_verification_questions, parse_check_key
+from src.verification.checks import build_verification_questions, parse_check_key
 
 
 def _check_isolation(case_id, path, correct, incorrect):

@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import httpx2
 import pytest
 
-import src.llm as llm
+import src.providers.llm as llm
 import src.main as runner
 import src.pipeline as pipeline
 from src.cases.document_type import DocumentMessage

@@ -7,11 +7,11 @@
 import pytest
 
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionError, ExtractionProposal, prepare_fields
-from src.field_rules import CONFIRMED_PROPOSAL_RULE
-from src.llm import build_extraction_prompt
+from src.extraction.fields import ExtractionError, ExtractionProposal, prepare_fields
+from src.extraction.rules import CONFIRMED_PROPOSAL_RULE
+from src.providers.llm import build_extraction_prompt
 from src.schemas.document_schemas import InvoiceFields
-import src.verification as verification
+import src.verification.checks as verification
 
 
 def dialogue(*replies):

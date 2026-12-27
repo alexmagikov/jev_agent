@@ -11,11 +11,11 @@ from typing import Literal
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 
 from src.cases.document_type import DocumentMessage
-from src.client import decision_sdk_options, DecisionModelClient, DecisionUsage
+from src.providers.jev import decision_sdk_options, DecisionModelClient, DecisionUsage
 from src.schemas.document_schemas import DocumentResult
-from src.extraction import validate_messages
-from src.llm import AsyncLLMExtractor, LLMUsage
-from src.metrics import AcceptanceMetrics, FieldMetrics, MetricsReport, calculate_metrics
+from src.extraction.fields import validate_messages
+from src.providers.llm import AsyncLLMExtractor, LLMUsage
+from src.evaluation.metrics import AcceptanceMetrics, FieldMetrics, MetricsReport, calculate_metrics
 from src.pipeline import (
     PipelineError, PipelineRateLimitError, classify_document, classify_document_with_llm, process_document,
 )

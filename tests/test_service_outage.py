@@ -8,7 +8,7 @@ import pytest
 from typesafe_sdk import TypeSafeAPIConnectionError, TypeSafeAPIError
 
 from scripts.shared.audit_jev import audit_cases, service_unavailable
-from src.llm import AsyncLLMExtractor, LLMError, LLMResponseError, LLMUnavailableError
+from src.providers.llm import AsyncLLMExtractor, LLMError, LLMResponseError, LLMUnavailableError
 from src.pipeline import PipelineError
 from src.settings import LLMSettings
 from tests.test_experiment import experiment, http_models, prepared  # noqa: F401
@@ -130,9 +130,9 @@ def test_api_failure_separates_service_errors_from_model_errors(error, expected)
 
 def test_api_failure_covers_decision_model_and_verifier_response_errors():
     from scripts.shared.audit_jev import api_failure
-    from src.client import DecisionModelError, DecisionModelRateLimitError
+    from src.providers.jev import DecisionModelError, DecisionModelRateLimitError
     from src.pipeline import PipelineRejectionError
-    from src.verification import VerificationError
+    from src.verification.checks import VerificationError
 
     assert api_failure(chained(DecisionModelError("fixture")))
     assert api_failure(chained(DecisionModelRateLimitError("fixture")))

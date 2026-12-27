@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 from src.cases.document_type import DocumentMessage
 from src.schemas.document_schemas import TransferFields
-from src.extraction import ExtractionProposal
+from src.extraction.fields import ExtractionProposal
 from src.pipeline import process_document
 
 

@@ -20,11 +20,11 @@ from typesafe_sdk.constants import DEFAULT_BASE_URL, DEFAULT_MODEL, DEFAULT_TIME
 
 from scripts.shared.paths import ROOT
 from src.cases.document_type import DocumentMessage, DocumentTypeCase, DocumentTypeState
-from src.extraction import ExtractionProposal, get_proposal_model, get_template, prepare_fields
-from src.llm import AsyncLLMExtractor, build_extraction_prompt
+from src.extraction.fields import ExtractionProposal, get_proposal_model, get_template, prepare_fields
+from src.providers.llm import AsyncLLMExtractor, build_extraction_prompt
 from src.settings import LLMSettings
-from src.field_rules import VERIFICATION_ITEM_LIST_RULE as _ITEMS_RULES
-from src.verification import (
+from src.extraction.rules import VERIFICATION_ITEM_LIST_RULE as _ITEMS_RULES
+from src.verification.checks import (
     VerificationResponse, VerificationState, _RULES,
     build_verification_questions, parse_check_key, verify_fields,
 )

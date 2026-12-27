@@ -8,7 +8,7 @@ import argparse
 import json
 
 from scripts.shared.paths import ROOT
-from src.extraction import validate_messages
+from src.extraction.fields import validate_messages
 from src.main import InputCase, LABEL_ADAPTER
 from src.schemas.document_schemas import InvoiceFields, TransferFields
 

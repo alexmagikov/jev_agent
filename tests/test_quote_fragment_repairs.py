@@ -8,10 +8,10 @@ import httpx2
 import pytest
 
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionError, ExtractionProposal, prepare_fields
-from src.llm import AsyncLLMExtractor, LLMResponseError
+from src.extraction.fields import ExtractionError, ExtractionProposal, prepare_fields
+from src.providers.llm import AsyncLLMExtractor, LLMResponseError
 from src.pipeline import DocumentTypeDecision, process_selected_document
-from src.repairs import source_repair_context, quote_fragment_options, apply_quote_fragment_selections
+from src.extraction.repairs import source_repair_context, quote_fragment_options, apply_quote_fragment_selections
 from src.schemas.extraction_schemas import SourceFragmentSelection
 from src.settings import LLMSettings
 from tests.test_source_feedback import inputs

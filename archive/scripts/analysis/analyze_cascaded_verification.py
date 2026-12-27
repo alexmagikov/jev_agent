@@ -15,10 +15,10 @@ from archive.scripts.history.run_decision_architectures import encoded_size
 from archive.scripts.analysis.threshold_study_sources import (
     ARCHIVE, DECOMPOSITION, E2E, JEV, LIVE, LUNA, STABILITY, Archive, collapse, digest, wire,
 )
-from src.llm_verifier import VERIFIER_PROMPT
-from src.research_journal import load_jsonl, read_json, write_json
-from src.research_scoring import path_scores
-from src.verification import VerificationError
+from src.verification.llm import VERIFIER_PROMPT
+from src.research.journal import load_jsonl, read_json, write_json
+from src.research.scoring import path_scores
+from src.verification.checks import VerificationError
 
 OLDER = ("c-split-controlled-rerun-r1", "c-split-natural-rerun-r1", "v3-natural-c-split",
          "v3-controlled-comparison-20261202T140943Z/c-split", "v3-controlled-luna-20261202T150204Z",

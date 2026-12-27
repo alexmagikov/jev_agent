@@ -17,15 +17,15 @@ from scripts.shared.audit_jev import AuditDecisionModel
 from archive.experiments.run_final_verifier import verify_source_lock
 from archive.scripts.history.run_live_verifier_comparison import ConcurrentJournal, DollarBudget
 from archive.scripts.history.run_research import DEFAULT_SEED, ROOT, load_inputs
-from src.client import decision_sdk_options
-from src.decision_architectures import ARCHITECTURES, evaluate, prepared_plan
-from src.extraction import prepare_fields
-from src.request_budget import APICallBudgetError
-from src.research_journal import ResearchJournal, load_jsonl, read_json, write_json
-from src.research_scoring import controlled_report, natural_detection
+from src.providers.jev import decision_sdk_options
+from src.verification.architectures import ARCHITECTURES, evaluate, prepared_plan
+from src.extraction.fields import prepare_fields
+from src.providers.budget import APICallBudgetError
+from src.research.journal import ResearchJournal, load_jsonl, read_json, write_json
+from src.research.scoring import controlled_report, natural_detection
 from src.run_artifacts import input_fingerprint, public_settings
 from src.settings import DecisionModelSettings
-from src.verification import VerificationError
+from src.verification.checks import VerificationError
 
 CAP = Decimal("0.30")
 RATE = Decimal("0.052") / 1_000_000
@@ -284,7 +284,7 @@ async def study(output, *, live, resume):
               "decision": public_settings(settings), "base_url": settings.base_url, "estimates": estimates,
               "repeat_selection": "max sum of natural semantic-root and controlled-target F1, tie by sum of AP, then A0/A2/A3",
               "inputs": [input_fingerprint(p) for p in [*paths, HISTORY]],
-              "sources": [input_fingerprint(p) for p in (Path(__file__), ROOT / "src/decision_architectures.py",
+              "sources": [input_fingerprint(p) for p in (Path(__file__), ROOT / "src/verification/architectures.py",
                                                          ROOT / "archive/configs/final-verifier-v1.sha256")]}
     output.mkdir(parents=True, exist_ok=resume)
     with (output / ".lock").open("a") as lock:

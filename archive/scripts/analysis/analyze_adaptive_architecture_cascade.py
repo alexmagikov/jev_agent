@@ -12,7 +12,7 @@ from archive.scripts.analysis.analyze_threshold_study import write_tsv
 from archive.scripts.analysis.analyze_uncertainty_reverification import ZONES, aggregate, change_details, metrics, near, project, root_of_check
 from archive.scripts.history.run_decision_architectures import ARCHITECTURES, RATE, ROOT, datasets, planned
 from archive.scripts.history.run_live_semantic_alternatives import archive_inputs
-from src.research_journal import read_json, write_json
+from src.research.journal import read_json, write_json
 from src.run_artifacts import input_fingerprint
 from src.schemas.document_schemas import field_root
 

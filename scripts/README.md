@@ -12,7 +12,7 @@
 | `shared` | `audit_jev` выполняет парный аудит и читает сохранённые трассы. `measure_request_sizes` сериализует запросы локально. `paths` содержит корень проекта и проверку зарегистрированных файлов. |
 | [Архив history](../archive/scripts/history/) | Раннеры и анализаторы dev-серий по архитектурам, сравнению верификаторов, E2E, извлечению, семантическим альтернативам и T-Decision. Здесь же контрольные пробы, варианты первого вердикта, исследования качества вопросов Jev и инструменты восстановления ранее записанных запусков. |
 
-Для гибридного верификатора общие проверки вынесены в [hybrid_checks.py](../src/hybrid_checks.py), расчёт ранговых метрик — в [audit_scoring.py](../src/audit_scoring.py). Ранний вариант скрипта первой проверки, прежде сохранённый как `scripts/AGENTS.md`, доступен [в архиве](../archive/scripts/history/run_first_verdict.py.txt).
+Для гибридного верификатора общие проверки вынесены в [hybrid_checks.py](../src/verification/hybrid_checks.py), расчёт ранговых метрик — в [audit.py](../src/evaluation/audit.py). Ранний вариант скрипта первой проверки, прежде сохранённый как `scripts/AGENTS.md`, доступен [в архиве](../archive/scripts/history/run_first_verdict.py.txt).
 
 ## Офлайн-команды
 
@@ -38,7 +38,7 @@ PYTHON="$PWD/.venv/bin/python"
 
 ## Зарегистрированные исследования и v3.2
 
-Снимок в [archive/versions/v31](../archive/versions/v31) хранит исходные байты файлов, зарегистрированных с плоскими путями `scripts/*.py`. В [registered](../archive/versions/registered/) сохранены соответствующие манифестам версии `src/main.py`, `src/audit_scoring.py` и `versions/v32/study/run_architectures.py`. Проверяйте исторические манифесты из собранной копии. Существующее расхождение в профиле финального верификатора описано в [журнале T-Decision](../docs/historical-t-decision-hash.md).
+Снимок в [archive/versions/v31](../archive/versions/v31) хранит исходные модули приложения и скрипты с прежней структурой каталогов. В [registered](../archive/versions/registered/) сохранены соответствующие манифестам версии `src/main.py`, `src/audit_scoring.py` и `versions/v32/study/run_architectures.py`. Проверяйте исторические манифесты из собранной копии. Существующее расхождение в профиле финального верификатора описано в [журнале T-Decision](../archive/docs/historical-t-decision-hash.md).
 
 ```bash
 PYTHON="$PWD/.venv/bin/python"
@@ -68,7 +68,7 @@ PYTHON="$PWD/.venv/bin/python"
 (cd .scratch/v31-reorganized && "$PYTHON" -B -m versions.v32.dev --cell E2 --dry-run)
 ```
 
-[Протокол миграции v3.2](../docs/migration-v3.2.md) · [Сетевой smoke, смета и команды dev](../archive/versions/v32/study/network-readiness.md).
+[Протокол миграции v3.2](../archive/docs/migration-v3.2.md) · [Сетевой smoke, смета и команды dev](../archive/versions/v32/study/network-readiness.md).
 
 ## Дерево модулей
 

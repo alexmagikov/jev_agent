@@ -9,8 +9,8 @@ import pytest
 from pydantic import ValidationError
 
 import src.main as runner
-from src.client import DecisionUsage
-from src.llm import LLMUsage
+from src.providers.jev import DecisionUsage
+from src.providers.llm import LLMUsage
 from src.run_artifacts import load_run, public_settings
 from src.schemas.document_schemas import TransferFields, TransferResult
 from src.settings import DecisionModelSettings, LLMSettings, PipelineSettings
@@ -156,7 +156,7 @@ def test_unanswered_decision_call_keeps_answered_cost_as_a_lower_bound():
 
 def test_failed_first_llm_call_does_not_hide_later_reported_costs():
     import httpx2
-    from src.llm import AsyncLLMExtractor, LLMError
+    from src.providers.llm import AsyncLLMExtractor, LLMError
 
     replies = iter([
         httpx2.Response(400, json={}),
@@ -186,7 +186,7 @@ def test_failed_first_llm_call_does_not_hide_later_reported_costs():
 
 def _llm_usage_after(status):
     import httpx2
-    from src.llm import AsyncLLMExtractor, LLMError
+    from src.providers.llm import AsyncLLMExtractor, LLMError
 
     settings = LLMSettings(_env_file=None, LLM_API_KEY="fixture", LLM_MODEL="fixture",
                            LLM_BASE_URL="https://example.com/v1", LLM_RESPONSE_FORMAT="json_object",
@@ -212,8 +212,8 @@ def test_rejected_llm_request_is_a_server_answer_not_an_unanswered_request(statu
 
 
 def _decision_usage_after(error):
-    import src.client as client_module
-    from src.client import DecisionModelClient, DecisionModelError
+    import src.providers.jev as client_module
+    from src.providers.jev import DecisionModelClient, DecisionModelError
 
     class SDK:
         def __init__(self, **kwargs):

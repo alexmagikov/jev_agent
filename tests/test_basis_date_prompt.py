@@ -10,11 +10,11 @@ import httpx2
 import pytest
 
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionProposal, prepare_fields
-from src.llm import AsyncLLMExtractor, build_extraction_prompt
+from src.extraction.fields import ExtractionProposal, prepare_fields
+from src.providers.llm import AsyncLLMExtractor, build_extraction_prompt
 from src.schemas.document_schemas import InvoiceFields
 from src.settings import LLMSettings
-import src.field_rules as rules
+import src.extraction.rules as rules
 
 
 def test_basis_date_rule_is_explicit_and_shared_by_invoice_prompt():
@@ -86,7 +86,7 @@ def test_date_rule_reaches_request_and_date_contract_is_preserved(protocol, text
     ("По договору от 12 мая: либо 2026, либо 2027 год — уточню.", "ambiguous", None),
 ])
 def test_same_date_rule_reaches_every_jev_date_question(text, status, value):
-    from src.verification import build_verification_questions
+    from src.verification.checks import build_verification_questions
 
     messages = [DocumentMessage(id="m1", role="user", text=text)]
     fields = {name: {"status": "missing", "value": None, "evidence": []}

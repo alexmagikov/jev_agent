@@ -8,8 +8,8 @@ import httpx2
 import pytest
 
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionError, ExtractionProposal, prepare_fields
-from src.llm import AsyncLLMExtractor
+from src.extraction.fields import ExtractionError, ExtractionProposal, prepare_fields
+from src.providers.llm import AsyncLLMExtractor
 from src.pipeline import DocumentTypeDecision, process_selected_document
 from src.schemas.document_schemas import TransferFields
 from src.settings import LLMSettings
@@ -45,7 +45,7 @@ def test_evidence_and_operand_sources_are_collected_before_any_calculation(monke
     item.unit_price_calculation.operands[1].source.message_id = "PRIVATE_UNKNOWN_ID"
     def forbidden(*args, **kwargs):
         pytest.fail("Arithmetic must wait until every source is validated")
-    monkeypatch.setattr("src.extraction._calculate", forbidden)
+    monkeypatch.setattr("src.extraction.fields._calculate", forbidden)
     with pytest.raises(ExtractionError) as raised:
         prepare_fields(bad, messages, "invoice_draft")
     assert raised.value.repair_paths == (

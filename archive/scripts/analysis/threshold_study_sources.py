@@ -9,13 +9,13 @@ from dataclasses import dataclass, field
 from archive.scripts.history.resume_live_verifier_comparison import decode_luna_answers, openai_content, saved_payload
 from archive.scripts.history.run_decision_architectures import datasets
 from archive.scripts.history.run_research import ROOT
-from src.audit_scoring import round_error_scores
-from src.decision_architectures import prepared_plan
-from src.research_journal import load_jsonl, read_json
-from src.research_scoring import matching_reviews, path_scores
+from src.evaluation.audit import round_error_scores
+from src.verification.architectures import prepared_plan
+from src.research.journal import load_jsonl, read_json
+from src.research.scoring import matching_reviews, path_scores
 from src.schemas.document_schemas import field_root
-from src.semantic_metrics import compare_field
-from src.verification import VerificationError
+from src.evaluation.semantic import compare_field
+from src.verification.checks import VerificationError
 
 ARCHIVE = ROOT / "experiments"
 JEV, LUNA = "typesafe/jev-1.14", "gpt-6-luna"

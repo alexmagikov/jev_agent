@@ -7,14 +7,14 @@ import httpx2
 import pytest
 
 from src.cases.document_type import DocumentMessage
-from src.client import DecisionModelClient, decision_sdk_options
-from src.extraction import ExtractionProposal, prepare_fields
-from src.llm import AsyncLLMExtractor
+from src.providers.jev import DecisionModelClient, decision_sdk_options
+from src.extraction.fields import ExtractionProposal, prepare_fields
+from src.providers.llm import AsyncLLMExtractor
 from src.pipeline import DocumentTypeDecision, process_selected_document
 from src.schemas.document_schemas import InvoiceFields, TransferFields
 from src.schemas.extraction_schemas import ProposedField, SourceQuote
 from src.settings import DecisionModelSettings, LLMSettings
-from src.verification import build_verification_questions
+from src.verification.checks import build_verification_questions
 
 
 def empty_proposal(model=InvoiceFields):
@@ -78,7 +78,7 @@ def test_status_check_uses_prepared_status_and_python_format_fact_for_bad_propos
 
 
 def test_status_verdict_reaches_real_sdk_and_repairs_only_the_missing_inn(monkeypatch):
-    import src.client as client_module
+    import src.providers.jev as client_module
 
     messages = [DocumentMessage(id="m1", role="user", text="ИНН покупателя 12345678901")]
     initial = empty_proposal()

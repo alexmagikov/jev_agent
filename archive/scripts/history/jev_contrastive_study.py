@@ -10,9 +10,9 @@ from archive.scripts.history.jev_improvement_study import (
     CAP, ROOT, Budget, archived_results, billing_rate, load_inputs, probabilities, rank,
     report, request, run_primitive,
 )
-from src.hybrid_checks import contrastive_request, reassign_adjustment
-from src.client import decision_sdk_options
-from src.research_journal import read_json, write_json
+from src.verification.hybrid_checks import contrastive_request, reassign_adjustment
+from src.providers.jev import decision_sdk_options
+from src.research.journal import read_json, write_json
 from src.run_artifacts import input_fingerprint
 from src.settings import DecisionModelSettings
 

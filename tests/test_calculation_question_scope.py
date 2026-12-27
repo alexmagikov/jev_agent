@@ -10,10 +10,10 @@ import pytest
 
 from scripts.shared.measure_request_sizes import jev_body
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionProposal, prepare_fields
+from src.extraction.fields import ExtractionProposal, prepare_fields
 from src.pipeline import DocumentTypeDecision, process_selected_document
 from src.schemas.document_schemas import InvoiceFields
-from src.verification import VerificationResponse, VerificationState, _RULES, build_verification_questions
+from src.verification.checks import VerificationResponse, VerificationState, _RULES, build_verification_questions
 
 
 KINDS = ("calculation_operands_wrong", "calculation_operation_wrong", "calculation_incomplete")

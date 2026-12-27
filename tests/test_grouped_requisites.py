@@ -3,7 +3,7 @@
 import pytest
 
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionError, ExtractionProposal, prepare_fields, requisite_source_candidates
+from src.extraction.fields import ExtractionError, ExtractionProposal, prepare_fields, requisite_source_candidates
 from src.schemas.document_schemas import InvoiceFields
 
 ACCOUNT = "40702810400722201959"

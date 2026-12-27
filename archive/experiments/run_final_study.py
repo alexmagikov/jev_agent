@@ -27,18 +27,18 @@ from archive.experiments.final_study_transport import Budget, CURRENT, JournalTr
 from archive.experiments.run_final_verifier import FILES, MANIFEST, load_job_inputs, pinned_settings
 from archive.scripts.history.run_research import ROOT
 from scripts.shared.paths import verify_registered
-from src.client import decision_sdk_options
-from src.decision_architectures import evaluate
-from src.extraction import prepare_fields
-from src.llm import LLMError
-from src.llm_verifier import LLMDecisionClient
+from src.providers.jev import decision_sdk_options
+from src.verification.architectures import evaluate
+from src.extraction.fields import prepare_fields
+from src.providers.llm import LLMError
+from src.verification.llm import LLMDecisionClient
 from src.pipeline import DocumentTypeDecision, PipelineError
-from src.research_journal import ResearchExtractor, load_jsonl, read_json, write_json
-from src.research_methods import BASE_METHODS, Trial, run_trial
-from src.request_budget import APICallBudgetError
+from src.research.journal import ResearchExtractor, load_jsonl, read_json, write_json
+from src.research.methods import BASE_METHODS, Trial, run_trial
+from src.providers.budget import APICallBudgetError
 from src.run_artifacts import input_fingerprint, public_settings, write_text_atomic
 from src.schemas.extraction_schemas import ExtractionError, ExtractionProposal
-from src.verification import VerificationError
+from src.verification.checks import VerificationError
 
 PROTOCOL = ROOT / "archive/configs/final-study-v4.json"
 REGISTRATION = PROTOCOL.with_suffix(".sha256")
@@ -112,7 +112,7 @@ def fingerprints(files):
 def freeze_definition(design, llm, jev):
     lockfiles = [PROTOCOL, REGISTRATION, MANIFEST, run_final_test.SOURCE_MANIFEST, ROOT / "archive/configs/final-study-v3.sha256",
                  Path(__file__).resolve(), ROOT / "archive/experiments/final_study_transport.py",
-                 ROOT / "archive/experiments/final_study_analysis.py", ROOT / "docs/final-study-v4.md"]
+                 ROOT / "archive/experiments/final_study_analysis.py", ROOT / "archive/docs/final-study-v4.md"]
     release = [ROOT / line.split(maxsplit=1)[1].replace("data/v3/", "data/archive/v3/") for line in MANIFEST.read_text().splitlines()]
     # The release seal checks the historical auditor, while this run records the auditor it executes.
     release.remove(ROOT / "scripts/audit_dataset_v3_test.py")

@@ -7,7 +7,7 @@ from copy import deepcopy
 import pytest
 
 import scripts.experiments.jev_injection as injection
-from src.extraction import ExtractionProposal, prepare_fields
+from src.extraction.fields import ExtractionProposal, prepare_fields
 from src.schemas.document_schemas import InvoiceFields
 
 TEXT = "Выставь счёт ООО Кедр за 3 стула по 4000 рублей, без НДС."
@@ -149,7 +149,7 @@ class FlakyVerifier(FakeJev):
         self.failing = failing
 
     async def ainvoke(self, state, questions, response_model):
-        from src.llm import LLMResponseError
+        from src.providers.llm import LLMResponseError
         self.calls += 1
         if self.calls in self.failing:
             raise LLMResponseError("ответ не на все вопросы")

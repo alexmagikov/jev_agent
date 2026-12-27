@@ -5,8 +5,8 @@ from contextlib import contextmanager, nullcontext
 import pytest
 
 from archive.scripts.history.semantic_verification_alternatives import METHODS, build_request, estimate, evaluate
-from src.decision_architectures import prepared_plan
-from src.verification import VerificationError
+from src.verification.architectures import prepared_plan
+from src.verification.checks import VerificationError
 from test_decision_architectures import invoice  # noqa: F401
 
 

@@ -6,10 +6,10 @@ import json
 import httpx2
 import pytest
 
-from src.extraction import ExtractionError, prepare_fields
-from src.llm import AsyncLLMExtractor
+from src.extraction.fields import ExtractionError, prepare_fields
+from src.providers.llm import AsyncLLMExtractor
 from src.pipeline import DocumentTypeDecision, process_selected_document
-from src.repairs import merge_repair, plan_repair, repair_roots
+from src.extraction.repairs import merge_repair, plan_repair, repair_roots
 from src.settings import LLMSettings
 from tests.test_source_feedback import inputs
 

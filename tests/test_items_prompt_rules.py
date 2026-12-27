@@ -1,8 +1,8 @@
 import pytest
 
 from src.schemas.document_schemas import InvoiceFields, TransferFields
-from src.llm import build_extraction_prompt
-from src.verification import build_verification_questions
+from src.providers.llm import build_extraction_prompt
+from src.verification.checks import build_verification_questions
 
 EXTRACTION_PROMPT = build_extraction_prompt("invoice_draft")
 
@@ -25,7 +25,7 @@ def fields(model, *, items_present=False):
 
 
 def test_extractor_prompt_explicitly_separates_item_presence_from_completeness():
-    from src.field_rules import ITEMS_PRESENCE_RULE, ITEMS_EXAMPLES, INVOICE_SUBJECT_RULE
+    from src.extraction.rules import ITEMS_PRESENCE_RULE, ITEMS_EXAMPLES, INVOICE_SUBJECT_RULE
 
     for rule in (ITEMS_PRESENCE_RULE, ITEMS_EXAMPLES, INVOICE_SUBJECT_RULE):
         assert EXTRACTION_PROMPT.count(rule) == 1
@@ -37,7 +37,7 @@ def test_extractor_prompt_explicitly_separates_item_presence_from_completeness()
 
 @pytest.mark.parametrize("items_present", [False, True])
 def test_jev_gets_same_item_rules_for_missing_and_filled_items(items_present):
-    from src.field_rules import INVOICE_SUBJECT_RULE
+    from src.extraction.rules import INVOICE_SUBJECT_RULE
 
     questions = build_verification_questions(fields(InvoiceFields, items_present=items_present)).root
     relevant = {key: value for key, value in questions.items()
@@ -67,7 +67,7 @@ def test_item_specific_rules_do_not_bloat_unrelated_or_transfer_questions():
 
 @pytest.mark.parametrize("items_present", [False, True])
 def test_llm_and_verifier_share_one_definition_of_item_semantics(items_present):
-    from src.field_rules import (
+    from src.extraction.rules import (
         ITEMS_PRESENCE_RULE, ITEMS_EXAMPLES, INVOICE_SUBJECT_RULE,
         ITEM_QUANTITY_RULE, ITEM_UNIT_PRICE_RULE,
     )

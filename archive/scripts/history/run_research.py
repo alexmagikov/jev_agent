@@ -17,22 +17,22 @@ from typesafe_sdk import AsyncTypeSafeClient, TypeSafeError
 from scripts.shared.paths import ROOT
 from scripts.shared.audit_jev import AuditDecisionModel, load_initial_seeds
 from archive.scripts.history.run_controlled_probes import preflight
-from src.client import decision_sdk_options
-from src.extraction import prepare_fields
-from src.field_rules import CONTRACT_VERSION
-from src.hybrid_verifier import HYBRID_ID, HybridVerifier, JevTypedClient, LunaTypedClient
-from src.llm import LLMError
-from src.llm_verifier import LLMDecisionClient
+from src.providers.jev import decision_sdk_options
+from src.extraction.fields import prepare_fields
+from src.extraction.rules import CONTRACT_VERSION
+from src.verification.hybrid import HYBRID_ID, HybridVerifier, JevTypedClient, LunaTypedClient
+from src.providers.llm import LLMError
+from src.verification.llm import LLMDecisionClient
 from src.main import InputCase, load_cases, load_labels
 from src.pipeline import DocumentTypeDecision, PipelineError, PipelineRejectionError
-from src.request_budget import APICallBudgetError
-from src.research_journal import ResearchExtractor, ResearchJournal, load_jsonl, read_json, write_json
-from src.research_methods import BASE_METHODS, METHODS, SCOPES, run_trial
-from src.research_scoring import build_reports, merge_review_catalogue
+from src.providers.budget import APICallBudgetError
+from src.research.journal import ResearchExtractor, ResearchJournal, load_jsonl, read_json, write_json
+from src.research.methods import BASE_METHODS, METHODS, SCOPES, run_trial
+from src.research.scoring import build_reports, merge_review_catalogue
 from src.run_artifacts import input_fingerprint, public_settings
 from src.schemas.extraction_schemas import ExtractionError, ExtractionProposal
 from src.settings import DecisionModelSettings, LLMSettings
-from src.verification import VerificationError
+from src.verification.checks import VerificationError
 
 DATA = ROOT / "data/archive/v3"
 DEFAULT_SEED = ROOT / "experiments/luna-v3-dev-full-20261201T183424Z/paired-trace.jsonl"

@@ -7,8 +7,8 @@ import httpx2
 
 from src.cases.document_type import DocumentMessage
 from src.schemas.document_schemas import InvoiceFields, TransferFields
-from src.extraction import ExtractionError, ExtractionProposal, get_proposal_model, prepare_fields
-from src.llm import AsyncLLMExtractor, LLMError
+from src.extraction.fields import ExtractionError, ExtractionProposal, get_proposal_model, prepare_fields
+from src.providers.llm import AsyncLLMExtractor, LLMError
 from src.settings import LLMSettings
 
 
@@ -317,13 +317,13 @@ def test_thousands_written_as_k_support_a_times_1000_formula(written, number):
 
 def test_k_after_a_number_is_not_mistaken_for_other_units():
     # «кг», «км», «кв.» — свои единицы, не тысячи; «5кв» — не число с единицей.
-    from src.extraction import NUMBERS
+    from src.extraction.fields import NUMBERS
 
     assert [match.group() for match in NUMBERS.finditer("12кг и 3км, 5кв")] == ["12", "3"]
 
 
 def test_thousands_written_as_k_count_in_unused_number_hints():
-    from src.extraction import unaccounted_user_numbers
+    from src.extraction.fields import unaccounted_user_numbers
 
     text = "Выставь счёт ООО Вектор на 17к за монтаж"
     messages = [DocumentMessage(id="m1", role="user", text=text)]

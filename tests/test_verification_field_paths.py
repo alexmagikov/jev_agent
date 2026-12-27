@@ -7,9 +7,9 @@ import pytest
 
 from scripts.shared.measure_request_sizes import jev_body
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionProposal, prepare_fields
+from src.extraction.fields import ExtractionProposal, prepare_fields
 from src.schemas.extraction_schemas import SourceQuote
-from src.verification import (
+from src.verification.checks import (
     VerificationResponse, VerificationState, _RULES, build_verification_questions,
 )
 from tests.test_source_feedback import inputs

@@ -18,16 +18,16 @@ from archive.scripts.history.run_decision_architectures import accounting, run_k
 from archive.experiments.run_final_verifier import FILES, load_job_inputs, pinned_settings, verify_release
 from archive.scripts.history.run_research import ROOT, locked_run, result_rows, schedule
 from scripts.shared.paths import verify_registered
-from src.audit_scoring import round_error_scores
-from src.client import decision_sdk_options
-from src.decision_architectures import evaluate, prepared_plan
-from src.extraction import prepare_fields
+from src.evaluation.audit import round_error_scores
+from src.providers.jev import decision_sdk_options
+from src.verification.architectures import evaluate, prepared_plan
+from src.extraction.fields import prepare_fields
 from src.main import load_labels
-from src.request_budget import APICallBudgetError
-from src.research_journal import ResearchJournal, load_jsonl, read_json, write_json
-from src.research_scoring import controlled_report, merge_review_catalogue, natural_detection
+from src.providers.budget import APICallBudgetError
+from src.research.journal import ResearchJournal, load_jsonl, read_json, write_json
+from src.research.scoring import controlled_report, merge_review_catalogue, natural_detection
 from src.run_artifacts import input_fingerprint, public_settings
-from src.verification import VerificationError, VerificationResponse
+from src.verification.checks import VerificationError, VerificationResponse
 
 PROFILE = ROOT / "archive/configs/final-study-v3.json"
 MANIFEST = PROFILE.with_suffix(".sha256")

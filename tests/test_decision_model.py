@@ -7,12 +7,12 @@ import pytest
 from pydantic import ValidationError
 
 from src.settings import DecisionModelSettings
-from src.client import DecisionModelClient, decision_sdk_options
+from src.providers.jev import DecisionModelClient, decision_sdk_options
 from src.cases.document_type import DocumentTypeCase, DocumentTypeState, DocumentMessage
 
 
 def test_polza_configuration_reaches_real_sdk(monkeypatch):
-    import src.client as module
+    import src.providers.jev as module
     calls = []
     def respond(request):
         calls.append(request)

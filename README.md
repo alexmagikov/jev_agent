@@ -51,7 +51,7 @@
 формулу цены `1000 / 5`. Python вычислит `200`, а верификатор оценит, действительно
 ли эти числа относятся к одной позиции и подходят для такого действия.
 
-В [C-split](src/verification.py) вопросы отправляются одним пакетом.
+В [C-split](src/verification/checks.py) вопросы отправляются одним пакетом.
 Чем выше оценка `noul`, тем лучше значение удовлетворяет условию.
 Оценка ошибки поля равна максимуму `1 − noul` по всем его условиям.
 При достижении порога `DECISION_WRONG_THRESHOLD` (по умолчанию 0,80)
@@ -145,7 +145,7 @@
 [допустимые варианты ответов для Natural](data/ru-banking-dialogues/test/accepted-values.jsonl),
 [Controlled](data/ru-banking-dialogues/controlled/pairs.jsonl),
 [Hard Controlled](data/ru-banking-dialogues/hard-controlled/pairs.jsonl)
-и [реализация P0–P5](src/research_methods.py).
+и [реализация P0–P5](src/research/methods.py).
 Команды быстрого старта запускают обычные режимы приложения.
 В [основной серии экспериментов](experiments/main/) опубликованы план, параметры
 моделей, результаты по диалогам и оценки полей. Для [пересчёта таблиц](experiments/README.md)

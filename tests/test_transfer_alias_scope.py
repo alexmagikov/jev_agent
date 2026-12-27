@@ -11,13 +11,13 @@ import pytest
 
 from scripts.shared.measure_request_sizes import jev_body
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionProposal, prepare_fields
-from src.field_rules import TRANSFER_ALIAS_RULES
-from src.llm import AsyncLLMExtractor, build_extraction_prompt
+from src.extraction.fields import ExtractionProposal, prepare_fields
+from src.extraction.rules import TRANSFER_ALIAS_RULES
+from src.providers.llm import AsyncLLMExtractor, build_extraction_prompt
 from src.pipeline import DocumentTypeDecision, process_selected_document
 from src.schemas.document_schemas import TransferFields
 from src.settings import LLMSettings
-from src.verification import VerificationResponse, VerificationState, _RULES, build_verification_questions
+from src.verification.checks import VerificationResponse, VerificationState, _RULES, build_verification_questions
 
 
 def candidate(name, text, value, *, later=None, status="fillable", evidence_id="m1"):
@@ -116,7 +116,7 @@ def test_mock_verdict_preserves_spelling_alias_but_repairs_wrong_or_superseded_c
 
 
 def test_destination_bank_nominative_rule_reaches_extractor_and_verifier_only_for_bank():
-    from src.field_rules import DESTINATION_BANK_RULE
+    from src.extraction.rules import DESTINATION_BANK_RULE
 
     assert "nominative" in DESTINATION_BANK_RULE and "'Альфа-Банк'" in DESTINATION_BANK_RULE
     assert build_extraction_prompt("transfer_draft").count(DESTINATION_BANK_RULE) == 1

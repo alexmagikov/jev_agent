@@ -17,13 +17,13 @@ from archive.experiments.run_final_verifier import PROFILE, pinned_settings, ver
 from archive.scripts.history.run_live_verifier_comparison import ConcurrentJournal, rates_for
 from archive.scripts.history.run_research import DEFAULT_SEED, ROOT, config_for, load_inputs, request_ceiling, result_rows, schedule
 from archive.scripts.history.resume_live_verifier_comparison import LunaWireAdapter, RecoveryBudget
-from src.client import decision_sdk_options
-from src.hybrid_verifier import HybridVerifier, JevTypedClient, LunaTypedClient
-from src.llm import LLMUnavailableError
-from src.llm_verifier import LLMDecisionClient
-from src.research_journal import ResearchExtractor, ResearchJournal, read_json, write_json
-from src.research_methods import METHODS, run_trial
-from src.request_budget import APICallBudgetError
+from src.providers.jev import decision_sdk_options
+from src.verification.hybrid import HybridVerifier, JevTypedClient, LunaTypedClient
+from src.providers.llm import LLMUnavailableError
+from src.verification.llm import LLMDecisionClient
+from src.research.journal import ResearchExtractor, ResearchJournal, read_json, write_json
+from src.research.methods import METHODS, run_trial
+from src.providers.budget import APICallBudgetError
 from src.run_artifacts import input_fingerprint
 
 WORKERS = 8

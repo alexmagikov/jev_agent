@@ -7,12 +7,12 @@ import httpx2
 import pytest
 
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionProposal, prepare_fields
-from src.llm import AsyncLLMExtractor
+from src.extraction.fields import ExtractionProposal, prepare_fields
+from src.providers.llm import AsyncLLMExtractor
 from src.pipeline import DocumentTypeDecision, process_selected_document
 from src.schemas.document_schemas import InvoiceFields
 from src.settings import LLMSettings
-from src.verification import build_verification_questions
+from src.verification.checks import build_verification_questions
 
 
 def proposal(value="4070281000000000046", *, status="fillable"):
@@ -198,7 +198,7 @@ def test_missing_field_keeps_a_separate_check_for_missed_source_ambiguity():
     ("recipient_account", "407028100000000000010"),
 ])
 def test_candidate_filter_does_not_extract_a_valid_prefix_from_a_longer_number(name, value):
-    from src.extraction import requisite_source_candidates
+    from src.extraction.fields import requisite_source_candidates
 
     assert requisite_source_candidates(name, [DocumentMessage(id="m1", role="user", text=value)]) == []
 

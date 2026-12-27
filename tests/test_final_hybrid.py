@@ -12,13 +12,13 @@ from archive.scripts.history.jev_scope_study import CALC_KEY, component_ledger
 from archive.scripts.history.run_research import load_inputs as load_research_inputs, parser
 from archive.scripts.history.t_decision_experiment import ROOT, load_inputs
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionProposal, prepare_fields
-from src.hybrid_verifier import (HybridVerifier, JevTypedClient, LunaTypedClient, TypedEnvelope,
+from src.extraction.fields import ExtractionProposal, prepare_fields
+from src.verification.hybrid import (HybridVerifier, JevTypedClient, LunaTypedClient, TypedEnvelope,
                                  checked_answers, specialist_requests)
 from src.pipeline import DocumentTypeDecision
-from src.research_methods import run_trial
+from src.research.methods import run_trial
 from src.schemas.document_schemas import InvoiceFields
-from src.verification import VerificationError
+from src.verification.checks import VerificationError
 
 
 def invoice(expression, *, missing=False):

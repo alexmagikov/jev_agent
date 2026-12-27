@@ -5,14 +5,14 @@ import json
 
 import pytest
 
-import src.field_rules as rules
+import src.extraction.rules as rules
 from scripts.shared.measure_request_sizes import jev_body
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionProposal, prepare_fields
-from src.llm import build_extraction_prompt
+from src.extraction.fields import ExtractionProposal, prepare_fields
+from src.providers.llm import build_extraction_prompt
 from src.pipeline import DocumentTypeDecision, process_selected_document
 from src.schemas.document_schemas import InvoiceFields, TransferFields
-from src.verification import VerificationResponse, VerificationState, _RULES, build_verification_questions
+from src.verification.checks import VerificationResponse, VerificationState, _RULES, build_verification_questions
 
 
 def candidate(document_type, text, name, value, *, status="fillable"):

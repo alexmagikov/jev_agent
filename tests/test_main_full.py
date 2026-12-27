@@ -8,7 +8,7 @@ from pydantic import SecretStr
 
 import src.main as runner
 from src.schemas.document_schemas import TransferFields, TransferResult
-from src.llm import LLMUsage
+from src.providers.llm import LLMUsage
 from src.run_artifacts import write_results
 from src.settings import PipelineSettings
 
@@ -53,7 +53,7 @@ def test_printed_correct_value_count_includes_missing_expected_fields(capsys):
 
 
 def test_jev_statistics_label_partial_usage_and_do_not_claim_a_total_price(capsys):
-    from src.client import DecisionUsage
+    from src.providers.jev import DecisionUsage
 
     runner.print_decision_usage(DecisionUsage(sdk_calls=3, responses=2, usage_reports=1,
                                   input_tokens=17, output_tokens=5, elapsed_seconds=.5))
@@ -169,7 +169,7 @@ def test_cli_debug_logging_covers_project_modules_only():
         assert not logging.getLogger("httpx2").isEnabledFor(logging.DEBUG)
         runner.configure_logging(debug=False)
         assert not logging.getLogger("src.pipeline").isEnabledFor(logging.DEBUG)
-        assert logging.getLogger("src.llm").isEnabledFor(logging.WARNING)
+        assert logging.getLogger("src.providers.llm").isEnabledFor(logging.WARNING)
     finally:
         project.handlers[:] = handlers
         project.setLevel(level)

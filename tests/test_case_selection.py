@@ -8,7 +8,7 @@ import sys
 import pytest
 
 import src.main as runner
-from src.llm import LLMUsage
+from src.providers.llm import LLMUsage
 from src.schemas.document_schemas import NoDocumentResult
 from src.settings import DecisionModelSettings, PipelineSettings
 

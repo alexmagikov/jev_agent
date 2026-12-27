@@ -16,13 +16,13 @@ from typesafe_sdk import AsyncTypeSafeClient
 from scripts.shared.audit_jev import AuditDecisionModel
 from archive.experiments.run_final_verifier import PROFILE, pinned_settings, verify_source_lock
 from archive.scripts.history.run_research import DEFAULT_SEED, config_for, load_inputs, request_ceiling, result_rows, schedule
-from src.client import decision_sdk_options
-from src.hybrid_verifier import HybridVerifier, JevTypedClient, LunaTypedClient
-from src.llm_verifier import LLMDecisionClient
-from src.research_journal import ResearchExtractor, ResearchJournal, load_jsonl, read_json, write_json
-from src.research_methods import run_trial
-from src.research_scoring import controlled_report, natural_detection
-from src.request_budget import APICallBudgetError
+from src.providers.jev import decision_sdk_options
+from src.verification.hybrid import HybridVerifier, JevTypedClient, LunaTypedClient
+from src.verification.llm import LLMDecisionClient
+from src.research.journal import ResearchExtractor, ResearchJournal, load_jsonl, read_json, write_json
+from src.research.methods import run_trial
+from src.research.scoring import controlled_report, natural_detection
+from src.providers.budget import APICallBudgetError
 from src.run_artifacts import input_fingerprint
 
 METHODS = ["P4", "P5", "HJ", "HL"]

@@ -6,9 +6,9 @@ import httpx2
 import pytest
 
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionProposal, get_proposal_schema, prepare_fields
-from src.field_rules import INVOICE_AMOUNT_RULE, TRANSFER_ALIAS_RULES
-from src.llm import AsyncLLMExtractor
+from src.extraction.fields import ExtractionProposal, get_proposal_schema, prepare_fields
+from src.extraction.rules import INVOICE_AMOUNT_RULE, TRANSFER_ALIAS_RULES
+from src.providers.llm import AsyncLLMExtractor
 from src.schemas.document_schemas import InvoiceFields, TransferFields
 from src.settings import LLMSettings
 
@@ -89,7 +89,7 @@ def test_request_contains_only_selected_document_rules(protocol, repair, documen
 def test_verbatim_rule_names_its_exceptions_and_thousands_use_a_formula():
     # Ревью промптов 2026-11-24: «email копируй дословно» противоречило правилу почты словами (Р24),
     # а «константы только для процентов и единиц» и «итог копируй числом» — формуле «17 * 1000» для «17к».
-    from src.llm import build_extraction_prompt
+    from src.providers.llm import build_extraction_prompt
 
     prompt = build_extraction_prompt("invoice_draft")
     assert "исключения — группы цифр и почта словами" in prompt

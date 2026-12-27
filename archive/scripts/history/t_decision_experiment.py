@@ -20,9 +20,9 @@ from archive.scripts.history.t_decision_runtime import (
     LLAMA_REV, build, capture, hardware, model_files, prompt_lengths, request_for_adapter, serve,
     server_probe,
 )
-from src.audit_scoring import NOUL_SEMANTICS, round_error_scores
-from src.semantic_metrics import _metrics, compare_field, score_fields, snapshot
-from src.verification import VerificationQuestions, VerificationResponse, VerificationState
+from src.evaluation.audit import NOUL_SEMANTICS, round_error_scores
+from src.evaluation.semantic import _metrics, compare_field, score_fields, snapshot
+from src.verification.checks import VerificationQuestions, VerificationResponse, VerificationState
 
 DATA = "data/v3"
 FILES = ["cases_v3.jsonl", "labels_v3.jsonl", "v3.plan.jsonl", "jev_probe_pairs_dev.jsonl",
@@ -799,9 +799,9 @@ def run(settings, stage="experiment", *, allow_build=False):
     tick = monotonic()
     jobs, gold, reviews, baselines = load_inputs(ROOT)
     signatures = {name: sha(_bundle_source(name)) for name in input_paths()}
-    for path in (Path(__file__), ROOT / "archive/scripts/history/t_decision_runtime.py", ROOT / "src/audit_scoring.py",
-                 ROOT / "src/semantic_metrics.py", ROOT / "src/field_rules.py",
-                 ROOT / "src/verification.py", ROOT / "archive/scripts/history/run_controlled_probes.py"):
+    for path in (Path(__file__), ROOT / "archive/scripts/history/t_decision_runtime.py", ROOT / "src/evaluation/audit.py",
+                 ROOT / "src/evaluation/semantic.py", ROOT / "src/extraction/rules.py",
+                 ROOT / "src/verification/checks.py", ROOT / "archive/scripts/history/run_controlled_probes.py"):
         signatures[str(path.relative_to(ROOT))] = sha(path)
     print(f"Frozen input validation: {monotonic() - tick:.2f}s", flush=True)
     if stage == "smoke":

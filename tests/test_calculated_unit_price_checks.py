@@ -1,9 +1,9 @@
 """Контракт вопросов о расчётной цене; оценки качества Jev здесь не моделируются."""
 
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionProposal, prepare_fields
+from src.extraction.fields import ExtractionProposal, prepare_fields
 from src.schemas.document_schemas import InvoiceFields
-from src.verification import build_verification_questions
+from src.verification.checks import build_verification_questions
 
 
 TARGET = "items[0].unit_price_rub::calculation_operands_wrong"

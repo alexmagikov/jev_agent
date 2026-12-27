@@ -1,6 +1,6 @@
 import pytest
 
-from src.metrics import calculate_metrics, field_matches
+from src.evaluation.metrics import calculate_metrics, field_matches
 
 
 def field(status: str, value: object = None, evidence: list[str] | None = None) -> dict:

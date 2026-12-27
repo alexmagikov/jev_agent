@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 
 from src.main import load_cases, load_labels
-from src.metrics import calculate_metrics
-from src.extraction import invalid_format
+from src.evaluation.metrics import calculate_metrics
+from src.extraction.fields import invalid_format
 
 
 DATA = Path(__file__).resolve().parents[1] / "data/archive/v2"

@@ -1,7 +1,7 @@
 """Примыкающие единицы не мешают источникам чисел и не разрешают обрезание."""
 import pytest
 
-from src.extraction import ExtractionError, get_proposal_model
+from src.extraction.fields import ExtractionError, get_proposal_model
 from tests.test_extraction import proposal, filled, prepare
 
 

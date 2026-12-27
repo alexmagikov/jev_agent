@@ -18,7 +18,7 @@ from archive.scripts.dataset.build_challenge_dataset import (
 )
 from archive.scripts.dataset.build_dataset_v2 import fill, item, unfilled
 from src.cases.document_type import NONE_REASON_TEXT
-from src.extraction import invalid_format, validate_messages
+from src.extraction.fields import invalid_format, validate_messages
 from src.main import InputCase, LABEL_ADAPTER
 
 DATA = ROOT / "data/archive/coverage"

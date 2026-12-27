@@ -7,7 +7,7 @@ import pytest
 import src.main as runner
 import src.pipeline as pipeline
 from src.cases.document_type import DocumentMessage, NONE_REASON_TEXT
-from src.llm import AsyncLLMExtractor, LLMError
+from src.providers.llm import AsyncLLMExtractor, LLMError
 from src.schemas.document_schemas import InvoiceFields, TransferFields
 from src.settings import LLMSettings, PipelineSettings
 

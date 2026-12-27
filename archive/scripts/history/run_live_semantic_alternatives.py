@@ -13,12 +13,12 @@ from typesafe_sdk import AsyncTypeSafeClient, TypeSafeError
 from scripts.shared.audit_jev import AuditDecisionModel
 from archive.scripts.history.run_decision_architectures import ARCHITECTURES, Journal, StudyBudget, datasets, planned, units
 from archive.scripts.history.semantic_verification_alternatives import ARCHIVE, METHODS, RATE, evaluate, estimate
-from src.client import decision_sdk_options
-from src.request_budget import APICallBudgetError
-from src.research_journal import read_json, write_json
+from src.providers.jev import decision_sdk_options
+from src.providers.budget import APICallBudgetError
+from src.research.journal import read_json, write_json
 from src.run_artifacts import input_fingerprint, public_settings
 from src.settings import DecisionModelSettings
-from src.verification import VerificationError
+from src.verification.checks import VerificationError
 
 CAP = Decimal("0.20")
 WORKERS = 8

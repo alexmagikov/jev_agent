@@ -3,10 +3,10 @@ import json
 from collections import Counter
 
 from archive.scripts.history.run_decision_architectures import RATE, ROOT, datasets, units
-from src.decision_architectures import choice_error, choice_state, joined_questions, prepared_plan, state_for
-from src.hybrid_verifier import JevTypedClient, checked_answers
-from src.verification import build_verification_questions
-from src.verifier_scores import error_probability
+from src.verification.architectures import choice_error, choice_state, joined_questions, prepared_plan, state_for
+from src.verification.hybrid import JevTypedClient, checked_answers
+from src.verification.checks import build_verification_questions
+from src.verification.scores import error_probability
 
 METHODS = ("B1", "B2")
 ARCHIVE = ROOT / "experiments/jev-decision-architectures-20261205-r1/summary.json"

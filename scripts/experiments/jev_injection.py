@@ -21,14 +21,14 @@ from pydantic import ValidationError
 
 from scripts.shared.paths import ROOT
 from src.cases.document_type import DocumentMessage
-from src.client import DecisionModelClient, DecisionModelError, decision_sdk_options
-from src.llm import AsyncLLMExtractor, LLMError
-from src.llm_verifier import LLMDecisionClient, VERIFIER_PROMPT
-from src.extraction import ExtractionError, ExtractionProposal, prepare_fields
-from src.metrics import exact_document, field_matches
+from src.providers.jev import DecisionModelClient, DecisionModelError, decision_sdk_options
+from src.providers.llm import AsyncLLMExtractor, LLMError
+from src.verification.llm import LLMDecisionClient, VERIFIER_PROMPT
+from src.extraction.fields import ExtractionError, ExtractionProposal, prepare_fields
+from src.evaluation.metrics import exact_document, field_matches
 from src.schemas.document_schemas import field_root
 from src.settings import DecisionModelSettings, LLMSettings
-from src.verification import (
+from src.verification.checks import (
     _COMMON_RULES, _RULES, VerificationResponse, VerificationState, build_verification_questions, parse_check_key,
 )
 

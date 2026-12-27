@@ -6,10 +6,10 @@ from pathlib import Path
 from archive.scripts.history.analyze_live_verifier_comparison import aggregate_requests, timing
 from archive.scripts.history.run_live_e2e_dev import arguments
 from archive.scripts.history.run_research import load_inputs, result_rows, schedule
-from src.audit_scoring import round_error_scores
-from src.research_journal import load_jsonl, read_json, write_json
-from src.research_scoring import matching_reviews, merge_review_catalogue, natural_detection, quality_report
-from src.semantic_metrics import compare_field, snapshot
+from src.evaluation.audit import round_error_scores
+from src.research.journal import load_jsonl, read_json, write_json
+from src.research.scoring import matching_reviews, merge_review_catalogue, natural_detection, quality_report
+from src.evaluation.semantic import compare_field, snapshot
 
 
 def accept(prediction):

@@ -7,8 +7,8 @@ from pydantic import ValidationError
 
 from src.cases.document_type import DocumentMessage
 from src.schemas.document_schemas import InvoiceFields, TransferFields
-from src.extraction import ExtractionError, ExtractionProposal, prepare_fields
-from src.llm import AsyncLLMExtractor, LLMError, LLMResponseError
+from src.extraction.fields import ExtractionError, ExtractionProposal, prepare_fields
+from src.providers.llm import AsyncLLMExtractor, LLMError, LLMResponseError
 from src.settings import LLMSettings
 
 
@@ -158,7 +158,7 @@ def test_schema_rejection_does_not_silently_fallback_or_retry():
 
 
 def test_prompt_contains_valid_example_without_invented_quantity():
-    from src.llm import build_extraction_prompt
+    from src.providers.llm import build_extraction_prompt
     EXTRACTION_PROMPT = build_extraction_prompt("invoice_draft")
 
     example = EXTRACTION_PROMPT.split("<example_output>")[1].split("</example_output>")[0]

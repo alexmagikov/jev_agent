@@ -10,7 +10,7 @@ from archive.scripts.dataset.jev_probe_pairs import prepare_probe_variants
 from archive.scripts.dataset.plan_dataset_v3 import planned_classes
 from archive.scripts.history.run_controlled_probes import index, preflight
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionProposal, apply_python_review, prepare_fields, typed_proposal
+from src.extraction.fields import ExtractionProposal, apply_python_review, prepare_fields, typed_proposal
 from src.main import load_cases
 
 

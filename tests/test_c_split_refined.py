@@ -4,8 +4,8 @@ from collections import Counter
 
 from archive.scripts.history.run_controlled_probes import DATA, load_jsonl, preflight
 from archive.scripts.history.run_first_verdict import Capture, assert_text_only, rank_metrics
-from src.audit_scoring import round_error_scores
-from src.verification import VERIFIER_VARIANT, VERIFIER_ARCHITECTURES, verify_fields
+from src.evaluation.audit import round_error_scores
+from src.verification.checks import VERIFIER_VARIANT, VERIFIER_ARCHITECTURES, verify_fields
 
 
 def candidates():

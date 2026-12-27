@@ -7,8 +7,8 @@ import pytest
 from pydantic import ValidationError
 
 from src.cases.document_type import DocumentMessage
-from src.extraction import get_proposal_schema
-from src.llm import AsyncLLMExtractor, build_extraction_prompt, LLMError, LLMResponseError
+from src.extraction.fields import get_proposal_schema
+from src.providers.llm import AsyncLLMExtractor, build_extraction_prompt, LLMError, LLMResponseError
 from src.schemas.document_schemas import InvoiceFields, TransferFields
 from src.settings import LLMSettings
 

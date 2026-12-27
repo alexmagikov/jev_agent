@@ -3,9 +3,9 @@
 import pytest
 
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionProposal, prepare_fields
+from src.extraction.fields import ExtractionProposal, prepare_fields
 from src.schemas.document_schemas import InvoiceFields, TransferFields
-from src.verification import build_verification_questions
+from src.verification.checks import build_verification_questions
 
 
 BUYER = {

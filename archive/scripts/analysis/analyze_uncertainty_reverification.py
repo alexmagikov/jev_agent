@@ -10,12 +10,12 @@ from statistics import mean, median
 
 from archive.scripts.analysis.analyze_threshold_study import write_tsv
 from archive.scripts.history.run_decision_architectures import ROOT, RATE, datasets, run_key, units
-from src.audit_scoring import round_error_scores
-from src.research_journal import load_jsonl, read_json, write_json
-from src.research_scoring import binary_metrics, matching_reviews
+from src.evaluation.audit import round_error_scores
+from src.research.journal import load_jsonl, read_json, write_json
+from src.research.scoring import binary_metrics, matching_reviews
 from src.run_artifacts import input_fingerprint
 from src.schemas.document_schemas import field_root
-from src.semantic_metrics import compare_field
+from src.evaluation.semantic import compare_field
 
 NATURAL = ROOT / "experiments/v3-verifier-stability-20261202T154942Z"
 CONTROLLED = ROOT / "experiments/jev-decision-architectures-20261205-r1"

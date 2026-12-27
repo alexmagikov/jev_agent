@@ -14,8 +14,8 @@ from archive.scripts.history.analyze_live_e2e_dev import field_truth
 from archive.experiments.final_study_transport import receipts
 from archive.experiments.run_final_verifier import FILES, clean_report, contrast_report, load_job_inputs
 from archive.scripts.history.run_research import ROOT
-from src.research_journal import load_jsonl, read_json, write_json
-from src.research_scoring import build_reports, controlled_report, merge_review_catalogue, natural_detection, path_scores
+from src.research.journal import load_jsonl, read_json, write_json
+from src.research.scoring import build_reports, controlled_report, merge_review_catalogue, natural_detection, path_scores
 from src.run_artifacts import input_fingerprint, write_text_atomic
 from src.schemas.document_schemas import field_root
 

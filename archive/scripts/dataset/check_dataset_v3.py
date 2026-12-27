@@ -16,7 +16,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from archive.scripts.dataset.plan_dataset_v3 import PLAN, REFERENCE_DATE
-from src.extraction import _CONFIRMATION, _FULL_CARD, _numbers_in, invalid_format, join_digit_groups
+from src.extraction.fields import _CONFIRMATION, _FULL_CARD, _numbers_in, invalid_format, join_digit_groups
 from src.main import LABEL_ADAPTER
 from src.schemas.document_schemas import FIELDS_BY_TYPE
 
@@ -197,7 +197,7 @@ def main():
         print(f"пар Jev ({args.split}): {len(variants) // 2}, оба кандидата проходят Python")
     if args.score_trace:
         from scripts.shared.audit_jev import read_latest
-        from src.detection_metrics import calculate_detection_metrics
+        from src.evaluation.detection import calculate_detection_metrics
 
         planned_paths = {card["case_id"]: card["failure_hypothesis"]["path"] for card in plan
                          if card["split"] == args.split and card.get("failure_hypothesis", {}).get("stage") == "jev_natural"}

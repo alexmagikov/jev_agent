@@ -11,7 +11,7 @@ import pytest
 
 from scripts.shared.measure_request_sizes import jev_body
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionProposal
+from src.extraction.fields import ExtractionProposal
 from src.schemas.document_schemas import InvoiceFields, TransferFields
 
 
@@ -30,10 +30,12 @@ def archived_verifier(monkeypatch):
     original_import = builtins.__import__
 
     def archive_import(name, *args, **kwargs):
+        if name == "src.client":
+            return original_import("src.providers.jev", *args, **kwargs)
         if name == "src.field_rules":
             return rules
         if name == "src.extraction":
-            extraction = original_import(name, *args, **kwargs)
+            extraction = original_import("src.extraction.fields", *args, **kwargs)
             templates = json.loads((SNAPSHOT / "form_templates.json").read_text())
             return types.SimpleNamespace(**{**vars(extraction), "get_template": templates.__getitem__})
         return original_import(name, *args, **kwargs)

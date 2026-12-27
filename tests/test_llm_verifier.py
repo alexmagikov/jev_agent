@@ -5,9 +5,9 @@ import asyncio
 import pytest
 
 from src.cases.document_type import DocumentMessage
-from src.llm import LLMResponseError
-from src.llm_verifier import VERIFIER_PROMPT, LLMDecisionClient
-from src.verification import NoulQuestion, VerificationQuestions, VerificationResponse, VerificationState
+from src.providers.llm import LLMResponseError
+from src.verification.llm import VERIFIER_PROMPT, LLMDecisionClient
+from src.verification.checks import NoulQuestion, VerificationQuestions, VerificationResponse, VerificationState
 
 QUESTIONS = VerificationQuestions({
     "amount_rub::value_wrong": NoulQuestion(instructions={"question": "Is amount wrong?"},
@@ -69,7 +69,7 @@ def test_budgeted_transport_captures_response_and_never_resends():
     import json
     from types import MethodType
 
-    from src.request_budget import APICallBudget, APICallBudgetError, BudgetedExtractor, budgeted_llm_verifier
+    from src.providers.budget import APICallBudget, APICallBudgetError, BudgetedExtractor, budgeted_llm_verifier
     from src.settings import LLMSettings
 
     raw = json.dumps({"answers": [{"key": key, "noul": .2} for key in QUESTIONS.root]})
@@ -85,7 +85,7 @@ def test_budgeted_transport_captures_response_and_never_resends():
 
     async def run():
         from unittest.mock import patch
-        from src.llm import AsyncLLMExtractor
+        from src.providers.llm import AsyncLLMExtractor
 
         settings = LLMSettings(_env_file=None, LLM_MODEL="fake-luna", LLM_API_KEY="fake",
                                LLM_RESPONSE_FORMAT="json_object",

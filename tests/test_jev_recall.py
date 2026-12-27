@@ -3,11 +3,11 @@
 import pytest
 
 from src.cases.document_type import DocumentMessage
-from src.extraction import ExtractionProposal, prepare_fields, requisite_source_candidates, unaccounted_user_numbers
-from src.field_rules import APPROXIMATE_VALUE_RULE, RECIPIENT_NAME_RULE
-from src.llm import build_extraction_prompt
+from src.extraction.fields import ExtractionProposal, prepare_fields, requisite_source_candidates, unaccounted_user_numbers
+from src.extraction.rules import APPROXIMATE_VALUE_RULE, RECIPIENT_NAME_RULE
+from src.providers.llm import build_extraction_prompt
 from src.schemas.document_schemas import InvoiceFields
-from src.verification import build_verification_questions
+from src.verification.checks import build_verification_questions
 
 # K024 coverage dev: скидка в той же реплике, модель её не учла, Jev не заметил (0,48–0,61).
 DISCOUNT = ("Счёт ООО Золотое поле: палатки — 3 шт. по 12 400 руб., мониторы — 1 шт. по 15 800 руб. "
