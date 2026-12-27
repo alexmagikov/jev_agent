@@ -68,6 +68,8 @@ class LunaTypedClient:
 
 
 class JevTypedClient:
+    """Передать словари вопросов SDK и вернуть ответы Noul или Choice."""
+
     def __init__(self, decision):
         self.decision = decision
 
@@ -77,6 +79,8 @@ class JevTypedClient:
 
 
 class CaptureBase:
+    """Запомнить контекст и первый ответ базовой проверки для дополнительных проверок."""
+
     def __init__(self, client):
         self.client = client
         self.name = client.name
@@ -106,6 +110,7 @@ def specialist_requests(messages, document_type, proposal, prepared, base):
 
 
 def checked_answers(questions, answers):
+    """Проверить полноту и формат ответов на вопросы Noul и Choice."""
     if questions.keys() != answers.keys():
         raise VerificationError("Incomplete or unexpected hybrid answers")
     try:
@@ -125,14 +130,20 @@ def checked_answers(questions, answers):
 
 
 def specialists_score(entries):
+    """Вернуть максимальную оценку ошибки и детализацию дополнительных проверок."""
     if not entries:
         return None, {}
     scores = {}
     if "choice" in entries:
-        r = entries["choice"]
-        probs = probabilities(r["response"]["answers"]["comparison"],
-                              r["request"]["questions"]["comparison"]["criteria"])
-        scores["choice"] = sum(p for k, p in probs.items() if k not in ("keep", "unknown"))
+        choice_entry = entries["choice"]
+        choice_probabilities = probabilities(
+            choice_entry["response"]["answers"]["comparison"],
+            choice_entry["request"]["questions"]["comparison"]["criteria"],
+        )
+        scores["choice"] = sum(
+            probability for outcome, probability in choice_probabilities.items()
+            if outcome not in ("keep", "unknown")
+        )
     if "calc" in entries:
         scores["calc"] = error_probability(entries["calc"]["response"]["answers"][CALC_KEY]["noul"], NOUL_SEMANTICS)
     if "lines" in entries:
@@ -142,12 +153,14 @@ def specialists_score(entries):
 
 @dataclass
 class HybridResult:
+    """Замечания, оценки корневых полей и исходные ответы гибридной проверки."""
     remarks: list[Remark]
     scores: dict[str, float]
     raw: dict
 
 
 class HybridVerifier:
+    """Дополнить базовую проверку проверками формулы и отдельных позиций счёта."""
     def __init__(self, baseline, typed):
         self.baseline = baseline
         self.typed = typed

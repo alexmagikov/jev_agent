@@ -10,14 +10,17 @@ from src.run_artifacts import write_text_atomic
 
 
 def read_json(path):
+    """Прочитать JSON-файл в кодировке UTF-8."""
     return json.loads(path.read_text(encoding="utf-8"))
 
 
 def write_json(path, value):
+    """Атомарно сохранить JSON, отклоняя бесконечности и NaN."""
     write_text_atomic(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n", path)
 
 
 def load_jsonl(path):
+    """Прочитать непустые строки JSONL в порядке их записи."""
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
@@ -47,18 +50,23 @@ class ResearchJournal:
 
     @contextmanager
     def phase(self, phase):
-        old = self.current_phase
+        """Привязать запросы к этапу и восстановить прежний этап при выходе."""
+        previous_phase = self.current_phase
         self.current_phase = phase
         try:
             yield
         finally:
-            self.current_phase = old
+            self.current_phase = previous_phase
 
     async def on_request(self, request):
         if self.trial is None or self.current_phase is None or request.method != "POST":
             raise RuntimeError("Unexpected call outside a budgeted research phase")
-        independent = self.current_phase == "independent_extraction"
-        if self.used >= self.maximum or independent and self.independent >= self.independent_maximum:
+        is_independent_extraction = self.current_phase == "independent_extraction"
+        total_budget_exhausted = self.used >= self.maximum
+        independent_budget_exhausted = (
+            is_independent_extraction and self.independent >= self.independent_maximum
+        )
+        if total_budget_exhausted or independent_budget_exhausted:
             raise APICallBudgetError(f"Budget exhausted for {self.current_phase}")
         body = (await request.aread()).decode("utf-8")
         number = self.used + 1
@@ -67,7 +75,7 @@ class ResearchJournal:
                 "method": request.method, "url": str(request.url), "request_body": body, "response": None}
         write_json(path, data)
         self.used = number
-        self.independent += independent
+        self.independent += is_independent_extraction
         # Header credentials and session IDs are never serialized.
         request.extensions["research_request"] = (path, data, perf_counter())
 
@@ -88,6 +96,7 @@ class ResearchJournal:
 
 
 class ResearchExtractor(AsyncLLMExtractor):
+    """Помечать запрос классификации соответствующим этапом исследовательского журнала."""
     def __init__(self, settings, journal, **kwargs):
         super().__init__(settings, **kwargs)
         self.journal = journal

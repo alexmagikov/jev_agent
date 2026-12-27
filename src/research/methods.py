@@ -84,11 +84,13 @@ def differing_paths(document_type, first, second):
 
 
 def allowed_paths(fields):
+    """Перечислить корневые поля и доступные атрибуты позиций заказа."""
     items = fields.get("items", {}).get("value") or []
     return [*fields, *(f"items[{i}].{key}" for i in range(len(items)) for key in ATTRIBUTES)]
 
 
 def binary_verdict(method, fields, paths, reasons=None):
+    """Представить список спорных полей как вердикт с бинарными оценками."""
     reasons = reasons or {}
     remarks = [Remark(path, "disagreement" if method == "P2" else "whole_document",
                       1.0, method, reasons.get(path, "Проверь значение и его статус по диалогу."))
@@ -118,10 +120,12 @@ class CaptureDecision:
 
 
 def prompt_input(messages, document_type):
+    """Сериализовать диалог и тип документа для исследовательского запроса."""
     return {"document_type": document_type, "messages": [m.model_dump(mode="json") for m in messages]}
 
 
 async def first_verdict(method, messages, dt, proposal, prepared, llm, verifier, phase, threshold):
+    """Получить первую оценку черновика способом, заданным методом эксперимента."""
     fields = prepared.model_dump(mode="json")
     if method == "P0":
         return binary_verdict(method, fields, [])
@@ -179,6 +183,7 @@ async def first_verdict(method, messages, dt, proposal, prepared, llm, verifier,
 
 
 async def resolve_disagreements(messages, dt, proposal, prepared, verdict, llm):
+    """Разрешить различия двух извлечений и объединить исправления с первым черновиком."""
     language = llm.settings.prompt_language
     paths = plan_repair(proposal, [r.path for r in verdict.remarks])
     roots = repair_roots(paths)
@@ -195,6 +200,7 @@ async def resolve_disagreements(messages, dt, proposal, prepared, verdict, llm):
 
 @dataclass
 class Trial:
+    """Сохранить исходный черновик, вердикты, итоговый документ и статус обработки."""
     decision: dict | None = None
     seed_proposal: dict | None = None
     initial: dict | None = None
@@ -205,6 +211,7 @@ class Trial:
 
 
 def render(case_id, decision, messages, proposal, fields, remarks=(), *, verified=False):
+    """Собрать итоговый документ с результатом программной и смысловой проверки."""
     reviewed = _review_candidate(proposal, fields, list(remarks), messages, decision.document_type)
     fields, validation = reviewed
     if remarks:

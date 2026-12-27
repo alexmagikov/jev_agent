@@ -1,3 +1,5 @@
+"""Клиент модели решений Jev, обработка ошибок SDK и учёт использования."""
+
 from dataclasses import dataclass
 from time import perf_counter
 
@@ -18,6 +20,7 @@ class DecisionModelRateLimitError(DecisionModelError):
 @dataclass
 class DecisionUsage:
     # Это вызовы SDK: его внутренние HTTP-повторы здесь не наблюдаются.
+    """Учёт вызовов SDK, токенов и времени работы клиента модели решений."""
     sdk_calls: int = 0
     responses: int = 0
     # Ответы сервера с HTTP-ошибкой (включая 429): вызов отклонён и не тарифицируется.
@@ -29,6 +32,7 @@ class DecisionUsage:
 
 
 def decision_sdk_options(settings: DecisionModelSettings, *, max_retries: int | None = None) -> dict:
+    """Подготовить параметры SDK из настроек подключения модели решений."""
     return {
         "api_key": settings.api_key.get_secret_value(),
         "base_url": settings.base_url,
@@ -56,6 +60,7 @@ class DecisionModelClient:
         questions: BaseModel,
         response_model: type[ResponseT],
     ) -> ResponseT:
+        """Отправить общий контекст и вопросы, учесть расход и проверить схему ответа."""
         started = perf_counter()
         self.usage.sdk_calls += 1
         try:

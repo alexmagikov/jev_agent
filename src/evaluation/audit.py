@@ -72,6 +72,7 @@ def first_verdict_rows(records, labels):
 
 
 def calculate_detection_metrics(records, labels, *, reviews=()):
+    """Оценить обнаружение ошибок по первому вердикту и независимой разметке."""
     rows, skipped = first_verdict_rows(records, labels)
     thresholds = {r['threshold'] for r in rows}
     if len(thresholds) > 1:

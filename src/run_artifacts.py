@@ -18,12 +18,14 @@ def write_text_atomic(contents: str, path: Path) -> None:
 
 
 def write_results(results, path: Path) -> None:
+    """Записать результаты в JSONL с сохранением пустых полей документа."""
     contents = "".join(result.model_dump_json(exclude_none=not hasattr(result, "fields")) + "\n"
                        for result in results)
     write_text_atomic(contents, path)
 
 
 def write_errors(errors: list[dict[str, str]], path: Path) -> None:
+    """Атомарно сохранить ошибки обработки по одной записи на строку."""
     write_text_atomic("".join(json.dumps(error, ensure_ascii=False) + "\n" for error in errors), path)
 
 
@@ -41,10 +43,12 @@ def public_settings(settings) -> dict | None:
 
 
 def input_fingerprint(path: Path) -> dict[str, str]:
+    """Вернуть абсолютный путь и SHA-256 исходных байтов файла."""
     return {"path": str(path.resolve()), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
 
 
 class RunArtifacts:
+    """Создать отдельный каталог запуска и публиковать согласованные контрольные точки."""
     def __init__(self, output: Path, config: dict):
         if output.name in {"config.json", "metrics.json", "run.json"}:
             raise ValueError("Имя результата занято служебным артефактом запуска")

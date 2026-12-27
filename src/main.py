@@ -1,3 +1,5 @@
+"""CLI: выбрать данные, запустить обработку и сохранить результаты и метрики."""
+
 import asyncio
 import json
 import logging
@@ -571,11 +573,14 @@ def configure_logging(debug: bool) -> None:
 
 
 class DatasetParser(ArgumentParser):
+    """Преобразует папку датасета в пути файлов и выбирает фильтр выборки."""
+
     def parse_args(self, args=None, namespace=None):
         options = super().parse_args(args, namespace)
-        if options.dataset is not None and (options.input is not None or options.labels is not None):
+        explicit_files = options.input is not None or options.labels is not None
+        if options.dataset is not None and explicit_files:
             self.error("--dataset нельзя сочетать с --input или --labels")
-        if options.dataset is None and options.input is None and options.labels is None:
+        if options.dataset is None and not explicit_files:
             options.dataset = DEFAULT_DATASET
         if options.dataset is not None:
             options.input = options.dataset / "cases.jsonl"
@@ -584,7 +589,8 @@ class DatasetParser(ArgumentParser):
             options.input = options.input or DEFAULT_INPUT_PATH
             options.labels = options.labels or DEFAULT_LABELS_PATH
         if options.split is None:
-            options.split = "test" if options.dataset and options.dataset.name == "test" else "dev"
+            is_test_folder = options.dataset is not None and options.dataset.name == "test"
+            options.split = "test" if is_test_folder else "dev"
         return options
 
 

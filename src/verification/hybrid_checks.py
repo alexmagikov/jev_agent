@@ -49,6 +49,7 @@ BLIND_CRITERIA = {
 
 
 def expression_tree(expression):
+    """Преобразовать проверенное арифметическое выражение в дерево для верификатора."""
     def visit(node):
         if isinstance(node, ast.BinOp):
             return [type(node.op).__name__, visit(node.left), visit(node.right)]
@@ -64,6 +65,7 @@ def expression_tree(expression):
 
 def request(job, primitive):
     # Read candidate and dialogue only. No labels, case id, pair variant or target mechanism.
+    """Собрать вопрос о сумме для указанного варианта проверки."""
     prepared = job["prepared"]
     checks = job["questions"]
     amount = next(q["instructions"]["field"] for key, q in checks.items() if key.startswith("amount_rub::"))
@@ -94,6 +96,7 @@ def request(job, primitive):
 
 
 def probabilities(answer, criteria):
+    """Проверить классы Choice и нормализовать оценки с допуском на округление."""
     result = answer["probabilities"]
     if set(result) != set(criteria) or not all(0 <= p <= 1 for p in result.values()):
         raise ValueError("Choice returned invalid class probabilities")
@@ -126,6 +129,7 @@ def reassign_adjustment(tree):
 
 
 def contrastive_request(job, _):
+    """Сопоставить исходную формулу с альтернативными областями применения корректировки."""
     state, _ = request(job, "choice")
     current = state["candidate"]
     formula = current["formula"]
@@ -159,6 +163,7 @@ def op(node, *names):
 
 
 def rate_operand(node):
+    """Найти операнд ставки в выражении увеличения или уменьшения на процент."""
     if op(node, "Add", "Sub") and node[1] == {"literal": 100} and isinstance(node[2], dict):
         return node[2].get("operand")
     if op(node, "Add") and node[2] == {"literal": 100} and isinstance(node[1], dict):
@@ -198,6 +203,7 @@ def noul(instructions, yes, no):
 
 
 def line_payload(job):
+    """Собрать проверки соответствия позиций счёта компонентам итоговой суммы."""
     state, _ = request(job, "choice")
     formula = state["candidate"]["formula"]
     if not formula:
@@ -241,6 +247,7 @@ def line_payload(job):
 
 
 def line_scores(entry):
+    """Получить оценки пропусков, лишних компонентов и применения процентов к позициям."""
     state, questions = (entry["request"][key] for key in ("state", "questions"))
     answers = entry["response"]["answers"]
     terms = state["additive_components"]

@@ -6,6 +6,7 @@ NOUL_SEMANTICS = 'correctness'
 
 
 def error_probability(noul, semantics=NOUL_SEMANTICS):
+    """Привести оценку Noul к оценке ошибки с учётом полярности ответа."""
     if type(noul) not in (int, float) or not isfinite(noul) or not 0 <= noul <= 1:
         raise ValueError('Invalid noul probability')
     if semantics == 'correctness':

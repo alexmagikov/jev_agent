@@ -16,20 +16,25 @@ class APICallBudgetError(RuntimeError):
 
 @dataclass
 class APICallBudget:
+    """Общий счётчик HTTP-попыток, включая сетевые повторы разных клиентов."""
+
     maximum: int
     used: int = 0
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if self.maximum < 1:
             raise ValueError("Бюджет должен быть положительным")
 
-    def spend(self):
+    def spend(self) -> None:
+        """Зарезервировать одну попытку перед отправкой запроса."""
         if self.used >= self.maximum:
             raise APICallBudgetError("Бюджет API-вызовов исчерпан")
         self.used += 1
 
 
 class BudgetedExtractor(AsyncLLMExtractor):
+    """Извлекающая LLM, списывающая бюджет перед каждой HTTP-попыткой."""
+
     def __init__(self, settings, budget, **kwargs):
         super().__init__(settings, **kwargs)
         self.budget = budget
@@ -42,6 +47,7 @@ class BudgetedExtractor(AsyncLLMExtractor):
 
 
 def budgeted_llm_verifier(settings, budget, *, retries):
+    """Создать генеративный верификатор с общим бюджетом запросов и заданными повторами."""
     settings = settings.model_copy(update={"max_retries": retries, "rate_limit_retries": retries})
     return LLMDecisionClient(BudgetedExtractor(settings, budget), name=settings.model, capture_response=True)
 
@@ -54,7 +60,8 @@ class BudgetedDecisionModel(DecisionModelClient):
             raise ValueError("Число сетевых повторов должно быть от 0 до 5")
         options = decision_sdk_options(settings, max_retries=0)
         super().__init__(options.pop("api_key"), sdk_options=options, name=settings.model)
-        self.budget, self.api_retries = budget, api_retries
+        self.budget = budget
+        self.api_retries = api_retries
 
     async def ainvoke(self, state, questions, response_model):
         for retry in range(self.api_retries + 1):
@@ -65,8 +72,12 @@ class BudgetedDecisionModel(DecisionModelClient):
                 # Базовый клиент скрывает ответ API через raise ... from None.
                 # Контекст нужен только для политики повторов/остановки, не для отчётов.
                 cause = error.__cause__ or error.__context__
-                temporary = (isinstance(cause, TypeSafeAPIConnectionError)
-                             or isinstance(cause, TypeSafeAPIError) and (cause.status == 408 or cause.status >= 500))
-                if not temporary or retry == self.api_retries:
+                connection_failed = isinstance(cause, TypeSafeAPIConnectionError)
+                retryable_status = (
+                    isinstance(cause, TypeSafeAPIError)
+                    and (cause.status == 408 or cause.status >= 500)
+                )
+                attempts_exhausted = retry == self.api_retries
+                if attempts_exhausted or not (connection_failed or retryable_status):
                     raise error from cause
                 await asyncio.sleep(min(2 ** retry, 30))

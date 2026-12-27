@@ -1,3 +1,4 @@
+"""Классификация документа, извлечение, верификация и целевое исправление."""
 
 import logging
 from collections.abc import Callable

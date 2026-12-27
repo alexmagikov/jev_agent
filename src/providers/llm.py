@@ -147,6 +147,7 @@ def _validation_feedback(error: ValidationError, schema: dict) -> str:
 
 @dataclass
 class LLMUsage:
+    """Накопленные запросы, токены, сетевые повторы и время работы LLM."""
     requests: int = 0
     retries: int = 0
     rate_limit_errors: int = 0
@@ -569,6 +570,7 @@ def _python_changes(proposal: ExtractionProposal, checked: dict) -> dict:
 
 
 class AsyncLLMExtractor:
+    """Извлекать и исправлять документы с проверкой формата и ограничением повторов."""
     def __init__(self, settings: LLMSettings, *, client: httpx2.AsyncClient | None = None):
         self.settings = settings
         self._client = client
@@ -596,6 +598,7 @@ class AsyncLLMExtractor:
 
 
     async def aclose(self) -> None:
+        """Закрыть HTTP-клиент, если он создан самим экстрактором."""
         if self._owns_client and self._client is not None:
             await self._client.aclose()
             self._client = None

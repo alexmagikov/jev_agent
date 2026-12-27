@@ -26,22 +26,26 @@ DOMAIN_START = "Use the user's current applicable request"
 
 
 def state_for(messages, document_type):
+    """Собрать общий контекст диалога и правила выбранного типа документа."""
     rules = VERIFICATION_COMMON_RULE if document_type == "invoice_draft" else VERIFICATION_TRANSFER_RULE
     return VerificationState(messages=messages, document_type=document_type, rules=rules).model_dump(mode="json")
 
 
 def choice_state(state, introduction):
+    """Сменить инструкцию проверки, сохранив предметные правила контекста."""
     domain_rules = state["rules"][state["rules"].index(DOMAIN_START):]
     return {**state, "rules": introduction + " " + domain_rules}
 
 
 def c_split_questions(messages, document_type, proposal, fields):
+    """Сформировать исходные вопросы C-split для подготовленного документа."""
     return build_verification_questions(
         fields, proposal=proposal, document_type=document_type, messages=messages, architecture="c-split",
     ).model_dump(mode="json")
 
 
 def joined_questions(base, diagnostic):
+    """Объединить проверки статуса и содержимого в один вопрос на поле."""
     by_path = {}
     for key, question in base.items():
         path, kind = key.split("::", 1)
@@ -82,6 +86,7 @@ def joined_questions(base, diagnostic):
 
 
 def blind_status_questions(messages, document_type):
+    """Спросить о статусах полей по диалогу без предъявления черновика."""
     invoice = document_type == "invoice_draft"
     requests = {}
     for path, meaning in get_template(document_type)["fields"].items():
@@ -101,11 +106,13 @@ def blind_status_questions(messages, document_type):
 
 
 def choice_error(answer, correct):
+    """Преобразовать нормализованную оценку правильного варианта в оценку ошибки."""
     values = answer["probabilities"]
     return error_probability(values[correct] / sum(values.values()))
 
 
 def value_questions(base, prepared, status_answers=None):
+    """Оставить проверки значений для полей со статусом fillable."""
     applicable = {name for name, value in prepared.items() if value["status"] == "fillable"}
     if status_answers is not None:
         applicable = {name for name in applicable if max(
@@ -134,6 +141,7 @@ def prepared_plan(method, messages, document_type, proposal, fields, *, status_a
 
 
 async def evaluate(method, messages, document_type, proposal, fields, client, phase):
+    """Выполнить этапы выбранной архитектуры и вернуть оценки полей вместе с ответами."""
     if method not in ARCHITECTURES:
         raise ValueError(f"Unknown decision architecture: {method}")
     if method == "A1":

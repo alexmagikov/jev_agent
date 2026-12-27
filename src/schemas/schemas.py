@@ -1,3 +1,5 @@
+"""Общие типы документов, выборок и ответов модели решений."""
+
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field

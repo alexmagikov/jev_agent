@@ -293,6 +293,7 @@ def target_path_matches(document_type: str, path: str, expected: JsonRow, actual
 
 
 def exact_document(expected: JsonRow, actual: JsonRow | None, *, allow_aliases: bool = False) -> bool:
+    """Сопоставить тип документа, статусы и значения всех ожидаемых полей."""
     if actual is None or actual["document_type"] != expected["document_type"]:
         return False
     target, predicted = expected["fields"], actual.get("fields", {})

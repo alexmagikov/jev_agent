@@ -43,12 +43,14 @@ NUMERIC_FOCUS_RULE = (
 )
 
 def verifier_noul_semantics(architecture: VerifierArchitecture) -> Literal["correctness", "error"]:
+    """Вернуть полярность Noul: для negative оценивается ошибка, для остальных — корректность."""
     if architecture not in FIRST_VERDICT_ARCHITECTURES:
         raise ValueError(f"Unknown verifier architecture: {architecture}")
     return "error" if architecture == "c-split-negative" else "correctness"
 
 
 def negative_state_rules(rules: str) -> str:
+    """Заменить инструкцию полярности, проверив единственность исходной формулировки."""
     old = ("A high probability means the candidate is correct for instructions.question. "
            "Answer true when the candidate satisfies this question and false otherwise. ")
     if rules.count(old) != 1:

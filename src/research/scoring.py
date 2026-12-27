@@ -59,6 +59,7 @@ def calibration(points):
 
 
 def binary_metrics(points, threshold):
+    """Посчитать TP, FP, FN и TN по парам (оценка ошибки, эталонная ошибка)."""
     tp = sum(p >= threshold and error for p, error in points)
     fp = sum(p >= threshold and not error for p, error in points)
     positives = sum(error for _, error in points)
@@ -66,6 +67,7 @@ def binary_metrics(points, threshold):
 
 
 def probability_metrics(points, threshold, probabilistic, *, sweep=True):
+    """Дополнить пороговые метрики оценками ранжирования и dev-подбором порога."""
     result = binary_metrics(points, threshold)
     if probabilistic:
         result.update(ranking_metrics(points), calibration=calibration(points))
@@ -374,6 +376,7 @@ def primary_mcnemar(methods, planned_methods):
 
 
 def build_reports(rows, labels, requests, config, catalogue):
+    """Объединить результаты испытаний, разметку и расходы по методам и раундам."""
     grouped, by_run, stats = defaultdict(list), defaultdict(list), defaultdict(lambda: defaultdict(dict))
     labels = {row["case_id"]: row for row in labels}
     sweep = config.get("split", "dev") == "dev"

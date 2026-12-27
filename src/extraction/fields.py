@@ -340,6 +340,7 @@ def _calculate(
     plan: Calculation, indexed: dict[str, DocumentMessage], target: str, *, source_path: str,
     confirmed: set[str] = frozenset(), allow_word_counts: bool = False,
 ) -> tuple[float, str]:
+    """Проверить источники операндов и вычислить выражение в ограниченной арифметике."""
     values: dict[str, Decimal] = {}
     for index, operand in enumerate(plan.operands):
         _check_source(operand.source, indexed, path=f"{source_path}.operands[{index}].source", confirmed=confirmed)
@@ -1058,6 +1059,7 @@ def amount_depends_on_unverified_items(proposal: ExtractionProposal, bad_roots: 
 
 
 def dependent_amount_issue(stage: str) -> ValidationIssue:
+    """Создать замечание к итогу, зависящему от неподтверждённых позиций."""
     return ValidationIssue(
         path="amount_rub", stage=stage, code="unverified_dependency",
         message="Вычисляемая сумма требует проверки: данные позиций не подтверждены.",

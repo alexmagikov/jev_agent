@@ -1,3 +1,5 @@
+"""Настройки приложения из окружения и ограничения допустимых значений."""
+
 from datetime import date
 from urllib.parse import urlsplit
 from typing import Literal
@@ -16,6 +18,7 @@ def _validate_base_url(value: str, env_name: str) -> str:
 
 
 class DecisionModelSettings(BaseSettings):
+    """Настройки подключения модели решений из переменных DECISION_*."""
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     api_key: SecretStr = Field(min_length=1, validation_alias=AliasChoices("DECISION_API_KEY", "JEV_API_KEY"))
@@ -99,6 +102,7 @@ class LLMSettings(BaseSettings):
 
 
 class PipelineSettings(BaseSettings):
+    """Порог замечаний и ограничения попыток обработки документа."""
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     max_attempts: int = Field(default=2, ge=1, le=3, validation_alias="EXTRACTION_MAX_ATTEMPTS")
