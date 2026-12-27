@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 
 from src.cases.document_type import DocumentMessage
 from src.providers.jev import decision_sdk_options, DecisionModelClient, DecisionUsage
-from src.schemas.document_schemas import DocumentResult
+from src.schemas.document_schemas import DocumentResult, ResultBase
 from src.extraction.fields import validate_messages
 from src.providers.llm import AsyncLLMExtractor, LLMUsage
 from src.evaluation.metrics import AcceptanceMetrics, FieldMetrics, MetricsReport, calculate_metrics
@@ -24,10 +24,19 @@ from src.settings import DecisionModelSettings, LLMSettings, PipelineSettings
 from src.run_artifacts import RunArtifacts, input_fingerprint, public_settings
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-LABEL_ADAPTER = TypeAdapter(DocumentResult)
 
-DEFAULT_INPUT_PATH = PROJECT_ROOT / "data/archive/challenge/cases_challenge.jsonl"
-DEFAULT_LABELS_PATH = PROJECT_ROOT / "data/archive/challenge/labels_challenge.jsonl"
+
+class NoDocumentReference(ResultBase):
+    """В Test отсутствие запроса на документ размечено без текстового пояснения."""
+    document_type: Literal["none"]
+    fields: dict[str, object] = Field(max_length=0)
+
+
+LABEL_ADAPTER = TypeAdapter(DocumentResult | NoDocumentReference)
+
+DEFAULT_DATASET = PROJECT_ROOT / "data/ru-banking-dialogues/dev"
+DEFAULT_INPUT_PATH = DEFAULT_DATASET / "cases.jsonl"
+DEFAULT_LABELS_PATH = DEFAULT_DATASET / "labels.jsonl"
 DEFAULT_OUTPUT_PATH = PROJECT_ROOT / "outputs" / "document_types.jsonl"
 DEFAULT_FULL_OUTPUT_PATH = PROJECT_ROOT / "outputs" / "predictions.jsonl"
 DEFAULT_LLM_ONLY_OUTPUT_PATH = PROJECT_ROOT / "outputs" / "predictions.llm-only.jsonl"
@@ -561,16 +570,36 @@ def configure_logging(debug: bool) -> None:
     project.setLevel(logging.DEBUG if debug else logging.INFO)
 
 
+class DatasetParser(ArgumentParser):
+    def parse_args(self, args=None, namespace=None):
+        options = super().parse_args(args, namespace)
+        if options.dataset is not None and (options.input is not None or options.labels is not None):
+            self.error("--dataset нельзя сочетать с --input или --labels")
+        if options.dataset is None and options.input is None and options.labels is None:
+            options.dataset = DEFAULT_DATASET
+        if options.dataset is not None:
+            options.input = options.dataset / "cases.jsonl"
+            options.labels = options.dataset / "labels.jsonl"
+        else:
+            options.input = options.input or DEFAULT_INPUT_PATH
+            options.labels = options.labels or DEFAULT_LABELS_PATH
+        if options.split is None:
+            options.split = "test" if options.dataset and options.dataset.name == "test" else "dev"
+        return options
+
+
 def build_parser() -> ArgumentParser:
-    parser = ArgumentParser(
+    parser = DatasetParser(
         description="Обработка документов с проверкой Jev (full) или только LLM (llm-only)."
     )
-    parser.add_argument("--input", type=Path, default=DEFAULT_INPUT_PATH)
+    parser.add_argument("--dataset", type=Path, metavar="DIR",
+                        help="Папка с cases.jsonl и labels.jsonl. По умолчанию data/ru-banking-dialogues/dev.")
+    parser.add_argument("--input", type=Path, help="Путь к файлу диалогов вместо --dataset.")
     parser.add_argument("--output", type=Path, default=None,
                         help="Имя результата; каждый запуск создаёт <имя>.runs/<run_id>/ рядом. "
                              "По умолчанию outputs/document_types.jsonl, predictions.jsonl (full) "
                              "или predictions.llm-only.jsonl (llm-only); фактический путь печатается в консоли.")
-    parser.add_argument("--labels", type=Path, default=DEFAULT_LABELS_PATH)
+    parser.add_argument("--labels", type=Path, help="Путь к файлу эталонов вместо --dataset.")
     parser.add_argument("--mode", choices=("classification", "full", "llm-only"), default="full")
     parser.add_argument("--classifier", choices=("jev", "llm"),
                         help="Для --mode classification выбрать только определение типа через DECISION_* "
@@ -594,8 +623,7 @@ def build_parser() -> ArgumentParser:
     parser.add_argument(
         "--split",
         choices=("dev", "test", "all"),
-        default="dev",
-        help="Выборка для обработки; по умолчанию dev.",
+        help="Фильтр внутри файла. По умолчанию dev, для папки test — test.",
     )
     return parser
 

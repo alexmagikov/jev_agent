@@ -62,18 +62,26 @@ DECISION_MODEL=typesafe/jev
 
 `case_id` уникален в файле; ID реплик уникальны внутри диалога.
 Эталонные результаты хранятся отдельно и **не передаются моделям**.
-Текущий CLI требует соответствующий `--labels` для расчёта метрик.
+В `src.main` укажите папку с файлами `cases.jsonl` и `labels.jsonl` через
+`--dataset`. По умолчанию используется Dev. Для Test передайте
+`--dataset data/ru-banking-dialogues/test`. По имени папки `test` CLI выбирает
+фильтр `test`, для других папок — `dev`. Параметр `--split` задаёт фильтр явно.
+Если файлы названы иначе, укажите `--input` и `--labels` вместо `--dataset`.
 
 | Набор                                            | Диалоги                    | Эталоны                     | Кейсов |
 | ----------------------------------------------------- | --------------------------------- | ---------------------------------- | -----------: |
-| challenge (по умолчанию) | `data/archive/challenge/cases_challenge.jsonl` | `data/archive/challenge/labels_challenge.jsonl` | 104 |
+| Dev (по умолчанию) | `data/ru-banking-dialogues/dev/cases.jsonl` | `data/ru-banking-dialogues/dev/labels.jsonl` | 50 |
+| Test | `data/ru-banking-dialogues/test/cases.jsonl` | `data/ru-banking-dialogues/test/labels.jsonl` | 150 |
+| challenge | `data/archive/challenge/cases_challenge.jsonl` | `data/archive/challenge/labels_challenge.jsonl` | 104 |
 | evaluation50 | `data/archive/evaluation50/cases_evaluation50.jsonl` | `data/archive/evaluation50/labels_evaluation50.jsonl` | 50 |
 | Исходный                                      | `data/archive/original/cases.jsonl`              | `data/archive/original/labels.jsonl`              |           41 |
 | Расширенный v2                             | `data/archive/v2/cases_v2.jsonl`           | `data/archive/v2/labels_v2.jsonl`           |           81 |
 | tricky35                                              | `data/archive/tricky35/cases_tricky35.jsonl`     | `data/archive/tricky35/labels_tricky35.jsonl`     |           35 |
 
-Итоговые эксперименты выполнены на challenge и evaluation50. Остальные наборы
-использовались при разработке и остаются регрессионными данными для тестов.
+Основная серия Natural проведена на Test. CLI читает исходные эталоны из
+`labels.jsonl`. При подсчёте опубликованных результатов дополнительно учтены
+[допустимые варианты ответов](../data/ru-banking-dialogues/test/accepted-values.jsonl).
+Наборы challenge и evaluation50 использовались в ранних экспериментах.
 Описание сценариев и разметки — в [data/README.md](../data/README.md),
 challenge — в [data/archive/challenge/challenge.md](../data/archive/challenge/challenge.md), длинных диалогов —
 в [data/archive/tricky35/tricky35.md](../data/archive/tricky35/tricky35.md).

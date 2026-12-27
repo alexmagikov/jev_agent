@@ -163,8 +163,24 @@
 ## Быстрый старт
 
 Нужны **Python 3.14+** и **uv**. Выполняйте команды из корня репозитория,
-где лежит `pyproject.toml`. Примеры запуска обрабатывают один диалог из
-`challenge` и могут расходовать платную квоту API.
+где лежит `pyproject.toml`. Примеры запуска обрабатывают один диалог
+и могут расходовать платную квоту API.
+
+### Выбор данных
+
+По умолчанию CLI использует [Dev](data/ru-banking-dialogues/dev/) из 50 диалогов.
+Параметр `--dataset` задаёт папку с диалогами `cases.jsonl` и эталонами
+`labels.jsonl`. Для смены выборки замените путь в примерах ниже.
+
+| Выборка | Аргумент |
+|---|---|
+| Dev, 50 диалогов | `--dataset data/ru-banking-dialogues/dev` |
+| Test, 150 диалогов | `--dataset data/ru-banking-dialogues/test` |
+| Исходные кейсы курса, 41 диалог | `--dataset data/archive/original --split all` |
+
+Для файлов с другими именами укажите `--input` и `--labels` вместо `--dataset`.
+Параметр `--split` фильтрует строки внутри файла. Для папки `test` автоматически
+выбирается `test`, для остальных папок — `dev`.
 
 ### 1. Установить зависимости
 
@@ -200,7 +216,8 @@ JSON и типы полей в любом случае проверяются л
 
 ```bash
 uv run --locked python -m src.main \
-  --mode llm-only --split dev --limit 1 --fail-fast \
+  --mode llm-only --dataset data/ru-banking-dialogues/dev \
+  --limit 1 --fail-fast \
   --output outputs/smoke-llm-only.jsonl
 ```
 
@@ -224,7 +241,9 @@ DECISION_WRONG_THRESHOLD=0.8
 
 ```bash
 uv run --locked python -m src.main \
-  --mode full --verifier decision --split dev --limit 1 --fail-fast \
+  --mode full --verifier decision \
+  --dataset data/ru-banking-dialogues/dev \
+  --limit 1 --fail-fast \
   --output outputs/smoke-full.jsonl
 ```
 
