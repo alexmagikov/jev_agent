@@ -249,6 +249,7 @@ notebooks/*
 /archive/*
 !/archive/configs/
 !/archive/experiments/
+!/archive/prompts/
 /docs/*
 !/docs/usage.md
 !/docs/earlier-runs.md

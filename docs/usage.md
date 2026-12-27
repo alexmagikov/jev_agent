@@ -482,8 +482,8 @@ scripts/
 
 Все вопросы, критерии и правила, которые получает Jev, с переводом на русский —
 в [docs/jev-prompts.md](../docs/jev-prompts.md). Исторические снимки промптов:
-[prompts/versions/jev-v1](../prompts/versions/jev-v1/README.md) — исходная точка
-отсчёта, [prompts/versions/jev-v2](../prompts/versions/jev-v2/README.md) — версия
+[archive/prompts/jev-v1](../archive/prompts/jev-v1/README.md) — исходная точка
+отсчёта, [archive/prompts/jev-v2](../archive/prompts/jev-v2/README.md) — версия
 с нормализацией единственного числа и другими уточнениями.
 Он содержит вопросы, критерии, общие правила и контекст их сборки.
 Собственный промпт извлекающей LLM в этот снимок не входил.
