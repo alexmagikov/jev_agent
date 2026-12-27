@@ -2,8 +2,8 @@ import asyncio
 
 import pytest
 
-from scripts.history.analyze_live_semantic_alternatives import b1_diagnostics, b2_contributions
-from scripts.history.run_live_semantic_alternatives import CappedBudget
+from archive.scripts.history.analyze_live_semantic_alternatives import b1_diagnostics, b2_contributions
+from archive.scripts.history.run_live_semantic_alternatives import CappedBudget
 from src.request_budget import APICallBudgetError
 from src.research_journal import read_json
 

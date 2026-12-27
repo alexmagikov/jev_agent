@@ -55,6 +55,6 @@
 
 ```bash
 run=experiments/extractor-verification-dev-20261206-r1
-.venv/bin/python -B -m scripts.history.analyze_extractor_verification_dev "$run" \
+.venv/bin/python -B -m archive.scripts.history.analyze_extractor_verification_dev "$run" \
   --reviews "$run/semantic-reviews.jsonl"
 ```

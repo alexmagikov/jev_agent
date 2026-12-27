@@ -13,11 +13,11 @@
 
 | Файл | Назначение |
 | --- | --- |
-| [scripts/history/run_research.py](../scripts/history/run_research.py) | Планирование, запуск dev, проверка SHA-256, восстановление и офлайн-пересчёт |
+| [archive/scripts/history/run_research.py](../archive/scripts/history/run_research.py) | Планирование, запуск dev, проверка SHA-256, восстановление и офлайн-пересчёт |
 | [src/research_methods.py](../src/research_methods.py) | Реализации P1–P3 и запуск всех шести методов на общих компонентах |
 | [src/research_journal.py](../src/research_journal.py) | HTTP-бюджет по фазам и журнал точных тел запросов и ответов |
 | [src/research_scoring.py](../src/research_scoring.py) | Итоговое качество, детекция, калибровка, статистика, расход и задержка |
-| [scripts/history/analyze_research_archive.py](../scripts/history/analyze_research_archive.py) | Воспроизводимый офлайн-анализ истории |
+| [archive/scripts/history/analyze_research_archive.py](../archive/scripts/history/analyze_research_archive.py) | Воспроизводимый офлайн-анализ истории |
 | [tests/test_research.py](../tests/test_research.py) | Тесты методов, HTTP-трассы, отсутствия утечки, бюджета, восстановления и статистики |
 | [docs/research-archive](research-archive/report.md) | Сводный отчёт, SVG-графики и машинно-читаемые данные |
 | [.gitignore](../.gitignore) | Разрешение на отслеживание новых исследовательских документов |
@@ -36,10 +36,10 @@
 
 ```bash
 .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_research.py
-.venv/bin/python -B -m scripts.history.run_research --sample controlled --scope first-verdict
-.venv/bin/python -B -m scripts.history.run_research --sample natural --scope first-verdict
-.venv/bin/python -B -m scripts.history.run_research --sample natural --scope end-to-end
-.venv/bin/python -B -m scripts.history.analyze_research_archive --output-dir .scratch/research-archive-new
+.venv/bin/python -B -m archive.scripts.history.run_research --sample controlled --scope first-verdict
+.venv/bin/python -B -m archive.scripts.history.run_research --sample natural --scope first-verdict
+.venv/bin/python -B -m archive.scripts.history.run_research --sample natural --scope end-to-end
+.venv/bin/python -B -m archive.scripts.history.analyze_research_archive --output-dir .scratch/research-archive-new
 ```
 
 Команды с `--live` выполняют реальные платные запросы. Укажите новый общий суффикс, чтобы отделить прогоны. Порог везде 0,8, число повторов 3. Лимиты включают небольшой резерв на прерванные попытки, а не являются прогнозом цены.
@@ -47,23 +47,23 @@
 ```bash
 tag="$(date -u +%Y%m%dT%H%M%SZ)"
 
-.venv/bin/python -B -m scripts.history.run_research --live --sample controlled --scope first-verdict \
+.venv/bin/python -B -m archive.scripts.history.run_research --live --sample controlled --scope first-verdict \
   --max-calls 480 --max-independent-calls 100 --output-dir "experiments/research-${tag}-controlled-first"
 
-.venv/bin/python -B -m scripts.history.run_research --live --sample natural --scope first-verdict \
+.venv/bin/python -B -m archive.scripts.history.run_research --live --sample natural --scope first-verdict \
   --max-calls 735 --max-independent-calls 150 --output-dir "experiments/research-${tag}-natural-first"
 
-.venv/bin/python -B -m scripts.history.run_research --live --sample natural --scope end-to-end --attempts 2 \
+.venv/bin/python -B -m archive.scripts.history.run_research --live --sample natural --scope end-to-end --attempts 2 \
   --max-calls 1720 --max-independent-calls 150 --output-dir "experiments/research-${tag}-natural-e2e"
 
-.venv/bin/python -B -m scripts.history.run_research --live --sample controlled --scope end-to-end --attempts 2 \
+.venv/bin/python -B -m archive.scripts.history.run_research --live --sample controlled --scope end-to-end --attempts 2 \
   --max-calls 1120 --max-independent-calls 100 --output-dir "experiments/research-${tag}-controlled-e2e"
 ```
 
 Для отдельного замера полной стоимости с новой классификацией и извлечением запустить дополнительный свежий end-to-end. Этот режим измеряет каждый метод от входного диалога, поэтому стартовые кандидаты могут различаться.
 
 ```bash
-.venv/bin/python -B -m scripts.history.run_research --live --sample natural --scope end-to-end --fresh --repeats 1 \
+.venv/bin/python -B -m archive.scripts.history.run_research --live --sample natural --scope end-to-end --fresh --repeats 1 \
   --max-calls 1850 --max-independent-calls 55 --output-dir "experiments/research-${tag}-fresh-e2e"
 ```
 
@@ -72,7 +72,7 @@ tag="$(date -u +%Y%m%dT%H%M%SZ)"
 Заполненные независимым разметчиком записи `manual_review_required` с полями `case_id`, `field`, `expected`, `predicted`, `equivalent` и `reason` сохранить в JSONL. Пересчитать без API и без изменения исходного отчёта.
 
 ```bash
-.venv/bin/python -B -m scripts.history.run_research \
+.venv/bin/python -B -m archive.scripts.history.run_research \
   --score-run "experiments/research-${tag}-natural-e2e" --reviews independent-review.jsonl \
   --output-dir "experiments/research-${tag}-natural-e2e-reviewed"
 ```

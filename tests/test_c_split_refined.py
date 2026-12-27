@@ -2,8 +2,8 @@
 import asyncio
 from collections import Counter
 
-from scripts.history.run_controlled_probes import DATA, load_jsonl, preflight
-from scripts.history.run_first_verdict import Capture, assert_text_only, rank_metrics
+from archive.scripts.history.run_controlled_probes import DATA, load_jsonl, preflight
+from archive.scripts.history.run_first_verdict import Capture, assert_text_only, rank_metrics
 from src.audit_scoring import round_error_scores
 from src.verification import VERIFIER_VARIANT, VERIFIER_ARCHITECTURES, verify_fields
 

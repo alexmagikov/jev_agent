@@ -249,7 +249,10 @@ notebooks/*
 /archive/*
 !/archive/configs/
 !/archive/experiments/
+!/archive/scripts/
 !/archive/prompts/
+!/archive/versions/
+/archive/versions/legacy/
 /docs/*
 !/docs/usage.md
 !/docs/earlier-runs.md

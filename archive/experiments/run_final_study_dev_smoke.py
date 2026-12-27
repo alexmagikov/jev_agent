@@ -11,7 +11,7 @@ from archive.experiments.final_study_transport import receipts
 from archive.experiments.run_final_study import (
     ARCHITECTURES, BASE_METHODS, ROOT, execute_round, fingerprints, model_settings, record_settings,
 )
-from scripts.history.run_research import DATA, Job
+from archive.scripts.history.run_research import DATA, Job
 from src.main import load_cases, load_labels
 from src.research_journal import read_json, write_json
 

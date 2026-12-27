@@ -5,7 +5,7 @@ from math import ceil, comb
 from random import Random
 from statistics import mean, median, stdev
 
-from scripts.history.run_controlled_probes import ranking_metrics
+from src.audit_scoring import ranking_metrics
 from src.metrics import calculate_metrics, exact_document, target_path_matches
 from src.research_methods import PROBABILISTIC
 from src.semantic_metrics import _metrics, compare_field, score_fields, snapshot

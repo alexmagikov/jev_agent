@@ -3,8 +3,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from scripts.history.jev_contrastive_study import contrastive_request, reassign_adjustment
-from scripts.history.jev_improvement_study import Budget, billing_rate, expression_tree, probabilities, request
+from archive.scripts.history.jev_contrastive_study import contrastive_request, reassign_adjustment
+from archive.scripts.history.jev_improvement_study import Budget, billing_rate, expression_tree, probabilities, request
 
 
 def candidate(expression):

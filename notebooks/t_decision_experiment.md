@@ -15,7 +15,7 @@
 Если каталог уже доступен в Colab или Kaggle, достаточно пути к нему. Для переноса из локального checkout выполните из корня проекта:
 
 ```bash
-.venv/bin/python -m scripts.history.t_decision_experiment --bundle /tmp/jev-colab
+.venv/bin/python -m archive.scripts.history.t_decision_experiment --bundle /tmp/jev-colab
 cd /tmp/jev-colab
 zip -qr /tmp/jev-colab.zip .
 ```
@@ -42,10 +42,10 @@ Controlled использует 15 пар, 30 кандидатов и 318 кор
 Smoke-тест проверяет по одному вопросу controlled и natural, затем трижды измеряет самый длинный вопрос 0.8B. Время загрузки, прогрев, задержки и пропускная способность сохраняются в `smoke-0.8B.json`. Из терминала с тем же Python-окружением и конфигурацией можно запустить этапы по отдельности.
 
 ```bash
-python -m scripts.history.t_decision_experiment --config notebook_config.json --stage runtime
-python -m scripts.history.t_decision_experiment --config notebook_config.json --stage smoke
-python -m scripts.history.t_decision_experiment --config notebook_config.json --stage benchmark --model 2B
-python -m scripts.history.t_decision_experiment --config notebook_config.json --stage experiment --model 4B
+python -m archive.scripts.history.t_decision_experiment --config notebook_config.json --stage runtime
+python -m archive.scripts.history.t_decision_experiment --config notebook_config.json --stage smoke
+python -m archive.scripts.history.t_decision_experiment --config notebook_config.json --stage benchmark --model 2B
+python -m archive.scripts.history.t_decision_experiment --config notebook_config.json --stage experiment --model 4B
 ```
 
 Для одноразовой сборки при отсутствии готового runtime добавьте `--allow-build` к первой команде. В CLI путь к распакованной готовой сборке задаётся полем `prebuilt_dir` в конфигурации.

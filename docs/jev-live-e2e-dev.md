@@ -83,7 +83,7 @@ HJ израсходовал на дополнительные компонент
 
 ```bash
 run_dir=experiments/jev-live-e2e-dev-20261205-r1
-.venv/bin/python -B -m scripts.history.analyze_live_e2e_dev \
+.venv/bin/python -B -m archive.scripts.history.analyze_live_e2e_dev \
   --run-dir "$run_dir" \
   --reviews "$run_dir/e2e-semantic-reviews.jsonl" \
   --output "$run_dir/recomputed-comparison.json"

@@ -10,7 +10,7 @@ import pytest
 from archive.experiments.final_study_analysis import group_delta
 from archive.experiments.final_study_transport import Budget, CURRENT, JournalTransport, receipts
 from archive.experiments.run_final_study import definition, execute_round, parser
-from scripts.history.run_research import load_inputs
+from archive.scripts.history.run_research import load_inputs
 from src.request_budget import APICallBudgetError
 from src.settings import DecisionModelSettings, LLMSettings
 

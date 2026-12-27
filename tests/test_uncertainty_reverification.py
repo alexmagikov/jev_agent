@@ -1,6 +1,6 @@
 import pytest
 
-from scripts.analysis.analyze_uncertainty_reverification import aggregate, replay, simulate
+from archive.scripts.analysis.analyze_uncertainty_reverification import aggregate, replay, simulate
 
 
 def test_closed_radius_and_unchanged_unselected_questions():

@@ -6,11 +6,11 @@ from types import SimpleNamespace
 import pytest
 
 from archive.experiments import run_final_verifier
-from scripts.history.jev_contrastive_study import reassign_adjustment
-from scripts.history.jev_improvement_study import expression_tree
-from scripts.history.jev_scope_study import CALC_KEY, component_ledger
-from scripts.history.run_research import load_inputs as load_research_inputs, parser
-from scripts.history.t_decision_experiment import ROOT, load_inputs
+from archive.scripts.history.jev_contrastive_study import reassign_adjustment
+from archive.scripts.history.jev_improvement_study import expression_tree
+from archive.scripts.history.jev_scope_study import CALC_KEY, component_ledger
+from archive.scripts.history.run_research import load_inputs as load_research_inputs, parser
+from archive.scripts.history.t_decision_experiment import ROOT, load_inputs
 from src.cases.document_type import DocumentMessage
 from src.extraction import ExtractionProposal, prepare_fields
 from src.hybrid_verifier import (HybridVerifier, JevTypedClient, LunaTypedClient, TypedEnvelope,

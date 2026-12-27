@@ -14,9 +14,9 @@ from typesafe_sdk import AsyncTypeSafeClient, TypeSafeError
 
 from archive.experiments import run_final_test as primary
 from scripts.shared.audit_jev import AuditDecisionModel
-from scripts.history.run_decision_architectures import accounting, run_key
+from archive.scripts.history.run_decision_architectures import accounting, run_key
 from archive.experiments.run_final_verifier import FILES, load_job_inputs, pinned_settings, verify_release
-from scripts.history.run_research import ROOT, locked_run, result_rows, schedule
+from archive.scripts.history.run_research import ROOT, locked_run, result_rows, schedule
 from scripts.shared.paths import verify_registered
 from src.audit_scoring import round_error_scores
 from src.client import decision_sdk_options

@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pytest
 
 from archive.experiments import run_final_test
-from scripts.history.run_research import request_ceiling
+from archive.scripts.history.run_research import request_ceiling
 
 
 def test_describe_is_offline_and_final_cli_excludes_supplementary_variants(monkeypatch, capsys):

@@ -49,7 +49,7 @@
 
 ## Артефакты и проверка
 
-[Раннер и проверка без запросов](../scripts/history/jev_scope_study.py) · [Модульные тесты](../tests/test_jev_scope_study.py) · [Предыдущая серия](jev-improvement-study.md)
+[Раннер и проверка без запросов](../archive/scripts/history/jev_scope_study.py) · [Модульные тесты](../tests/test_jev_scope_study.py) · [Предыдущая серия](jev-improvement-study.md)
 
 [Выбор, токены, стоимость и время](../experiments/jev-contrastive-scope-r1/selection.json) · [Конфигурация и SHA-256](../experiments/jev-contrastive-scope-r1/config.json) · [Трассы запросов](../experiments/jev-contrastive-scope-r1/initial-trace-lines)
 

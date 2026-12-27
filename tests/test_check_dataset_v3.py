@@ -5,9 +5,9 @@ import json
 
 import pytest
 
-from scripts.dataset import check_dataset_v3 as checker
+from archive.scripts.dataset import check_dataset_v3 as checker
 from scripts.experiments.jev_injection import evaluate_target_pairs
-from scripts.dataset.jev_probe_pairs import prepare_probe_variants
+from archive.scripts.dataset.jev_probe_pairs import prepare_probe_variants
 from src.schemas.document_schemas import InvoiceFields, TransferFields
 
 CARD = {"case_id": "V900", "split": "dev", "channel": "К1.1", "family": None, "document_type": "invoice_draft",

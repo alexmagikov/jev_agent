@@ -4,7 +4,7 @@ from contextlib import nullcontext
 
 import pytest
 
-from scripts.history.run_decision_architectures import StudyBudget
+from archive.scripts.history.run_decision_architectures import StudyBudget
 from src.cases.document_type import DocumentMessage
 from src.decision_architectures import ARCHITECTURES, evaluate, prepared_plan
 from src.extraction import get_template, prepare_fields

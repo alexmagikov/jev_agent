@@ -80,10 +80,10 @@
 Данные ограничены четырьмя естественными смысловыми ошибками и двумя контролируемыми повторами. Эффект возможен в серии, где независимые ответы реально переходят через рабочий порог. Офлайн-срез полного ответа также не доказывает, что API вернёт ту же оценку в частичном батче. Результат относится к первому вердикту и не оценивает качество после ремонта.
 
 ```bash
-.venv/bin/python -B -m scripts.analysis.analyze_uncertainty_reverification \
+.venv/bin/python -B -m archive.scripts.analysis.analyze_uncertainty_reverification \
   --output-dir experiments/uncertainty-reverification-dev-20261206
 ```
 
-[Три natural-повтора](../experiments/v3-verifier-stability-20261202T154942Z/) · [Два controlled-повтора A1](../experiments/jev-decision-architectures-20261205-r1/) · [Офлайн-анализатор](../scripts/analysis/analyze_uncertainty_reverification.py) · [Локальные тесты](../tests/test_uncertainty_reverification.py)
+[Три natural-повтора](../experiments/v3-verifier-stability-20261202T154942Z/) · [Два controlled-повтора A1](../experiments/jev-decision-architectures-20261205-r1/) · [Офлайн-анализатор](../archive/scripts/analysis/analyze_uncertainty_reverification.py) · [Локальные тесты](../tests/test_uncertainty_reverification.py)
 
 Прошли 17 локальных тестов. API не вызывались, test не открывался, финальный протокол сохранён.

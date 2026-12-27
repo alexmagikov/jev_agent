@@ -3,8 +3,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from scripts.history.jev_improvement_study import Budget, billing_rate, expression_tree
-from scripts.history.jev_scope_study import CAP, calc_payloads, component_ledger, line_payload, line_scores, load_inputs, ROOT
+from archive.scripts.history.jev_improvement_study import Budget, billing_rate, expression_tree
+from archive.scripts.history.jev_scope_study import CAP, calc_payloads, component_ledger, line_payload, line_scores, load_inputs, ROOT
 
 
 def test_percentage_ledger_distinguishes_full_and_partial_bases():

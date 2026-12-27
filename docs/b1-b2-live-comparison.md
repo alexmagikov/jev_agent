@@ -111,7 +111,7 @@ B1 дешевле A1 в этом прогоне, примерно $0,05150 пр�
 [Точные HTTP-запросы и ответы](../experiments/jev-b1-b2-dev-20261206-r1/requests) · [Чекпойнты с разбивкой по направлениям](../experiments/jev-b1-b2-dev-20261206-r1/trials) · [Полный машинный отчёт](../experiments/jev-b1-b2-dev-20261206-r1/comparison.json) · [Бюджет](../experiments/jev-b1-b2-dev-20261206-r1/budget.json) · [Историческое расхождение SHA-256](historical-t-decision-hash.md)
 
 ```bash
-.venv/bin/python -B -m scripts.history.analyze_live_semantic_alternatives experiments/jev-b1-b2-dev-20261206-r1
+.venv/bin/python -B -m archive.scripts.history.analyze_live_semantic_alternatives experiments/jev-b1-b2-dev-20261206-r1
 ```
 
 Пересчёт использует сохранённые ответы. Прошли 22 локальные проверки, включая резервирование под лимит $0,20 и сверку пересечений диагностических сигналов. Test не открывался, промпты, архитектуры, контракт и финальный протокол оставлены без изменений.

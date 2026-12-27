@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from archive.experiments.run_final_verifier import (
     FILES, clean_report, contrast_report, load_job_inputs, pinned_settings, verify_release,
 )
-from scripts.history.run_research import ROOT, config_for, execute, request_ceiling, result_rows, schedule
+from archive.scripts.history.run_research import ROOT, config_for, execute, request_ceiling, result_rows, schedule
 from scripts.shared.paths import verify_registered
 from src.field_rules import CONTRACT_VERSION
 from src.main import load_labels

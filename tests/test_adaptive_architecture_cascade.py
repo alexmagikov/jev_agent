@@ -1,7 +1,7 @@
 import pytest
 
-from scripts.analysis.analyze_adaptive_architecture_cascade import agreement, compare_points, evaluate_cascade, resources
-from scripts.analysis.analyze_uncertainty_reverification import near
+from archive.scripts.analysis.analyze_adaptive_architecture_cascade import agreement, compare_points, evaluate_cascade, resources
+from archive.scripts.analysis.analyze_uncertainty_reverification import near
 
 
 def test_closed_gate_and_decimal_mean_with_unchanged_scores_outside():

@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from scripts.analysis.analyze_cascaded_verification import LUNA, combine, gate, oracle, project
+from archive.scripts.analysis.analyze_cascaded_verification import LUNA, combine, gate, oracle, project
 
 
 def test_closed_gates_and_policies():

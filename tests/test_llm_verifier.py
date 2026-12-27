@@ -109,7 +109,7 @@ def test_budgeted_transport_captures_response_and_never_resends():
 
 
 def test_ranking_metrics_average_precision_groups_ties():
-    from scripts.history.run_controlled_probes import ranking_metrics
+    from archive.scripts.history.run_controlled_probes import ranking_metrics
 
     assert ranking_metrics([(.9, True), (.9, False), (.5, False)]) == {
         "roc_auc": .75, "average_precision": .5,

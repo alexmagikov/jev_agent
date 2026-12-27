@@ -1,7 +1,7 @@
 import pytest
 
-from scripts.analysis.analyze_threshold_study import Distribution, choose, cohorts, stability, table_for, thresholds
-from scripts.analysis.threshold_study_sources import StudyRun
+from archive.scripts.analysis.analyze_threshold_study import Distribution, choose, cohorts, stability, table_for, thresholds
+from archive.scripts.analysis.threshold_study_sources import StudyRun
 from src.research_scoring import binary_metrics
 
 

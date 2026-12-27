@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from scripts.dataset.jev_probe_pairs import prepare_probe_variants
-from scripts.history.run_research import DATA, ROOT, Job, config_for, execute, request_ceiling, result_rows, schedule
+from archive.scripts.dataset.jev_probe_pairs import prepare_probe_variants
+from archive.scripts.history.run_research import DATA, ROOT, Job, config_for, execute, request_ceiling, result_rows, schedule
 from scripts.shared.paths import verify_registered
 from src.extraction import prepare_fields
 from src.field_rules import CONTRACT_VERSION

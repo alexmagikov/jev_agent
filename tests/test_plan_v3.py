@@ -11,7 +11,7 @@ import json
 
 import pytest
 
-from scripts.dataset import plan_dataset_v3 as planner
+from archive.scripts.dataset import plan_dataset_v3 as planner
 
 
 @pytest.fixture(scope="module")

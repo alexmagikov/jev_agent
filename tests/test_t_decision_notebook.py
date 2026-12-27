@@ -20,7 +20,7 @@ def extraction_block():
 def test_notebook_extracts_project_root(tmp_path, prefix):
     archive_path = tmp_path / "bundle.zip"
     with zipfile.ZipFile(archive_path, "w") as archive:
-        archive.writestr(prefix + "scripts/history/t_decision_experiment.py", "# runner")
+        archive.writestr(prefix + "archive/scripts/history/t_decision_experiment.py", "# runner")
         archive.writestr(prefix + "src/verification.py", "# verifier")
         archive.writestr(prefix + "data/form_templates.json", "{}")
     namespace = dict(root=archive_path, work=tmp_path, Path=Path, zipfile=zipfile, shutil=shutil)
@@ -28,7 +28,7 @@ def test_notebook_extracts_project_root(tmp_path, prefix):
     exec(extraction_block(), namespace)
 
     extracted = namespace["root"]
-    assert (extracted / "scripts/history/t_decision_experiment.py").is_file()
+    assert (extracted / "archive/scripts/history/t_decision_experiment.py").is_file()
     assert (extracted / "src/verification.py").is_file()
     assert (extracted / "data/form_templates.json").is_file()
 

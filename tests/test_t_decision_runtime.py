@@ -1,7 +1,7 @@
 import pytest
 
-from scripts.history import t_decision_runtime as runtime
-from scripts.history.t_decision_runtime import check_server_log, server_arguments
+from archive.scripts.history import t_decision_runtime as runtime
+from archive.scripts.history.t_decision_runtime import check_server_log, server_arguments
 
 
 OFFLOAD = "load_tensors: offloaded 25/25 layers to GPU"
@@ -114,7 +114,7 @@ def test_prebuilt_requires_sm75(tmp_path, monkeypatch):
 
 
 def test_model_revision_stays_pinned_across_sessions(tmp_path, monkeypatch):
-    from scripts.history import t_decision_experiment as experiment
+    from archive.scripts.history import t_decision_experiment as experiment
 
     calls = []
 
@@ -179,10 +179,10 @@ def test_targeted_transport_preserves_label_order_and_falls_back(fast_probs, exp
 
 
 def test_known_legacy_checkpoint_is_reused_and_mismatches_fail_closed(tmp_path):
-    from scripts.history import t_decision_experiment as experiment
+    from archive.scripts.history import t_decision_experiment as experiment
 
     config = {"threshold": .8, "sha256": {"inputs.json": "same",
-                                        "scripts/history/t_decision_experiment.py": "new"}}
+                                        "archive/scripts/history/t_decision_experiment.py": "new"}}
     old = dict(config, sha256=next(experiment.legacy_signatures(config["sha256"])))
     identity = experiment.config_identity(old)
     existing = tmp_path / f"2B-Q8_0-{identity[:16]}"

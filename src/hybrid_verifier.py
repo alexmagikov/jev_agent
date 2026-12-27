@@ -5,9 +5,7 @@ from math import isfinite
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from scripts.history.jev_contrastive_study import contrastive_request
-from scripts.history.jev_improvement_study import probabilities
-from scripts.history.jev_scope_study import CALC_KEY, line_payload, line_scores
+from src.hybrid_checks import CALC_KEY, contrastive_request, line_payload, line_scores, probabilities
 from src.audit_scoring import round_error_scores
 from src.verification import Remark, VerificationError, build_verification_questions, verify_fields
 from src.verifier_scores import NOUL_SEMANTICS, error_probability

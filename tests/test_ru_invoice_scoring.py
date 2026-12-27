@@ -5,8 +5,8 @@ import json
 
 import pytest
 
-from scripts.dataset import build_ru_invoice_dataset as builder
-from scripts.dataset import score_ru_invoice as scoring
+from archive.scripts.dataset import build_ru_invoice_dataset as builder
+from archive.scripts.dataset import score_ru_invoice as scoring
 
 
 RUB, USD = "invoice-001", "invoice-042"

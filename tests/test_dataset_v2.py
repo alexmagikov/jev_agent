@@ -36,7 +36,7 @@ def test_v2_preserves_every_original_record_and_adds_exactly_forty():
 
 
 def test_v2_is_reproducible_and_inputs_do_not_contain_answers():
-    from scripts.dataset.build_dataset_v2 import build_contents
+    from archive.scripts.dataset.build_dataset_v2 import build_contents
 
     for name, contents in build_contents().items():
         assert (DATA / name).read_text(encoding="utf-8") == contents

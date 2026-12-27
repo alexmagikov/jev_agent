@@ -2,11 +2,11 @@
 import asyncio
 from types import SimpleNamespace
 
-from scripts.history.run_negative_controlled import evaluate_candidate, summarize, ranking
-from scripts.history.run_first_verdict import (
+from archive.scripts.history.run_negative_controlled import evaluate_candidate, summarize, ranking
+from archive.scripts.history.run_first_verdict import (
     Capture, DATA, assert_polarity_only, preflight as natural_preflight,
 )
-from scripts.history.run_controlled_probes import preflight, load_jsonl
+from archive.scripts.history.run_controlled_probes import preflight, load_jsonl
 from src.audit_scoring import round_error_scores
 from src.verification import (
     verify_fields, VERIFIER_ARCHITECTURES, FIRST_VERDICT_ARCHITECTURES,
@@ -70,7 +70,7 @@ def test_all_controlled_polarity_and_boundary():
 
 
 def test_natural_saved_seeds():
-    from scripts.history.run_first_verdict import ROOT
+    from archive.scripts.history.run_first_verdict import ROOT
     args = SimpleNamespace(input=DATA/'cases_v3.jsonl', labels=DATA/'labels_v3.jsonl',
                            reviews=DATA/'dev-semantic-reviews.jsonl',
                            seed_trace=ROOT/'experiments/v3-natural-c-split/trace.jsonl',

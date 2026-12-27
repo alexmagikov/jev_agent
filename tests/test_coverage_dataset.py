@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from scripts.dataset import build_coverage_dataset as builder
+from archive.scripts.dataset import build_coverage_dataset as builder
 from src.main import load_cases, load_labels
 
 # Классы таксономии data/archive/coverage/coverage-taxonomy.md; H2 исключён решением Р8, E5 — решением Р1;

@@ -1,7 +1,7 @@
 """One-template status ablation; no live API calls."""
 import asyncio
 from test_c_split_refined import candidates, capture_candidate
-from scripts.history.run_first_verdict import assert_text_only
+from archive.scripts.history.run_first_verdict import assert_text_only
 from src.verification import VERIFIER_ARCHITECTURES, VERIFIER_VARIANT
 
 

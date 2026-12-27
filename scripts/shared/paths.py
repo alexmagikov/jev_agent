@@ -3,19 +3,22 @@
 from hashlib import file_digest
 from pathlib import Path
 
-from versions.v32.prepare import source_path
-
 ROOT = Path(__file__).resolve().parents[2]
-FROZEN = ROOT / "versions/v31"
+VERSIONS = ROOT / "archive/versions"
+FROZEN = VERSIONS / "v31"
+REGISTERED = VERSIONS / "registered"
 
 
 def registered_path(name):
     """Locate the original bytes for paths sealed before the script reorganization."""
-    if name.startswith("configs/"):
+    for folder in (REGISTERED, FROZEN):
+        if (folder / name).is_file():
+            return folder / name
+    if name.startswith(("configs/", "versions/")):
         return ROOT / "archive" / name
-    if name.startswith("data/v3/"):
+    if name.startswith(("data/v3/", "data/v3.2/")):
         return ROOT / "data/archive" / name.removeprefix("data/")
-    return source_path(ROOT, name)
+    return ROOT / name
 
 
 def verify_registered(manifest, message):

@@ -150,3 +150,23 @@ def print_detection_metrics(result):
 
 def print_field_outcomes(result):
     print(f"После ремонта (normalized): исправлено {result['corrected']}; испорчено {result['regressed_by_repair']}; удержано при отказе {result['withheld_fields']}; неизвестный исход {result['unknown_final']}")
+
+
+def ranking_metrics(scored):
+    """ROC-AUC with half-credit for ties and non-interpolated average precision."""
+    groups = {}
+    for score, error in scored:
+        group = groups.setdefault(score, [0, 0])
+        group[0 if error else 1] += 1
+    positives = sum(group[0] for group in groups.values())
+    negatives = sum(group[1] for group in groups.values())
+    tp = fp = area = ap = 0
+    for positive, negative in (groups[score] for score in sorted(groups, reverse=True)):
+        area += negative * (tp + positive / 2)
+        tp += positive
+        fp += negative
+        ap += positive * tp / (tp + fp)
+    return {
+        "roc_auc": area / (positives * negatives) if positives and negatives else None,
+        "average_precision": ap / positives if positives else None,
+    }

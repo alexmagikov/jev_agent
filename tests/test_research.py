@@ -8,7 +8,7 @@ import pytest
 from typesafe_sdk import AsyncTypeSafeClient
 
 from scripts.shared.audit_jev import AuditDecisionModel
-from scripts.history.run_research import load_inputs, locked_run, parser, request_ceiling
+from archive.scripts.history.run_research import load_inputs, locked_run, parser, request_ceiling
 from src.client import decision_sdk_options
 from src.llm_verifier import LLMDecisionClient
 from src.request_budget import APICallBudgetError
@@ -194,7 +194,7 @@ def test_planned_ceiling(prepared):
 
 def test_execute_skips_finished_trial_after_transport_failure(tmp_path, prepared, monkeypatch):
     from dataclasses import replace
-    from scripts.history.run_research import execute
+    from archive.scripts.history.run_research import execute
     from src.research_journal import read_json
 
     first, correct, gold = prepared
@@ -246,7 +246,7 @@ def test_last_verdict_preserves_review_instead_of_accepting_wrong_draft(tmp_path
 
 
 def test_saved_frozen_p0_can_be_rescored_without_transport(tmp_path, monkeypatch):
-    from scripts.history.run_research import config_for, execute, score_saved_run
+    from archive.scripts.history.run_research import config_for, execute, score_saved_run
     from src.research_journal import read_json
 
     args = parser().parse_args(["--methods", "P0", "--repeats", "1",
@@ -273,8 +273,8 @@ def test_saved_frozen_p0_can_be_rescored_without_transport(tmp_path, monkeypatch
 def test_frozen_c_split_matches_historical_wire_for_both_verifiers():
     from contextlib import nullcontext
 
-    from scripts.history.run_research import DEFAULT_SEED, ROOT
-    from scripts.history.t_decision_experiment import load_inputs as load_archived_inputs
+    from archive.scripts.history.run_research import DEFAULT_SEED, ROOT
+    from archive.scripts.history.t_decision_experiment import load_inputs as load_archived_inputs
 
     jobs, _, _ = load_inputs(parser().parse_args(["--seed-trace", str(DEFAULT_SEED)]))
     archived, *_ = load_archived_inputs(ROOT)

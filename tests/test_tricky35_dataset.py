@@ -7,7 +7,7 @@ from decimal import Decimal
 
 import pytest
 
-from scripts.dataset import build_tricky35_dataset as builder
+from archive.scripts.dataset import build_tricky35_dataset as builder
 from src.extraction import ExtractionProposal, invalid_format, prepare_fields
 from src.main import load_cases, load_labels
 from src.metrics import calculate_metrics

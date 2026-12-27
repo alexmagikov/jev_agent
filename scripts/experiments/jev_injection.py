@@ -465,8 +465,8 @@ async def run(args) -> Path:
     decision = DecisionModelSettings()
     v3_pairs = getattr(args, "v3_pairs", None)
     if v3_pairs:
-        from scripts.dataset.check_dataset_v3 import CASES, LABELS, PLAN, read_jsonl
-        from scripts.dataset.jev_probe_pairs import prepare_probe_variants
+        from archive.scripts.dataset.check_dataset_v3 import CASES, LABELS, PLAN, read_jsonl
+        from archive.scripts.dataset.jev_probe_pairs import prepare_probe_variants
 
         variants = prepare_probe_variants(read_jsonl(v3_pairs), read_jsonl(CASES), read_jsonl(LABELS),
                                           read_jsonl(PLAN), split=args.split)

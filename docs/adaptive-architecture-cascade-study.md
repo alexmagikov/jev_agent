@@ -81,7 +81,7 @@ A3 при ±0,10 на controlled добавляет 20% HTTP и 19,4% входн
 Пересчёт из архивов:
 
 ```bash
-.venv/bin/python -B -m scripts.analysis.analyze_adaptive_architecture_cascade \
+.venv/bin/python -B -m archive.scripts.analysis.analyze_adaptive_architecture_cascade \
   --output-dir experiments/adaptive-architecture-cascade-dev-20261206
 ```
 

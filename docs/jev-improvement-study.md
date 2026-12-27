@@ -82,7 +82,7 @@ TypeSafe предлагает Noul для бинарного утвержден�
 
 ## Воспроизводимость
 
-- [Первый раннер](../scripts/history/jev_improvement_study.py) · [Контрфактический раннер](../scripts/history/jev_contrastive_study.py) · [Офлайн-анализ](../scripts/history/analyze_jev_improvement.py)
+- [Первый раннер](../archive/scripts/history/jev_improvement_study.py) · [Контрфактический раннер](../archive/scripts/history/jev_contrastive_study.py) · [Офлайн-анализ](../archive/scripts/history/analyze_jev_improvement.py)
 - [Выбор и расход первой серии](../experiments/jev-improvement-study-r1/selection.json) · [Контрфактическая серия и общий расход](../experiments/jev-improvement-study-contrastive-r1/selection.json)
 - [Исходный результат Contrastive Choice](../experiments/jev-improvement-study-contrastive-r1/contrastive/report.json) · [Повтор](../experiments/jev-improvement-study-contrastive-r1/repeat/report.json)
 - [Раздельная сетка порогов](../experiments/jev-improvement-study-analysis-r1/threshold_specialist.csv) · [Пересчитанные абляции, FP и SHA-256 источников](../experiments/jev-improvement-study-analysis-r1/archives.json)

@@ -2,7 +2,7 @@ import asyncio
 
 import pytest
 
-from scripts.history.run_controlled_probes import DATA, evaluate_candidate, load_jsonl, preflight, summarize
+from archive.scripts.history.run_controlled_probes import DATA, evaluate_candidate, load_jsonl, preflight, summarize
 from src.audit_scoring import calculate_detection_metrics
 from src.cases.document_type import DocumentMessage
 from src.extraction import ExtractionError, ExtractionProposal, get_template, prepare_fields, python_review_issues

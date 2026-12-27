@@ -19,13 +19,13 @@ from types import SimpleNamespace
 import httpx2
 from typesafe_sdk import AsyncTypeSafeClient, TypeSafeError
 
-from scripts.dataset import audit_dataset_v3_test
+from archive.scripts.dataset import audit_dataset_v3_test
 from archive.experiments import run_final_architectures
 from archive.experiments import run_final_test
 from scripts.shared.audit_jev import AuditDecisionModel
 from archive.experiments.final_study_transport import Budget, CURRENT, JournalTransport, ProviderStop, ReplayMissing, receipts
 from archive.experiments.run_final_verifier import FILES, MANIFEST, load_job_inputs, pinned_settings
-from scripts.history.run_research import ROOT
+from archive.scripts.history.run_research import ROOT
 from scripts.shared.paths import verify_registered
 from src.client import decision_sdk_options
 from src.decision_architectures import evaluate

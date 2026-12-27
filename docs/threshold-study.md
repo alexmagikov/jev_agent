@@ -92,7 +92,7 @@ TP/FP/FN/TN посчитаны внутри каждого прогона. Ср�
 ## Воспроизведение
 
 ```bash
-.venv/bin/python -B -m scripts.analysis.analyze_threshold_study --output-dir docs/threshold-study
+.venv/bin/python -B -m archive.scripts.analysis.analyze_threshold_study --output-dir docs/threshold-study
 ```
 
 Команда читает локальные журналы и разметку dev. Прошли 26 локальных тестов, включая проверки граничного порога, группировки версий и лимита FPR для каждого повтора. API не вызывались, данные test не использовались. SHA-256 зафиксированных финальных протоколов совпали.

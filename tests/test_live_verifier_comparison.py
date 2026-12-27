@@ -4,8 +4,8 @@ from decimal import Decimal
 
 import pytest
 
-from scripts.history.analyze_live_verifier_comparison import classify_request, diagnostics
-from scripts.history.resume_live_verifier_comparison import RecoveryBudget, decode_luna_answers
+from archive.scripts.history.analyze_live_verifier_comparison import classify_request, diagnostics
+from archive.scripts.history.resume_live_verifier_comparison import RecoveryBudget, decode_luna_answers
 from src.request_budget import APICallBudgetError
 from src.verification import VerificationError
 

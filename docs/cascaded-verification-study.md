@@ -119,7 +119,7 @@ Oracle отдельно выбирает верный из **двух уже п�
 [Агрегаты политик](../experiments/cascaded-verification-dev-20261206/summary.tsv) · [Результаты по каждому сочетанию](../experiments/cascaded-verification-dev-20261206/by-pair.tsv) · [Полный отчёт с калибровкой, источниками и рабочими точками](../experiments/cascaded-verification-dev-20261206/comparison.json)
 
 ```bash
-.venv/bin/python -B -m scripts.analysis.analyze_cascaded_verification \
+.venv/bin/python -B -m archive.scripts.analysis.analyze_cascaded_verification \
   --output-dir experiments/cascaded-verification-dev-20261206
 ```
 

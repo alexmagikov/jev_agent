@@ -1,6 +1,6 @@
 import asyncio
 
-from scripts.history.run_first_verdict import assert_numeric_focus_only
+from archive.scripts.history.run_first_verdict import assert_numeric_focus_only
 from test_c_split_refined import candidates, capture_candidate
 
 

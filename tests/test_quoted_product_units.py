@@ -6,7 +6,7 @@ import json
 import httpx2
 import pytest
 
-from scripts.dataset.build_dataset_v2 import DATA, build_contents, new_examples
+from archive.scripts.dataset.build_dataset_v2 import DATA, build_contents, new_examples
 from scripts.shared.measure_request_sizes import jev_body
 from src.cases.document_type import DocumentMessage
 from src.extraction import ExtractionError, ExtractionProposal, prepare_fields
