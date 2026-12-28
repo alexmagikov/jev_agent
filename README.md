@@ -193,18 +193,30 @@ uv sync --locked
 Создайте локальный `.env` по образцу [.env.example](.env.example).
 Если файл с настройками уже существует, обновите только нужные значения.
 
-Пример для Chat Completions-совместимого API:
+По умолчанию используется Qwen основной экспериментальной серии через RouterAI:
 
 ```dotenv
 LLM_API_KEY=your-llm-key
 LLM_API_PROTOCOL=openai
-LLM_BASE_URL=https://your-provider.example/v1
-LLM_MODEL=your-model-name
+LLM_BASE_URL=https://routerai.ru/api/v1
+LLM_MODEL=qwen/qwen3.8-27b
 LLM_PROMPT_LANGUAGE=ru
 LLM_RESPONSE_FORMAT=json_schema
+LLM_JSON_MODE=false
+LLM_TOKEN_LIMIT_PARAMETER=max_tokens
+LLM_MAX_OUTPUT_TOKENS=16384
+LLM_TIMEOUT_SECONDS=240
+LLM_MAX_RETRIES=0
+LLM_RATE_LIMIT_RETRIES=0
+LLM_MIN_REQUEST_INTERVAL_SECONDS=0
+LLM_EXTRA_BODY={"reasoning":{"enabled":false},"provider":{"only":["chutes"],"allow_fallbacks":false,"require_parameters":true}}
 ```
 
 Если сервер не поддерживает `json_schema`, используйте `json_object`.
+Для Qwen при отсутствии `LLM_EXTRA_BODY` клиент применяет указанную маршрутизацию
+на Chutes и отключает рассуждения. Значение `LLM_EXTRA_BODY={}` отменяет эти
+дополнительные параметры. Для других моделей по умолчанию они не добавляются.
+Существующий `.env` имеет приоритет над значениями по умолчанию в коде.
 JSON и типы полей в любом случае проверяются локально.
 Основная конфигурация извлечения и ремонта — `LLM_PROMPT_LANGUAGE=ru`.
 Это также значение по умолчанию при отсутствии переменной. Для воспроизведения

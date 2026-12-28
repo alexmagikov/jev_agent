@@ -42,14 +42,15 @@ class DecisionModelSettings(BaseSettings):
 
 
 class LLMSettings(BaseSettings):
-    """Настройки полного режима. Имя модели выбирается явно, а не скрытым default."""
+    """По умолчанию профиль Qwen основной экспериментальной серии."""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     api_key: SecretStr = Field(validation_alias="LLM_API_KEY", min_length=1)
-    model: str = Field(validation_alias="LLM_MODEL", min_length=1)
+    model: str = Field(default="qwen/qwen3.8-27b", validation_alias="LLM_MODEL", min_length=1)
     prompt_language: Literal["ru", "en"] = Field(default="ru", validation_alias="LLM_PROMPT_LANGUAGE")
-    base_url: str = Field(default="https://api.openai.com/v1", validation_alias="LLM_BASE_URL")
+    base_url: str = Field(default="https://routerai.ru/api/v1", validation_alias="LLM_BASE_URL")
+    extra_body: dict | None = Field(default=None, validation_alias="LLM_EXTRA_BODY")
     api_protocol: Literal["openai", "anthropic"] = Field(
         default="openai", validation_alias="LLM_API_PROTOCOL",
     )
@@ -58,25 +59,25 @@ class LLMSettings(BaseSettings):
         validation_alias="LLM_OPENCODE_SESSION",
     )
     # До 10 минут: рассуждающие модели иногда генерируют тысячи токенов на один ответ.
-    timeout_seconds: float = Field(default=60, gt=0, le=600, validation_alias="LLM_TIMEOUT_SECONDS")
-    max_output_tokens: int = Field(default=4096, ge=256, le=20480, validation_alias="LLM_MAX_OUTPUT_TOKENS")
-    json_mode: bool = Field(default=True, validation_alias="LLM_JSON_MODE")
+    timeout_seconds: float = Field(default=240, gt=0, le=600, validation_alias="LLM_TIMEOUT_SECONDS")
+    max_output_tokens: int = Field(default=16384, ge=256, le=20480, validation_alias="LLM_MAX_OUTPUT_TOKENS")
+    json_mode: bool = Field(default=False, validation_alias="LLM_JSON_MODE")
     response_format: Literal["text", "json_object", "json_schema"] | None = Field(
-        default=None, validation_alias="LLM_RESPONSE_FORMAT",
+        default="json_schema", validation_alias="LLM_RESPONSE_FORMAT",
     )
     temperature: float | None = Field(
         default=None, ge=0, le=2, allow_inf_nan=False, validation_alias="LLM_TEMPERATURE",
     )
     token_limit_parameter: Literal["max_tokens", "max_completion_tokens"] = Field(
-        default="max_completion_tokens", validation_alias="LLM_TOKEN_LIMIT_PARAMETER"
+        default="max_tokens", validation_alias="LLM_TOKEN_LIMIT_PARAMETER"
     )
-    max_retries: int = Field(default=2, ge=0, le=5, validation_alias="LLM_MAX_RETRIES")
+    max_retries: int = Field(default=0, ge=0, le=5, validation_alias="LLM_MAX_RETRIES")
     min_request_interval_seconds: float = Field(
         default=0, ge=0, le=60, allow_inf_nan=False,
         validation_alias="LLM_MIN_REQUEST_INTERVAL_SECONDS",
     )
     rate_limit_retries: int | None = Field(
-        default=None, ge=0, le=5, validation_alias="LLM_RATE_LIMIT_RETRIES",
+        default=0, ge=0, le=5, validation_alias="LLM_RATE_LIMIT_RETRIES",
     )
     rate_limit_backoff_seconds: float = Field(
         default=30, ge=1, le=60, allow_inf_nan=False,

@@ -852,6 +852,13 @@ class AsyncLLMExtractor:
 
 
     async def _send(self, payload: dict) -> bytes:
+        extra_body = self.settings.extra_body
+        if extra_body is None and self.settings.model == "qwen/qwen3.8-27b":
+            extra_body = {
+                "reasoning": {"enabled": False},
+                "provider": {"only": ["chutes"], "allow_fallbacks": False, "require_parameters": True},
+            }
+        payload = {**payload, **(extra_body or {})}
         headers = {
             "Authorization": "Bearer " + self.settings.api_key.get_secret_value(),
             "Content-Type": "application/json",
